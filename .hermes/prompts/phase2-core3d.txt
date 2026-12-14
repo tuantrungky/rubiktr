@@ -1,0 +1,50 @@
+Bạn là senior Three.js/React engineer. Implement Phase 2 (Core 3D Engine) của rubik-trainer.
+
+## Bối cảnh
+- Project: /home/tpine/Documents/13-12-2026/rubik-trainer
+- Stack: React 19 + Vite 8 + Three.js 0.187 + TypeScript strict
+- Phase 1 đã xong: tsconfig.json, build pass, 24 tests pass, stats WCA đúng
+- Plan tham khảo: /tmp/agy-plan.log (phần Phase 2)
+
+## Nhiệm vụ Phase 2: Core 3D Engine
+
+### 1. Refactor src/cube3d/CubeSceneController.ts
+Theo plan agy, cải tiến:
+- **Sticker overlay**: thêm sticker mesh (plane geometry) phủ trên mỗi face cubie thay vì chỉ màu cubie. 54 sticker riêng biệt, màu đúng WCA (U=#FACC15, D=#F8FAFC, F=#16A34A, B=#2563EB, R=#DC2626, L=#F97316).
+- **Lighting**: thêm DirectionalLight + AmbientLight sao cho 6 mặt dễ phân biệt (không bị tối màu).
+- **Animation**: animation 380ms, có animation lock (chống double-tap), easing smooth (easeInOutQuad hoặc cubic). Reduced motion → highlight 250ms không xoay.
+- **OrbitControls**: import từ 'three/examples/jsm/controls/OrbitControls.js' (Three.js 0.187), dispose() đúng cách.
+- **API**: applyMove(move: string) async, setCubeState(stickers: string), reset(), getStickerColors(): string.
+
+### 2. Tách UI components (src/components/)
+Tạo các component React tách biệt:
+- TimerDisplay.tsx: hiển thị thời gian, support hold-to-start, precision 0.01s
+- ControlBar.tsx: nút scramble/reset/speed selector (0.5x, 1x, 1.5x, 2x)
+- AlgorithmScrambleBar.tsx: hiển thị scramble hiện tại + algorithm học
+- StepIndicator.tsx: progress steps khi practice
+
+### 3. Refactor src/App.tsx
+- State machine routes: 'home' | 'practice' | 'freeplay' (hoặc tối thiểu home/practice)
+- State management: useState/useReducer, KHÔNG dùng localStorage (chỉ in-memory; DB server sẽ lo persistence ở Phase 3)
+- Import components từ src/components/
+- Kết nối CubeSceneController với engine: applyMoves từ shared/cubeEngine.ts → controller.applyMove tuần tự
+
+### 4. Kết nối engine ↔ 3D
+- shared/cubeEngine.ts có: applyMoves(cube, moves), parseMoves(str), generateScramble(), freshCube()
+- Controller phải sync: mỗi move engine apply → controller animate move đó
+- Scramble button: generate scramble → animate toàn bộ moves
+- Reset: về solved state + controller reset
+
+### 5. Verify (BẮT BUỘC chạy thật)
+- `npx tsc --noEmit` → exit 0 (type-safe)
+- `npx vite build` → exit 0
+- `npx vitest run` → 24 tests vẫn pass (không phá test cũ)
+- Mở dist/index.html hoặc vite preview → kiểm tra cube render (dùng playwright hoặc puppeteer nếu có, hoặc ít nhất verify DOM có canvas)
+
+## Giới hạn
+- KHÔNG sửa shared/ (engine/stats/notation đã xong, tests pass)
+- KHÔNG sửa server/ (Phase 3)
+- KHÔNG tạo file mới ngoài các file nêu trên (trừ khi cần)
+- Code tối giản, không over-engineer
+
+Báo cáo kết quả verify actual output.

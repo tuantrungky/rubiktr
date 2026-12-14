@@ -1,0 +1,18 @@
+Bạn là QA/test engineer + technical writer cho ứng dụng web học giải Rubik 3x3 cho trẻ em <15 tuổi (trọng tâm 8-14), tiếng Việt.
+
+## Nhiệm vụ: REVIEW (chỉ đọc, KHÔNG sửa file)
+Đọc code thực tế trong /home/tpine/Documents/13-12-2026/rubik-trainer:
+- src/App.tsx, src/components/*.tsx, tests/e2e/app.spec.ts, tests/unit/*.ts
+- server/index.ts, server/db.ts (nếu có)
+- docs/TEST_CHECKLIST.md, README.md
+
+## Yêu cầu review (góc nhìn TEST + TÀI LIỆU + TRẺ EM)
+1. **Test coverage**: E2E/unit thiếu kịch bản nào quan trọng cho trẻ em? (vd: trẻ bấm sai nút, thoát giữa chừng, 2 thiết bị, scramble dài)
+2. **Logic edge cases**: timer 0ms, DNF liên tiếp, solve trùng, refresh giữa chừng, server chết giữa session — code xử lý sao? Test chưa?
+3. **Hướng dẫn sử dụng cho trẻ**: app có tự giải thích được cách dùng không, hay cần người lớn chỉ? Thiếu hướng dẫn in-app ở đâu? Viết đề xuất nội dung hướng dẫn ngắn gọn (tiếng Việt, cho trẻ 8-14) mà app nên có.
+4. **Tài liệu**: README/docs có khớp thực tế không? Thiếu gì?
+
+## Đầu ra (tiếng Việt, có cấu trúc)
+Mỗi phát hiện: [Mức độ: CRITICAL/MAJOR/MINOR] — Mô tả — Bằng chứng (file:dòng) — Đề xuất.
+Kèm: bản nháp "Hướng dẫn nhanh cho bé" (≤150 từ, tiếng Việt đơn giản) mà app nên nhúng hoặc in-app hiển thị.
+Tối đa 2500 từ. focused.

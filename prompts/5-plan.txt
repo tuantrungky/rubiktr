@@ -1,0 +1,22 @@
+Task: plan-only design for Rubik Trainer section 5 (client-side VieNeu TTS). Do NOT edit app code.
+
+Repo: /home/tpine/Documents/13-12-2026/rubik-trainer
+
+Requirements from Tuan:
+- VieNeu generates audio on the client device, not on the server.
+- Chrome PC + Android Chrome.
+- Must work offline after the model/voice is available. Clarify whether the very first launch may require one-time network for model download; web Chrome cannot preinstall a model without a first online fetch or bundling.
+- VieNeu female Vietnamese voice.
+- Default: Vietnamese only. User can press an "EN" button to hear English.
+- Bilingual EN-VI content; not a separate full app.
+- Aim for best quality on current hardware, but be realistic for Android Chrome.
+- Plan only; no implementation code.
+
+Deliver:
+1. First determine whether VieNeu has a real browser runtime (WASM/WebGPU/JS SDK) or only native app. If native-only, state the bridge/wrapper options and blockers; do not assume it works.
+2. Architecture options for offline client-side TTS: bundled model vs first-run download/caching; runtime; audio pipeline; caching generated audio; storage/cleanup; update/versioning.
+3. Challenges: model size/offline, Chrome/Android differences, memory/battery/thermal, latency, browser autoplay, synth failure/fallback, pronunciation of Rubik notation (U/U'/R2/F/D/L/B), female voice quality, VI/EN behavior, accessibility, license.
+4. UX flow: Vietnamese by default; EN button; play/pause/retry; sync with cube animation; no silent failure.
+5. Verification plan: PC Chrome + Android Chrome, offline, cold start, model load, latency, actual audio playback, EN button, mute, notation pronunciation. Do not rely only on console logs.
+6. Risks and decision tree: bundled model vs first-run download vs different TTS; what to ask Tuan.
+7. Write plan to docs/DISCUSSIONS/05-vineu-plan.md. End with "AGY PLAN 5: DONE/BLOCKED" and a short summary.

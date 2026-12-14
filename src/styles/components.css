@@ -1,0 +1,1038 @@
+/* Component styles (Phase 1 base) */
+
+/* Accessible visually-hidden helper */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hướng dẫn 3 bước cho bé                                                     */
+/* -------------------------------------------------------------------------- */
+
+.guide-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--primary-color) 6%, var(--surface-color));
+}
+
+.guide-card h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-left: 1.1rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 2 — Shared controls                                                   */
+/* -------------------------------------------------------------------------- */
+
+.eyebrow {
+  margin-bottom: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  transition: var(--transition-base);
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.button.primary {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  filter: none;
+}
+
+.button:disabled,
+.control-bar button:disabled,
+.face-move-grid button:disabled,
+.move-chip:disabled,
+.step-dot:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Cube viewport                                                               */
+/* -------------------------------------------------------------------------- */
+
+.cube-viewport-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cube-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 52vh, 540px);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 35%, var(--bg-color) 0%, var(--surface-secondary) 82%);
+  touch-action: none;
+}
+
+.cube-viewport canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cube-viewport-error {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Control bar                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.speed-group {
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-secondary);
+}
+
+.speed-button {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-button:hover:not(:disabled) {
+  background: var(--bg-color);
+}
+
+.speed-button.active {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Side panel, fields & text                                                   */
+/* -------------------------------------------------------------------------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-color);
+}
+
+.panel h2 {
+  font-size: 1.1rem;
+}
+
+.panel p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.field select {
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+}
+
+.tip-text {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--warning-color) 14%, var(--bg-color));
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scramble / algorithm bar                                                    */
+/* -------------------------------------------------------------------------- */
+
+.algorithm-scramble-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.scramble-row,
+.algorithm-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.row-label {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.scramble-row code {
+  padding: 0.5rem 0.6rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+}
+
+.algorithm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.move-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  transition: var(--transition-base);
+}
+
+.move-chip:hover:not(:disabled) {
+  border-color: var(--primary-color);
+}
+
+.move-chip.done {
+  border-color: var(--success-text);
+  color: var(--success-text);
+  background: var(--surface-color);
+}
+
+.move-chip.active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Step indicator                                                              */
+/* -------------------------------------------------------------------------- */
+
+.step-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.step-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.step-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.step-dot {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.step-dot.done {
+  border-color: var(--success-strong);
+  background: var(--success-strong);
+  color: #ffffff;
+}
+
+.step-dot.active {
+  outline: 3px solid var(--warning-color);
+  outline-offset: 1px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Timer                                                                       */
+/* -------------------------------------------------------------------------- */
+
+.timer-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.timer-display {
+  display: flex;
+  flex-direction: column;
+}
+
+.timer-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 128px;
+  padding: 1rem;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  touch-action: none;
+  user-select: none;
+  transition: border-color var(--transition-base), background var(--transition-base);
+}
+
+.timer-button.timer-holding {
+  border-color: var(--error-color);
+  background: color-mix(in srgb, var(--error-color) 10%, var(--bg-color));
+}
+
+.timer-button.timer-ready {
+  border-color: var(--success-color);
+  background: color-mix(in srgb, var(--success-color) 14%, var(--bg-color));
+}
+
+.timer-button.timer-running {
+  border-color: var(--primary-color);
+}
+
+.timer-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.timer-hint {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Free play                                                                   */
+/* -------------------------------------------------------------------------- */
+
+.face-move-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.face-move-grid button {
+  min-height: 44px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  transition: var(--transition-base);
+}
+
+.face-move-grid button:hover:not(:disabled) {
+  border-color: var(--primary-color);
+}
+
+.sync-badge {
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sync-badge.ok {
+  background: color-mix(in srgb, var(--success-color) 14%, var(--bg-color));
+  color: var(--text-primary);
+}
+
+.sync-badge.warn {
+  background: color-mix(in srgb, var(--error-color) 14%, var(--bg-color));
+  color: var(--text-primary);
+}
+
+/* Accessibility: focus ring rõ ràng cho mọi điều khiển */
+.button:focus-visible,
+.nav-button:focus-visible,
+.speed-button:focus-visible,
+.move-chip:focus-visible,
+.step-dot:focus-visible,
+.face-move-grid button:focus-visible,
+.timer-button:focus-visible,
+.sound-toggle:focus-visible,
+.field select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 4 — Solve result & server feedback                                    */
+/* -------------------------------------------------------------------------- */
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+}
+
+.result-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.save-message {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.result-warning {
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--warning-color) 18%, var(--bg-color));
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Learn page                                                                  */
+/* -------------------------------------------------------------------------- */
+
+.learn-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.learn-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.label-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.label-toggle input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--primary-color);
+}
+
+.lesson-stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lesson-stage h3 {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-height: 64px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  text-align: left;
+  transition: var(--transition-base);
+}
+
+.lesson-card:hover {
+  border-color: var(--primary-color);
+}
+
+.lesson-card.active {
+  border-color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--bg-color));
+}
+
+.lesson-card-order {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.lesson-card-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lesson-card-meta {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.lesson-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.lesson-step-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lesson-step-tab {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.lesson-step-tab:hover {
+  border-color: var(--primary-color);
+}
+
+.lesson-step-tab.active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.lesson-step-body {
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+}
+
+.lesson-step-body h3 {
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.lesson-step-body p {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.lesson-step-body .tip-text {
+  margin-top: 0.5rem;
+  color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Glossary popover                                                            */
+/* -------------------------------------------------------------------------- */
+
+.glossary-wrap {
+  position: relative;
+}
+
+.glossary-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: min(60vh, 28rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-color);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 640px) {
+  .glossary-panel {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: auto;
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: min(60vh, 22rem);
+  }
+}
+
+.glossary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.glossary-head h3 {
+  font-size: 1rem;
+}
+
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  list-style: none;
+}
+
+.glossary-list li {
+  font-size: 0.82rem;
+}
+
+.glossary-list strong {
+  font-size: 0.9rem;
+}
+
+.glossary-english {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.glossary-list p {
+  margin-top: 0.15rem;
+  color: var(--text-primary);
+}
+
+.glossary-list p.muted {
+  color: var(--text-secondary);
+}
+
+.lesson-card:focus-visible,
+.lesson-step-tab:focus-visible,
+.label-toggle input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 5 — Mobile polish                                                    */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .cube-viewport {
+    height: clamp(240px, 37vh, 300px);
+  }
+
+  .control-bar {
+    gap: 0.4rem;
+  }
+
+  .speed-group {
+    flex: 1;
+  }
+
+  .speed-button {
+    flex: 1;
+    min-width: 44px;
+  }
+
+  .learn-controls .control-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .learn-controls .control-group .button {
+    width: 100%;
+  }
+
+  .learn-tools {
+    align-items: stretch;
+  }
+
+  .lesson-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* FacePad, cube hint, face legend & home cube (Plan 1-4, Owners B/C)         */
+/* -------------------------------------------------------------------------- */
+
+/* Màu mặt khớp WCA_COLORS trong src/cube3d/constants.ts (đặt lại inline từ
+   FacePad cho tile; khai báo ở đây để legend thuần CSS cũng có màu). */
+.face-u {
+  --face-color: #facc15;
+}
+
+.face-d {
+  --face-color: #f8fafc;
+}
+
+.face-l {
+  --face-color: #f97316;
+}
+
+.face-r {
+  --face-color: #dc2626;
+}
+
+.face-f {
+  --face-color: #16a34a;
+}
+
+.face-b {
+  --face-color: #2563eb;
+}
+
+.face-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.face-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.face-pad-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 56px;
+  gap: 0.15rem;
+  padding: 0.45rem 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--face-color, var(--border-color)) 45%, var(--border-color));
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  text-align: center;
+  transition: var(--transition-base);
+}
+
+.face-pad-tile:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.face-pad-tile:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.face-pad-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--face-color, transparent);
+}
+
+.face-pad-token {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.face-pad-dir {
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+
+.face-pad-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-secondary);
+}
+
+.face-pad-tile kbd {
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--border-color);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-color);
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Ô bước tiếp theo (Learn): outline tĩnh, không glow. */
+.face-pad-tile.expected {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.face-pad-tile:focus-visible,
+.cube-hint .button:focus-visible,
+.cube-hint-reset:focus-visible,
+.keyboard-help summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.keyboard-help {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.keyboard-help summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.keyboard-help p {
+  margin-top: 0.35rem;
+  line-height: 1.45;
+}
+
+@media (hover: none) {
+  .face-pad kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face-pad-tile.expected {
+    animation: none;
+  }
+}
+
+/* Gợi ý ngắn dưới khối; nút "↺ Nhìn lại" dùng thêm .cube-hint-reset + .button. */
+.cube-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cube-hint-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cube-hint .button,
+.cube-hint-reset {
+  min-height: 44px;
+}
+
+.face-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Lưới chữ thập: U trên, L F R B hàng giữa, D dưới F. */
+.face-legend-net {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    '. u . .'
+    'l f r b'
+    '. d . .';
+  gap: 4px;
+  width: min(220px, 100%);
+}
+
+.face-legend-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.3rem 0.15rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--face-color, var(--surface-secondary));
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.face-legend-cell.face-u {
+  grid-area: u;
+  color: #1f2937;
+}
+
+.face-legend-cell.face-d {
+  grid-area: d;
+  color: #1f2937;
+}
+
+.face-legend-cell.face-l {
+  grid-area: l;
+  color: #1f2937;
+}
+
+.face-legend-cell.face-r {
+  grid-area: r;
+  color: #ffffff;
+}
+
+.face-legend-cell.face-f {
+  grid-area: f;
+  color: #ffffff;
+}
+
+.face-legend-cell.face-b {
+  grid-area: b;
+  color: #ffffff;
+}
+
+/* Home: khối + hint nằm trên màn hình không cần cuộn (vh trước, dvh sau). */
+/* Cube viewport: một nguồn duy nhất là layout.css để mobile <=640 dùng 280-300px. */

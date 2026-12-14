@@ -1,0 +1,643 @@
+[0m
+> build · big-pickle
+I'll start by exploring the workspace and reading the required files.
+[0m→ [0mRead SPEC.md 
+[0m$ [0mls -la; cat package.json; ls shared tests scripts 2>/dev/null
+total 440
+drwxrwxr-x   5 tpine tpine   4096 Dec 13 13:04 .
+drwxrwxr-x   3 tpine tpine   4096 Dec 13 12:46 ..
+-rw-rw-r--   1 tpine tpine   1147 Dec 13 12:51 DECISIONS.md
+-rw-rw-r--   1 tpine tpine   3789 Dec 13 12:46 PROMPT_AGY.md
+-rw-rw-r--   1 tpine tpine   4253 Dec 13 12:52 PROMPT_OP_1.md
+-rw-rw-r--   1 tpine tpine   4145 Dec 13 13:04 PROMPT_OP_1F.md
+-rw-rw-r--   1 tpine tpine   4799 Dec 13 12:53 PROMPT_OP_2.md
+-rw-rw-r--   1 tpine tpine   5220 Dec 13 12:53 PROMPT_OP_3A.md
+-rw-rw-r--   1 tpine tpine   3715 Dec 13 12:53 PROMPT_OP_3B.md
+-rw-r--r--   1 tpine tpine  51775 Dec 13 12:50 SPEC.md
+-rw-rw-r--   1 tpine tpine   3315 Dec 13 12:50 agy_plan.log
+-rw-rw-r--   1 tpine tpine 217088 Dec 13 12:51 mwg_guidance.txt
+drwxrwxr-x 113 tpine tpine   4096 Dec 13 12:57 node_modules
+-rw-rw-r--   1 tpine tpine  11735 Dec 13 13:02 opencode_1.log
+-rw-rw-r--   1 tpine tpine    123 Dec 13 13:04 opencode_1f.log
+-rw-rw-r--   1 tpine tpine  89732 Dec 13 12:57 package-lock.json
+-rw-rw-r--   1 tpine tpine   1487 Dec 13 12:57 package.json
+drwxrwxr-x   2 tpine tpine   4096 Dec 13 13:02 scripts
+drwxrwxr-x   2 tpine tpine   4096 Dec 13 13:00 shared
+{
+  "name": "rubik-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rubik Trainer - webapp học giải Rubik 3x3 cho trẻ dưới 15 tuổi (tiếng Việt)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node --experimental-strip-types server/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "typecheck:shared": "tsc -p tsconfig.shared.json --noEmit",
+    "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
+    "lint": "eslint .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.config.ts tests/integration",
+    "test:e2e": "playwright test",
+    "check:storage": "node scripts/check-no-browser-storage.mjs",
+    "verify": "bash verify.sh"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
+scripts:
+_scratch.ts
+_scratch2.ts
+_scratch3.ts
+_scratch4.ts
+_scratch5.ts
+
+shared:
+cubeEngine.ts
+notation.ts
+scramble.ts
+stats.ts
+types.ts
+> build · big-pickle
+[0m→ [0mRead SPEC.md [90m[offset=547][0m
+[0m→ [0mRead DECISIONS.md 
+[0m→ [0mRead PROMPT_OP_1.md 
+[0m→ [0mRead PROMPT_OP_1F.md 
+> build · big-pickle
+[0m→ [0mRead shared/types.ts 
+[0m→ [0mRead shared/notation.ts 
+> build · big-pickle
+[0m→ [0mRead shared/cubeEngine.ts 
+> build · big-pickle
+[0m→ [0mRead shared/stats.ts 
+[0m→ [0mRead shared/scramble.ts 
+> build · big-pickle
+[0m→ [0mRead scripts/_scratch5.ts 
+[0m$ [0mgrep -rn "flipMove" shared scripts tests 2>/dev/null; echo "---filenames---"; ls scripts; echo "---tsconfig---"; ls tsconfig* vitest* 2>/dev/null; echo "---node---"; node -v; npx tsc -v; npx vitest -v
+shared/notation.ts:148:export function flipMove(move: Move): Move {
+---filenames---
+_scratch.ts
+_scratch2.ts
+_scratch3.ts
+_scratch4.ts
+_scratch5.ts
+---tsconfig---
+---node---
+v26.8.2
+Version 6.0.3
+vitest/5.1.2 linux-x64 node-v26.8.2
+> build · big-pickle
+[0m$ [0mfor f in scripts/_scratch.ts scripts/_scratch2.ts scripts/_scratch3.ts scripts/_scratch4.ts; do echo "=== $f ==="; cat "$f"; done
+=== scripts/_scratch.ts ===
+import {
+  AXIS_CONVENTION,
+  algorithmOrder,
+  createSolvedCube,
+  isFirstTwoLayersSolved,
+  isWhiteCrossSolved,
+  isYellowFaceSolved,
+  isFirstLayerSolved,
+  runAlgorithmCheck,
+} from '../shared/cubeEngine.js';
+import type { Algorithm } from '../shared/types.js';
+
+const moves = Object.keys(AXIS_CONVENTION.moves);
+console.log('moves', moves.length, moves.join(' '));
+
+for (const base of moves) {
+  const c = createSolvedCube();
+  for (let i = 0; i < 4; i++) c.applyMove(base);
+  if (!c.isSolved()) console.log('FAIL x4', base, c.getStateString());
+}
+console.log('x4 done');
+
+const identities: Array<[string, string]> = [
+  ['r', "R M'"],
+  ['l', 'L M'],
+  ['u', "U E'"],
+  ['d', 'D E'],
+  ['f', 'F S'],
+  ['b', "B S'"],
+  ['x', "R M' L'"],
+  ['y', "U E' D'"],
+  ['z', "F S B'"],
+];
+for (const [a, b] of identities) {
+  const c1 = createSolvedCube().applyMoves(a);
+  const c2 = createSolvedCube().applyMoves(b);
+  console.log('identity', a, b, c1.equals(c2) ? 'OK' : 'FAIL');
+}
+
+const algs = [
+  ["R U R' U'", 'right trigger'],
+  ["L' U' L U", 'left trigger'],
+  ["R' D' R D", 'final corners'],
+  ["F R U R' U' F'", 'yellow cross'],
+  ["f R U R' U' f'", 'OLL L'],
+  ["F R U R' U' F' f R U R' U' f'", 'OLL dot'],
+  ["R U R' U R U2 R'", 'Sune'],
+  ["R U2 R' U' R U' R'", 'Antisune'],
+  ["R U2 R' U' R U R' U' R U' R'", 'OLL H'],
+  ["R U2 R2 U' R2 U' R2 U2 R", 'OLL Pi'],
+  ["R2 D R' U2 R D' R' U2 R'", 'OLL U'],
+  ["r U R' U' r' F R F'", 'OLL T'],
+  ["F' r U R' U' r' F R", 'OLL L2'],
+  ["R U R' U' R' F R2 U' R' U' R U R' F'", 'T perm'],
+  ["R U R' F' R U R' U' R' F R2 U' R' U'", 'Jb perm'],
+  ["F R U' R' U' R U R' F' R U R' U' R' F R F'", 'Y perm'],
+  ["R U' R U R U R U' R' U' R2", 'Ua perm'],
+  ["R2 U R U R' U' R' U' R' U R'", 'Ub perm'],
+  ["M2 U M2 U2 M2 U M2", 'H perm'],
+  ["M2 U M2 U M' U2 M2 U2 M' U2", 'Z perm'],
+  ["F' U L' U'", 'cross flip'],
+  ["F2 R2 B2 L2", 'cross land'],
+  ["U R U' R' U' F' U F", 'second right'],
+  ["U' L' U L U F U' F'", 'second left'],
+  ["U R U' L' U R' U' L", 'Niklas'],
+];
+
+for (const [notation, name] of algs) {
+  const cube = createSolvedCube();
+  let error = '';
+  try {
+    cube.applyMoves(notation);
+  } catch (e) {
+    error = String(e);
+  }
+  console.log(
+    name.padEnd(16),
+    'order',
+    algorithmOrder(notation, 48),
+    'F2L',
+    isFirstTwoLayersSolved(cube),
+    'OLL',
+    isYellowFaceSolved(cube),
+    'cross',
+    isWhiteCrossSolved(cube),
+    'first',
+    isFirstLayerSolved(cube),
+    error,
+  );
+}
+=== scripts/_scratch2.ts ===
+import {
+  algorithmOrder,
+  createSolvedCube,
+  isFirstLayerSolved,
+  isFirstTwoLayersSolved,
+  isWhiteCrossSolved,
+} from '../shared/cubeEngine.js';
+import { invertAlgorithm } from '../shared/notation.js';
+
+const candidates = [
+  "U R U' R'",
+  "R U' R'",
+  "R U R'",
+  "R U2 R' U' R U R'",
+  "U' R U R' U R U' R'",
+  "R U' R' U R U' R'",
+  "R U R' U' R U R'",
+  "F' U F",
+  "U' F' U F",
+  "R' U' R",
+  "L' U L",
+  "R U R' U' F' U F",
+  "U' R U' R' U F' U F",
+];
+
+for (const notation of candidates) {
+  const cube = createSolvedCube();
+  cube.applyMoves(notation);
+  console.log(
+    notation.padEnd(34),
+    'order',
+    String(algorithmOrder(notation, 48)).padStart(2),
+    'F2L',
+    isFirstTwoLayersSolved(cube),
+    'first',
+    isFirstLayerSolved(cube),
+    'cross',
+    isWhiteCrossSolved(cube),
+  );
+}
+
+console.log('\nSetup = inverse of second-layer-right:');
+const alg = "U R U' R' U' F' U F";
+const setup = invertAlgorithm(alg);
+const c = createSolvedCube().applyMoves(setup);
+console.log('setup', setup);
+console.log('after setup: first', isFirstLayerSolved(c), 'F2L', isFirstTwoLayersSolved(c), 'cross', isWhiteCrossSolved(c));
+c.applyMoves(alg);
+console.log('after alg: first', isFirstLayerSolved(c), 'F2L', isFirstTwoLayersSolved(c), 'solved', c.isSolved());
+
+console.log('\nU-layer corner/edge checks for PLLs');
+const plls = {
+  t: "R U R' U' R' F R2 U' R' U' R U R' F'",
+  y: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+  ua: "R U' R U R U R U' R' U' R2",
+  ub: "R2 U R U R' U' R' U' R' U R'",
+  h: 'M2 U M2 U2 M2 U M2',
+  z: "M2 U M2 U M' U2 M2 U2 M' U2",
+};
+for (const [name, notation] of Object.entries(plls)) {
+  const cube = createSolvedCube();
+  cube.applyMoves(notation);
+  // U-layer corners = positions y=1 with 2 nonzero coords; check their stickers unchanged vs solved
+  let cornersChanged = 0;
+  let edgesChanged = 0;
+  for (const g of (await import('../shared/cubeEngine.js')).FACELET_GEOMETRY) {
+    if (g.position.y !== 1) continue;
+    const nonzero = [g.position.x, g.position.y, g.position.z].filter((v) => v !== 0).length;
+    const color = cube.getSticker(g.face, g.row, g.col);
+    const changed = color !== 'U' && color !== g.face ? true : color !== g.face;
+    // compare to solved sticker at same physical position/normal: solved color = g.face
+    if (color !== g.face) {
+      if (nonzero === 2) cornersChanged++;
+      if (nonzero === 1) edgesChanged++;
+    }
+  }
+  console.log(name, 'cornerStickersChanged', cornersChanged, 'edgeStickersChanged', edgesChanged, 'F2L', isFirstTwoLayersSolved(cube));
+}
+=== scripts/_scratch3.ts ===
+import { FACELET_GEOMETRY, createSolvedCube } from '../shared/cubeEngine.js';
+
+const t = "R U R' U' R' F R2 U' R' U' R U R' F'";
+const c = createSolvedCube().applyMoves(t);
+console.log('U layer facelets:');
+for (const g of FACELET_GEOMETRY) {
+  if (g.position.y === 1) {
+    const color = c.getSticker(g.face, g.row, g.col);
+    console.log(g.face, g.row, g.col, g.position, g.normal, 'solved', g.face, 'now', color);
+  }
+}
+=== scripts/_scratch4.ts ===
+import { createSolvedCube } from '../shared/cubeEngine.js';
+
+for (const alg of ["F R U R' U' F'", "f R U R' U' f'", "R U R' U R U2 R'"]) {
+  const c = createSolvedCube().applyMoves(alg);
+  console.log('\nALG', alg);
+  for (const face of ['U', 'F', 'R', 'B', 'L', 'D'] as const) {
+    console.log(face, c.getFace(face).map((row) => row.join('')).join(' / '));
+  }
+}
+> build · big-pickle
+[0m$ [0mls node_modules/.bin | head -50; cat > /tmp/opencode/probe.test.ts <<'EOF'
+import { describe, it } from 'vitest';
+import {
+  createSolvedCube, algorithmOrder, isFirstTwoLayersSolved, isYellowFaceSolved,
+  isFirstLayerSolved, isWhiteCrossSolved, isYellowCrossSolved, invertAlgorithm,
+} from '/home/tpine/Documents/13-12-2026/rubik-trainer/shared/cubeEngine.ts';
+
+const algs = {
+  trigger: "R U R' U'",
+  final: "R' D' R D",
+  cross: "F R U R' U' F'",
+  sune: "R U R' U R U2 R'",
+  antisune: "R U2 R' U' R U' R'",
+  h: "R U2 R' U' R U R' U' R U' R'",
+  pi: "R U2 R2 U' R2 U' R2 U2 R",
+  u: "R2 D R' U2 R D' R' U2 R'",
+  t: "r U R' U' r' F R F'",
+  l: "F' r U R' U' r' F R",
+  tperm: "R U R' U' R' F R2 U' R' U' R U R' F'",
+  yperm: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+  ua: "R U' R U R U R U' R' U' R2",
+  ub: "R2 U R U R' U' R' U' R' U R'",
+  hperm: "M2 U M2 U2 M2 U M2",
+  zperm: "M2 U M2 U M' U2 M2 U2 M' U2",
+};
+describe('probe', () => {
+  it('prints', () => {
+    for (const [name, alg] of Object.entries(algs)) {
+      const c = createSolvedCube().applyMoves(alg);
+      const inv = invertAlgorithm(alg);
+      const c2 = createSolvedCube().applyMoves(inv);
+      const after = c2.clone().applyMoves(alg);
+      console.log(name.padEnd(10), 'order', String(algorithmOrder(alg, 60)).padStart(2),
+        '| afterAlg F2L', isFirstTwoLayersSolved(c), 'OLL', isYellowFaceSolved(c), 'first', isFirstLayerSolved(c), 'cross', isWhiteCrossSolved(c), 'yCross', isYellowCrossSolved(c),
+        '| setup=inv F2L', isFirstTwoLayersSolved(c2), 'OLL', isYellowFaceSolved(c2), 'cross', isWhiteCrossSolved(c2), 'yCross', isYellowCrossSolved(c2),
+        '| solvesBack', after.isSolved());
+    }
+  });
+});
+EOF
+npx vitest run /tmp/opencode/probe.test.ts --config /dev/null 2>&1 | tail -40
+acorn
+eslint
+nanoid
+node-which
+playwright
+playwright-core
+rolldown
+semver
+tsc
+tsserver
+vite
+vitest
+why-is-node-running
+failed to load config from /dev/null
+
+⎯⎯⎯⎯⎯⎯⎯ Startup Error ⎯⎯⎯⎯⎯⎯⎯⎯
+Error: Build failed with 1 error:
+
+[UNRESOLVED_ENTRY] Cannot resolve entry module ../../../../../dev/null.
+
+    at aggregateBindingErrorsIntoJsError (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/rolldown/dist/shared/error-DOmpHbYe.mjs:110:18)
+    at unwrapBindingResult (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/rolldown/dist/shared/error-DOmpHbYe.mjs:78:128)
+    at #build (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/rolldown/dist/shared/rolldown-JuyotaBO.mjs:121:26)
+    at async bundleConfigFile (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/vite/dist/node/chunks/node.js:38778:12)
+    at async bundleAndLoadConfigFile (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/vite/dist/node/chunks/node.js:38674:18)
+    at async loadConfigFromFile (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/vite/dist/node/chunks/node.js:38635:42)
+    at async resolveConfig (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/vite/dist/node/chunks/node.js:38234:22)
+    at async resolveConfig (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:9429:25)
+    at async createVitest (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:14221:17)
+    at async prepareVitest (file:///home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:14908:14) {
+  errors: [Getter/Setter]
+}
+> build · big-pickle
+[0m$ [0mls node_modules/@types; test -d node_modules/@types/node && echo HAS_NODE_TYPES || echo NO_NODE_TYPES
+chai
+deep-eql
+estree
+json-schema
+react
+react-dom
+stats.js
+three
+webxr
+NO_NODE_TYPES
+> build · big-pickle
+[0m$ [0mfind node_modules -path '*/@types/node/package.json' | head; ls node_modules/vite/node_modules 2>/dev/null | head
+(no output, exit code 0)
+> build · big-pickle
+Now I'll make the engine/notation edits and configs, then probe the algorithm candidates.
+[0m← [0mEdit shared/notation.ts
+Index: shared/notation.ts
+===================================================================
+--- shared/notation.ts
++++ shared/notation.ts
+@@ -143,19 +143,8 @@
+     .map((move) => invertMove(move).token)
+     .join(' ');
+ }
+ 
+-/** Đổi hướng 180° của một move: R -> R' và ngược lại; R2 giữ nguyên. */
+-export function flipMove(move: Move): Move {
+-  const suffix: MoveSuffix = move.suffix === '2' ? '2' : move.suffix === "'" ? '' : "'";
+-  return {
+-    token: `${move.base}${suffix}`,
+-    base: move.base,
+-    suffix,
+-    amount: suffix === '2' ? 2 : suffix === "'" ? -1 : 1,
+-  };
+-}
+-
+ /** Tách move nửa vòng thành hai move 90° cùng chiều. */
+ export function expandMove(move: Move): Move[] {
+   if (move.amount !== 2) return [move];
+   const quarter: Move = {
+
+[0m← [0mEdit shared/cubeEngine.ts
+Index: shared/cubeEngine.ts
+===================================================================
+--- shared/cubeEngine.ts
++++ shared/cubeEngine.ts
+@@ -293,8 +293,14 @@
+ 
+ /** Trạng thái đã giải dưới dạng chuỗi 54 ký tự (thứ tự U R F D L B). */
+ export const SOLVED_STATE_STRING = solvedStickers().join('');
+ 
++/**
++ * Giới hạn số token cho một lần gọi `applyMoves` để tránh treo UI/API khi
++ * nhận chuỗi rác quá dài. `applyMove` (một move) không bị giới hạn này.
++ */
++export const MAX_APPLY = 500;
++
+ export class CubeEngine {
+   private stickers: StickerColor[];
+ 
+   constructor(state?: readonly StickerColor[] | string) {
+
+> build · big-pickle
+[0m← [0mEdit shared/cubeEngine.ts
+Index: shared/cubeEngine.ts
+===================================================================
+--- shared/cubeEngine.ts
++++ shared/cubeEngine.ts
+@@ -276,8 +276,16 @@
+   for (let i = 0; i < 54; i += 1) next[permutation[i]] = stickers[i];
+   return next;
+ }
+ 
++/** Chuẩn hoá mọi dạng đầu vào của applyMoves thành mảng Move. */
++function parseMoveList(moves: string | readonly string[] | readonly Move[]): Move[] {
++  if (typeof moves === 'string') return parseMoves(moves);
++  if (moves.length === 0) return [];
++  if (typeof moves[0] === 'string') return parseMoves(moves as readonly string[]);
++  return [...(moves as readonly Move[])];
++}
++
+ /* -------------------------------------------------------------------------- */
+ /*                                CubeEngine                                   */
+ /* -------------------------------------------------------------------------- */
+ 
+
+[0m← [0mEdit shared/cubeEngine.ts
+Index: shared/cubeEngine.ts
+===================================================================
+--- shared/cubeEngine.ts
++++ shared/cubeEngine.ts
+@@ -388,18 +388,15 @@
+   }
+ 
+   /** Áp dụng chuỗi move (string hoặc mảng token). */
+   applyMoves(moves: string | readonly string[] | readonly Move[]): this {
+-    if (typeof moves === 'string') {
+-      for (const move of parseMoves(moves)) this.applyParsedMove(move);
+-      return this;
++    const parsed = parseMoveList(moves);
++    if (parsed.length > MAX_APPLY) {
++      throw new RangeError(
++        `Chuỗi move vượt quá MAX_APPLY=${MAX_APPLY} token (nhận ${parsed.length})`,
++      );
+     }
+-    if (moves.length === 0) return this;
+-    if (typeof moves[0] === 'string') {
+-      for (const move of parseMoves(moves as readonly string[])) this.applyParsedMove(move);
+-      return this;
+-    }
+-    for (const move of moves as readonly Move[]) this.applyParsedMove(move);
++    for (const move of parsed) this.applyParsedMove(move);
+     return this;
+   }
+ 
+   private applyParsedMove(move: Move): void {
+
+> build · big-pickle
+[0m← [0mWrite tsconfig.shared.json
+Created file successfully: tsconfig.shared.json
+[0m← [0mWrite tsconfig.server.json
+Created file successfully: tsconfig.server.json
+[0m← [0mWrite vitest.config.ts
+Created file successfully: vitest.config.ts
+> build · big-pickle
+[0m← [0mWrite tests/unit/_probe.test.ts
+Created file successfully: tests/unit/_probe.test.ts
+> build · big-pickle
+[0m$ [0mnpx vitest run tests/unit/_probe.test.ts --config vitest.config.ts 2>&1 | sed -n '1,120p'
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:07:46
+   Duration  96ms (transform 67%, import 17%, tests 11%, worker 5%)
+> build · big-pickle
+[0m$ [0mnpx vitest run tests/unit/_probe.test.ts --config vitest.config.ts --reporter=verbose --disableConsoleIntercept 2>&1 | sed -n '1,160p'
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+crossFlip      ord 10 | after: F2L n OLL n first n wCross n yCross n solved n | setup: F2L n OLL n first n wCross n yCross n solved n | back solved Y
+crossLand      ord  6 | after: F2L n OLL n first n wCross n yCross n solved n | setup: F2L n OLL n first n wCross n yCross n solved n | back solved Y
+crossBottom    ord  6 | after: F2L n OLL n first n wCross Y yCross n solved n | setup: F2L n OLL n first n wCross Y yCross n solved n | back solved Y
+secondRight    ord 15 | after: F2L n OLL n first Y wCross Y yCross n solved n | setup: F2L n OLL n first Y wCross Y yCross n solved n | back solved Y
+secondLeft     ord 15 | after: F2L n OLL n first Y wCross Y yCross n solved n | setup: F2L n OLL n first Y wCross Y yCross n solved n | back solved Y
+yellowCross    ord  6 | after: F2L Y OLL n first Y wCross Y yCross n solved n | setup: F2L Y OLL n first Y wCross Y yCross n solved n | back solved Y
+ollCrossL      ord  6 | after: F2L Y OLL n first Y wCross Y yCross n solved n | setup: F2L Y OLL n first Y wCross Y yCross n solved n | back solved Y
+ollCrossDot    ord  6 | after: F2L Y OLL n first Y wCross Y yCross n solved n | setup: F2L Y OLL n first Y wCross Y yCross n solved n | back solved Y
+sune           ord  6 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+antisune       ord  6 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+ollH           ord  3 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+ollPi          ord  6 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+ollU           ord  3 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+ollT           ord  3 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+ollL           ord  3 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+niklas         ord  3 | after: F2L Y OLL n first Y wCross Y yCross Y solved n | setup: F2L Y OLL n first Y wCross Y yCross Y solved n | back solved Y
+finalCorners   ord  6 | after: F2L n OLL n first n wCross n yCross Y solved n | setup: F2L n OLL n first n wCross n yCross Y solved n | back solved Y
+rightTrigger   ord  6 | after: F2L n OLL n first n wCross Y yCross n solved n | setup: F2L n OLL n first n wCross Y yCross n solved n | back solved Y
+leftTrigger    ord  6 | after: F2L n OLL n first n wCross Y yCross n solved n | setup: F2L n OLL n first n wCross Y yCross n solved n | back solved Y
+f2lA           ord  4 | after: F2L n OLL n first n wCross Y yCross n solved n | setup: F2L n OLL n first n wCross Y yCross n solved n | back solved Y
+f2lB           ord  4 | after: F2L n OLL n first n wCross Y yCross n solved n | setup: F2L n OLL n first n wCross Y yCross n solved n | back solved Y
+f2lC           ord  4 | after: F2L n OLL n first n wCross Y yCross n solved n | setup: F2L n OLL n first n wCross Y yCross n solved n | back solved Y
+tPerm          ord  2 | after: F2L Y OLL Y first Y wCross Y yCross Y solved n | setup: F2L Y OLL Y first Y wCross Y yCross Y solved n | back solved Y
+yPerm          ord  2 | after: F2L Y OLL Y first Y wCross Y yCross Y solved n | setup: F2L Y OLL Y first Y wCross Y yCross Y solved n | back solved Y
+uaPerm         ord  3 | after: F2L Y OLL Y first Y wCross Y yCross Y solved n | setup: F2L Y OLL Y first Y wCross Y yCross Y solved n | back solved Y
+ubPerm         ord  3 | after: F2L Y OLL Y first Y wCross Y yCross Y solved n | setup: F2L Y OLL Y first Y wCross Y yCross Y solved n | back solved Y
+hPerm          ord  2 | after: F2L Y OLL Y first Y wCross Y yCross Y solved n | setup: F2L Y OLL Y first Y wCross Y yCross Y solved n | back solved Y
+zPerm          ord  2 | after: F2L Y OLL Y first Y wCross Y yCross Y solved n | setup: F2L Y OLL Y first Y wCross Y yCross Y solved n | back solved Y
+notationDemo   ord  2 | after: F2L n OLL n first n wCross n yCross n solved n | setup: F2L n OLL n first n wCross n yCross n solved n | back solved Y
+ ✓ tests/unit/_probe.test.ts > probe > prints 3ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:07:49
+   Duration  62ms (import 38%, tests 31%, transform 22%, worker 9%)
+> build · big-pickle
+[0m← [0mWrite tests/unit/_probe2.test.ts
+Created file successfully: tests/unit/_probe2.test.ts
+> build · big-pickle
+[0m$ [0mnpx vitest run tests/unit/_probe2.test.ts --config vitest.config.ts --reporter=verbose --disableConsoleIntercept 2>&1 | sed -n '1,60p'
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+U RUL / UUU / BUU
+R RRF / RRR / RRR
+F UFF / FFF / FFF
+D DDD / DDD / DDD
+L ULL / LLL / LLL
+B UBB / BBB / BBB
+solved false
+ ✓ tests/unit/_probe2.test.ts > probe2 > niklas 2ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:08:11
+   Duration  82ms (transform 54%, import 29%, tests 11%, worker 6%)
+> build · big-pickle
+[0m← [0mWrite tests/unit/_probe3.test.ts
+Created file successfully: tests/unit/_probe3.test.ts
+> build · big-pickle
+[0m$ [0mnpx vitest run tests/unit/_probe3.test.ts --config vitest.config.ts --reporter=verbose --disableConsoleIntercept 2>&1 | sed -n '1,80p'
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+R U' L' U R' U' L                            ord 4 F2L true OLL false yCross true
+   U FUB/UUU/RUU
+L' U R U' L U R'                             ord 4 F2L true OLL false yCross true
+   U BUF/UUU/UUL
+U R U' L' U R' U' L                          ord 3 F2L true OLL false yCross true
+   U RUL/UUU/BUU
+L U' R U L' U' R' U                          ord 3 F2L false OLL false yCross true
+   U RUU/UUU/BUU
+R' U L U' R U L'                             ord 4 F2L true OLL false yCross true
+   U RUU/UUU/BUF
+L' U' R U L U' R'                            ord 12 F2L false OLL false yCross true
+   U UUU/UUU/UUF
+U' L' U R U' L U R'                          ord 3 F2L true OLL false yCross true
+   U RUL/UUU/UUB
+R U R' U' R' F R2 U' R' U' R U R' F'         ord 2 F2L true OLL true yCross true
+   U UUU/UUU/UUU
+ ✓ tests/unit/_probe3.test.ts > probe3 > niklas variants 2ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:08:23
+   Duration  75ms (transform 58%, import 26%, tests 11%, worker 5%)
+> build · big-pickle
+[0m← [0mWrite tests/unit/_probe4.test.ts
+Created file successfully: tests/unit/_probe4.test.ts
+> build · big-pickle
+[0m$ [0mnpx vitest run tests/unit/_probe4.test.ts --config vitest.config.ts --reporter=verbose --disableConsoleIntercept 2>&1 | sed -n '1,80p'
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+U R U' L U R' U' L'              ord  3 F2L false OLL false yCross true
+   U RUL/UUU/UUU
+R U' L U R' U' L'                ord 36 F2L false OLL false yCross true
+   U FUL/UUU/UUU
+L U R U' L' U R'                 ord 36 F2L false OLL false yCross true
+   U UUB/UUU/UUL
+R U' L U R' U' L'                ord 36 F2L false OLL false yCross true
+   U FUL/UUU/UUU
+R' U L U' R U L'                 ord  4 F2L true OLL false yCross true
+   U RUU/UUU/BUF
+R U' L' U R' U' L                ord  4 F2L true OLL false yCross true
+   U FUB/UUU/RUU
+R U L' U' R' U L U'              ord  3 F2L false OLL false yCross true
+   U UUU/UUU/UUF
+R U' L U R' U' L' U              ord  3 F2L false OLL false yCross true
+   U UUF/UUU/UUL
+L' U R U' L U R' U'              ord  3 F2L true OLL false yCross true
+   U FUL/UUU/BUU
+ ✓ tests/unit/_probe4.test.ts > probe4 > niklas variants swapped L 2ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:08:54
+   Duration  74ms (transform 54%, import 26%, tests 13%, worker 6%)
+> build · big-pickle
+Now I'll create the glossary and curriculum data.
+[0m← [0mWrite shared/glossary.ts
+Created file successfully: shared/glossary.ts
+> build · big-pickle
+[0m← [0mWrite shared/curriculum.ts
+Created file successfully: shared/curriculum.ts
+> build · big-pickle
+EXIT:124

@@ -1,0 +1,27 @@
+Đã hoàn tất đặc tả kỹ thuật tại [SPEC.md](file:///home/tpine/Documents/13-12-2026/rubik-trainer/SPEC.md) (551 dòng) và không tạo/sửa bất kỳ file code ứng dụng nào trong workspace.
+
+### Tóm tắt các điểm chính trong `SPEC.md`
+- **Kiến trúc & Môi trường đã kiểm chứng:**
+  - Frontend: Vite + React + TypeScript + **Three.js thuần** (không dùng R3F để chủ động reparent 9 cubies vào pivot group, snap góc/tọa độ chống drift, và `dispose()` sạch) + CSS thuần.
+  - Backend: Node.js `v26.8.2` với `node:https` + built-in **`node:sqlite` (`DatabaseSync`)** — không cần `better-sqlite3`, dùng `WAL` + `foreign_keys = ON`, phục vụ Single-Origin HTTPS (`dist/` + `/api/*`), không gọi CDN ngoài.
+  - Chứng chỉ HTTPS nội bộ tạo bằng `/usr/bin/openssl` (SAN `localhost`, `127.0.0.1`, tùy chọn `LAN_IP`).
+- **Dữ liệu & API:** 5 bảng SQLite (`profiles`, `attempts`, `drill_results`, `lesson_progress`, `app_state`) và đầy đủ endpoints (`/api/health`, `/api/profile`, `/api/attempts`, `/api/drills`, `/api/progress`, `/api/stats`, `/api/state`); tuyệt đối không dùng `localStorage`/`sessionStorage`/`IndexedDB`/`cookie`.
+- **Giáo trình 16 bài (3 chặng) & Kiểm chứng thuật toán:**
+  - Cơ bản (7 bài Layer-by-Layer) → Trung cấp (5 bài: Finger Tricks, F2L trực giác, Lookahead, Efficiency, 5 lỗi thường gặp) → Nâng cao (4 bài: CFOP overview + Cross đáy + 2-Look OLL + 2-Look PLL phổ biến).
+  - Tách `shared/cubeEngine.ts` thuần để vừa sinh Scramble vừa chạy unit test validate 100% tiên đề nhóm và mọi công thức trong giáo trình.
+- **UX/UI & Kế hoạch Verify:** Responsive 4 mốc (`390/768/1024/1440`), A11y (bàn phím, WCAG AA, `reduced-motion`), fallback RAM + banner tiếng Việt khi mất kết nối backend, và bộ test E2E Playwright Chromium (kiểm chứng sẵn có trên máy) đảm bảo 0 console error.
+
+---
+
+### 4 câu hỏi mở cần Tuan xác nhận (kèm đề xuất mặc định)
+
+1. **Phạm vi truy cập mạng nội bộ (Localhost vs LAN):**
+   - *Đề xuất mặc định:* Mặc định bind `127.0.0.1:8443`, đồng thời hỗ trợ bật nhanh `HOST=0.0.0.0` và `LAN_IP=<ip>` trong `scripts/gen-cert.sh` khi muốn mở trên iPad/điện thoại cùng Wi-Fi.
+2. **Hồ sơ người dùng (Single-user vs Multi-profile UI):**
+   - *Đề xuất mặc định:* MVP dùng 1 hồ sơ mặc định (có đổi tên & emoji ở trang Thống kê/Cài đặt); schema SQLite giữ sẵn `profile_id` cho Phase 2.
+3. **Âm thanh phản hồi (Web Audio API):**
+   - *Đề xuất mặc định:* Tích hợp âm thanh tổng hợp nhẹ (0 file ngoài) kèm công tắc bật/tắt lưu SQLite, **mặc định TẮT**.
+4. **Nhãn ký hiệu `U/D/L/R/F/B` trên mặt tâm 3D:**
+   - *Đề xuất mặc định:* Có công tắc bật/tắt 1 chạm ngay dưới khối 3D; **mặc định BẬT** ở bài đầu tiên (`basic-1-notation`) và **TẮT** ở các bài sau & màn hình Timer.
+
+Khi Tuan chốt 4 điểm trên, có thể giao thẳng [SPEC.md](file:///home/tpine/Documents/13-12-2026/rubik-trainer/SPEC.md) cho `opencode` triển khai theo đúng ranh giới module ở Mục 3.3.

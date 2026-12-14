@@ -1,0 +1,15 @@
+
+> rubik-trainer@1.0.0 start
+> node --experimental-strip-types server/index.ts
+
+[db] SQLite: /home/tpine/Documents/13-12-2026/rubik-trainer/server/data/app.db
+
+🧊 Rubik Trainer server đã sẵn sàng (HTTPS nội bộ):
+  → https://127.0.0.1:8443
+  → https://10.170.112.115:8443  (cùng Wi-Fi nội bộ)
+  → https://172.17.0.1:8443  (cùng Wi-Fi nội bộ)
+  → https://172.26.0.1:8443  (cùng Wi-Fi nội bộ)
+  ⚠️  Chỉ dùng trong LAN, không mở cổng này ra Internet.
+  Static: /home/tpine/Documents/13-12-2026/rubik-trainer/dist
+  DB:     /home/tpine/Documents/13-12-2026/rubik-trainer/server/data/app.db
+

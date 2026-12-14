@@ -1,0 +1,409 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const MOBILE_SCREENSHOT = '/tmp/rubik-trainer-mobile-375.png'
+const DESKTOP_SCREENSHOT = '/tmp/rubik-trainer-desktop-1280.png'
+
+async function openPractice(page: Page): Promise<void> {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Luyện tập', exact: true }).click()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+}
+
+const FACE_NAMES: Record<string, string> = {
+  U: 'U Trên',
+  D: 'D Dưới',
+  L: 'L Trái',
+  R: 'R Phải',
+  F: 'F Trước',
+  B: 'B Sau',
+}
+
+function faceTile(page: Page, token: string) {
+  const face = token.charAt(0)
+  const direction = token.endsWith("'") ? 'ngược chiều kim đồng hồ' : 'theo chiều kim đồng hồ'
+  return page.getByRole('button', {
+    name: `Xoay mặt ${FACE_NAMES[face]} ${token} ${direction}`,
+  })
+}
+
+async function getCubeState(page: Page): Promise<string | null> {
+  return page.locator('[data-cube-state]').first().getAttribute('data-cube-state')
+}
+
+function isUniformSolved(state: string | null): boolean {
+  if (!state || state.length !== 54) return false
+  for (let face = 0; face < 6; face += 1) {
+    const chunk = state.slice(face * 9, face * 9 + 9)
+    if ([...chunk].some((char) => char !== chunk[0])) return false
+  }
+  return true
+}
+
+test('home loads and cube canvas renders with WebGL', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+  })
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Luyện thuật toán' })).toBeVisible()
+
+  // Plan §6.2: khối + gợi ý hiện ngay trên Trang chủ, không cần bấm Luyện tập.
+  const canvas = page.locator('.cube-viewport canvas')
+  await expect(canvas).toBeVisible()
+  await expect(page.locator('.cube-hint')).toBeVisible()
+
+  const info = await canvas.evaluate((element) => {
+    const canvasElement = element as HTMLCanvasElement
+    return {
+      width: canvasElement.width,
+      height: canvasElement.height,
+      webgl: Boolean(canvasElement.getContext('webgl2') || canvasElement.getContext('webgl')),
+    }
+  })
+  expect(info.width).toBeGreaterThan(100)
+  expect(info.height).toBeGreaterThan(100)
+  expect(info.webgl).toBe(true)
+
+  const screenshot = await canvas.screenshot()
+  expect(screenshot.byteLength).toBeGreaterThan(1000)
+  expect(errors).toEqual([])
+})
+
+test('scramble creates 20 tokens and changes the rendered cube', async ({ page, request }) => {
+  await request.put('/api/state', { data: { key: 'animation_speed', value: 2 } })
+
+  await openPractice(page)
+  await expect(page.getByRole('button', { name: '2x', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  const canvas = page.locator('.cube-viewport canvas')
+  await page.waitForTimeout(400)
+  const before = await canvas.screenshot()
+  const stateBeforeRandom = await getCubeState(page)
+  expect(stateBeforeRandom).toHaveLength(54)
+
+  const scrambleButton = page.getByRole('button', { name: /Ngẫu nhiên/ })
+  await scrambleButton.click()
+
+  // Ngẫu nhiên tức thì (thay animation 7.6s cũ): bật lại trong 2s, 20 token,
+  // trạng thái khối không còn uniform-solved.
+  await expect(scrambleButton).toBeEnabled({ timeout: 2_000 })
+  const scramble = page.locator('.scramble-row code')
+  await expect(scramble).toBeVisible()
+  const tokens = (await scramble.innerText()).trim().split(/\s+/)
+  expect(tokens).toHaveLength(20)
+  expect(tokens.every((token) => /^[UDLRFB](?:'|2)?$/.test(token))).toBe(true)
+
+  await expect
+    .poll(async () => isUniformSolved(await getCubeState(page)))
+    .toBe(false)
+  const stateAfterRandom = await getCubeState(page)
+  expect(stateAfterRandom).toHaveLength(54)
+  expect(stateAfterRandom).not.toBe(stateBeforeRandom)
+  await page.waitForTimeout(300)
+
+  const after = await canvas.screenshot()
+  expect(Buffer.compare(before, after)).not.toBe(0)
+})
+
+test('hold-to-start timer saves a solve to the server and stats update', async ({ page, request }) => {
+  const beforeResponse = await request.get('/api/solves?limit=1')
+  const before = (await beforeResponse.json()) as { total: number }
+  const expectedTotal = before.total + 1
+
+  await openPractice(page)
+  const timer = page.getByRole('button', { name: /Đồng hồ bấm giờ/ })
+  await timer.scrollIntoViewIfNeeded()
+  await timer.focus()
+
+  await page.keyboard.down('Space')
+  await page.waitForTimeout(450)
+  await page.keyboard.up('Space')
+  await expect(timer).toHaveClass(/timer-running/)
+
+  await page.waitForTimeout(500)
+  await page.keyboard.down('Space')
+  await page.waitForTimeout(50)
+  await page.keyboard.up('Space')
+
+  const result = page.locator('.result-card')
+  await expect(result).toBeVisible()
+  await expect(result.locator('.result-time')).not.toHaveText('0.00')
+
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(page.getByText('Đã lưu lượt giải.')).toBeVisible()
+
+  await expect
+    .poll(async () => {
+      const response = await request.get('/api/solves?limit=1')
+      const body = (await response.json()) as {
+        total: number
+        items: Array<{ timeMs: number; status: string }>
+      }
+      return { total: body.total, status: body.items[0]?.status, timeMs: body.items[0]?.timeMs }
+    })
+    .toMatchObject({ total: expectedTotal, status: 'ok' })
+
+  await expect(page.locator('.stat-row')).toContainText(`Số lần: ${expectedTotal}`)
+})
+
+test('sound and speed settings persist on the server across reload', async ({ page, request }) => {
+  // Đặt mặc định sạch để chắc chắn thay đổi đến từ thao tác UI, không phải test trước.
+  await request.put('/api/state', { data: { key: 'sound_enabled', value: false } })
+  await request.put('/api/state', { data: { key: 'animation_speed', value: 1 } })
+
+  await openPractice(page)
+
+  const soundToggle = page.getByRole('button', { name: /Âm thanh/ })
+  await expect(soundToggle).toHaveAttribute('aria-pressed', 'false')
+  await soundToggle.click()
+  await expect(soundToggle).toHaveAttribute('aria-pressed', 'true')
+
+  const speed1 = page.getByRole('button', { name: '1x', exact: true })
+  await expect(speed1).toHaveAttribute('aria-pressed', 'true')
+  const speed2 = page.getByRole('button', { name: '2x', exact: true })
+  await speed2.click()
+  await expect(speed2).toHaveAttribute('aria-pressed', 'true')
+
+  await expect
+    .poll(async () => {
+      const response = await request.get('/api/state')
+      const body = (await response.json()) as { values: Record<string, unknown> }
+      return body.values
+    })
+    .toMatchObject({ sound_enabled: true, animation_speed: 2 })
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Âm thanh/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: 'Luyện tập', exact: true }).click()
+  await expect(page.getByRole('button', { name: '2x', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
+test('never writes localStorage or sessionStorage', async ({ page }) => {
+  await page.addInitScript(() => {
+    const writes: string[] = []
+    ;(window as unknown as { __storageWrites: string[] }).__storageWrites = writes
+
+    const proto = Storage.prototype
+    const originalSetItem = proto.setItem
+    proto.setItem = function setItem(key: string, value: string) {
+      writes.push(`${this === window.localStorage ? 'localStorage' : 'sessionStorage'}:${key}`)
+      return originalSetItem.call(this, key, value)
+    }
+  })
+
+  await openPractice(page)
+
+  const soundToggle = page.getByRole('button', { name: /Âm thanh/ })
+  await soundToggle.click()
+  await soundToggle.click()
+  await page.getByRole('button', { name: '1x', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Các lượt giải của bạn' })).toBeVisible()
+
+  const result = await page.evaluate(() => ({
+    local: window.localStorage.length,
+    session: window.sessionStorage.length,
+    writes: (window as unknown as { __storageWrites?: string[] }).__storageWrites ?? [],
+  }))
+  expect(result.local).toBe(0)
+  expect(result.session).toBe(0)
+  expect(result.writes).toEqual([])
+})
+
+test('responsive at 375px and 1280px with screenshots', async ({ page }) => {
+  const checkViewport = async (width: number, height: number, screenshotPath: string) => {
+    await page.setViewportSize({ width, height })
+    await openPractice(page)
+    await page.waitForTimeout(600)
+
+    const metrics = await page.evaluate(() => {
+      const viewport = document.querySelector('.cube-viewport')
+      const rect = viewport?.getBoundingClientRect()
+      const shortButtons = [...document.querySelectorAll('button')]
+        .filter((button) => {
+          const box = button.getBoundingClientRect()
+          return box.width > 0 && box.height > 0 && box.height < 44
+        })
+        .map((button) => ({
+          text: (button.textContent ?? '').trim().slice(0, 30),
+          height: Math.round(button.getBoundingClientRect().height),
+        }))
+
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        viewportWidth: rect?.width ?? 0,
+        viewportHeight: rect?.height ?? 0,
+        shortButtons,
+      }
+    })
+
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth)
+    expect(metrics.shortButtons).toEqual([])
+
+    if (width <= 640) {
+      expect(metrics.viewportWidth).toBeGreaterThanOrEqual(width * 0.8)
+      expect(metrics.viewportHeight).toBeGreaterThanOrEqual(300)
+    } else {
+      expect(metrics.viewportWidth).toBeGreaterThan(500)
+      expect(metrics.viewportHeight).toBeGreaterThanOrEqual(300)
+    }
+
+    await page.screenshot({ path: screenshotPath, fullPage: true })
+  }
+
+  await checkViewport(375, 812, MOBILE_SCREENSHOT)
+  await checkViewport(1280, 800, DESKTOP_SCREENSHOT)
+})
+
+test('home face pad F tile changes cube state', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  const tileF = faceTile(page, 'F')
+  await expect(tileF).toBeVisible()
+  const before = await getCubeState(page)
+  expect(before).toHaveLength(54)
+
+  await tileF.click()
+  await expect.poll(async () => (await getCubeState(page)) !== before).toBe(true)
+  expect(isUniformSolved(await getCubeState(page))).toBe(false)
+  await expect(tileF).toBeEnabled()
+})
+
+test('home keyboard r then R returns to uniform solved, Shift+R turns again', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+  await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(true)
+
+  // r thường = R' (ngược chiều), R hoa = R (thuận): cặp này triệt tiêu nhau.
+  await page.keyboard.press('r')
+  await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
+  await expect(faceTile(page, 'R')).toBeEnabled()
+
+  await page.keyboard.press('R')
+  await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(true)
+  await expect(faceTile(page, 'R')).toBeEnabled()
+
+  await page.keyboard.down('Shift')
+  await page.keyboard.press('R')
+  await page.keyboard.up('Shift')
+  await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
+})
+
+test('home face pad 12 tiles each turn cube, waiting for animation lock between clicks', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+  await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(true)
+
+  const tokens = ['U', "U'", 'D', "D'", 'L', "L'", 'R', "R'", 'F', "F'", 'B', "B'"]
+  for (const token of tokens) {
+    const tile = faceTile(page, token)
+    await expect(tile).toBeVisible()
+    await expect(tile).toBeEnabled()
+    const before = await getCubeState(page)
+    await tile.click()
+    await expect.poll(async () => (await getCubeState(page)) !== before).toBe(true)
+    await expect(tile).toBeEnabled({ timeout: 5_000 })
+  }
+})
+
+test('timer running: face pad F turns cube while Ngẫu nhiên and Đặt lại stay disabled', async ({
+  page,
+}) => {
+  await openPractice(page)
+
+  const timer = page.getByRole('button', { name: /Đồng hồ bấm giờ/ })
+  const tileF = faceTile(page, 'F')
+  await expect(tileF).toBeVisible()
+
+  await timer.scrollIntoViewIfNeeded()
+  await timer.focus()
+  await page.keyboard.down('Space')
+  await page.waitForTimeout(450)
+  await page.keyboard.up('Space')
+  await expect(timer).toHaveClass(/timer-running/)
+
+  const before = await getCubeState(page)
+  expect(before).toHaveLength(54)
+  await expect(tileF).toBeEnabled()
+  await tileF.click()
+  await expect.poll(async () => (await getCubeState(page)) !== before).toBe(true)
+  await expect(tileF).toBeEnabled({ timeout: 5_000 })
+
+  await expect(timer).toHaveClass(/timer-running/)
+  await expect(page.getByRole('button', { name: /Ngẫu nhiên/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Đặt lại', exact: true })).toBeDisabled()
+
+  await timer.focus()
+  await page.keyboard.down('Space')
+  await page.waitForTimeout(50)
+  await page.keyboard.up('Space')
+  await expect(page.locator('.result-card')).toBeVisible()
+})
+
+test('learn guided basic-1 step 2: expected R advances, wrong tile notice, Reset clears', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Học', exact: true }).click()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  // Tab bước có role=listitem (ghi đè button) nên chọn bằng class + vị trí.
+  await page.locator('.lesson-step-tab').nth(1).click()
+  await expect(page.locator('.lesson-step-tab.active')).toHaveText('Bước 2')
+
+  const summary = page.locator('.step-summary span').last()
+  await expect(summary).toHaveText('0 / 13 bước')
+
+  const tileR = faceTile(page, 'R')
+  await expect(tileR).toHaveClass(/expected/)
+  await tileR.click()
+  await expect(summary).toHaveText('1 / 13 bước')
+  await expect(faceTile(page, 'F')).toBeEnabled()
+
+  // Bước tiếp theo là R'; bấm F sai lệch bài học -> notice khối tự do.
+  const tileF = faceTile(page, 'F')
+  await tileF.click()
+  await expect(page.getByText(/Khối đã khác bài học/)).toBeVisible()
+  await expect(tileF).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Đặt lại', exact: true }).click()
+  await expect(page.getByText(/Khối đã khác bài học/)).toBeHidden()
+  await expect(summary).toHaveText('0 / 13 bước')
+})
+
+test('learn Random mid-Play shows free-cube notice and non-solved cube', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Học', exact: true }).click()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  // Tab bước có role=listitem (ghi đè button) nên chọn bằng class + vị trí.
+  await page.locator('.lesson-step-tab').nth(1).click()
+  const summary = page.locator('.step-summary span').last()
+  await expect(summary).toHaveText('0 / 13 bước')
+
+  await page.getByRole('button', { name: 'Phát', exact: true }).click()
+  await expect(summary).not.toHaveText('0 / 13 bước')
+
+  await page.getByRole('button', { name: /Ngẫu nhiên/ }).click()
+  await expect(page.getByText(/Khối đã khác bài học/)).toBeVisible()
+  await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
+})

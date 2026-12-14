@@ -1,0 +1,26 @@
+/* Design tokens */
+:root {
+  color-scheme: light dark;
+  --color-u: #FACC15; /* Yellow */
+  --color-d: #F8FAFC; /* White */
+  --color-f: #16A34A; /* Green */
+  --color-b: #2563EB; /* Blue */
+  --color-r: #DC2626; /* Red */
+  --color-l: #F97316; /* Orange */
+}
+
+/* WCA color utilities */
+.color-u { background-color: var(--color-u); }
+.color-d { background-color: var(--color-d); }
+.color-f { background-color: var(--color-f); }
+.color-b { background-color: var(--color-b); }
+.color-r { background-color: var(--color-r); }
+.color-l { background-color: var(--color-l); }
+
+/* Semantic color helpers */
+.color-yellow { background-color: var(--color-u); }
+.color-white { background-color: var(--color-d); }
+.color-green { background-color: var(--color-f); }
+.color-blue { background-color: var(--color-b); }
+.color-red { background-color: var(--color-r); }
+.color-orange { background-color: var(--color-l); }

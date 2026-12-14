@@ -1,0 +1,3268 @@
+[0m
+> build · big-pickle
+[0m→ [0mRead SPEC.md 
+[0m$ [0mls -la /home/tpine/Documents/13-12-2026/rubik-trainer/ && cat package.json
+total 572
+drwxrwxr-x  12 tpine tpine   4096 Dec 13 19:44 .
+drwxrwxr-x   3 tpine tpine   4096 Dec 13 12:46 ..
+-rw-rw-r--   1 tpine tpine    268 Dec 13 15:31 .gitignore
+drwxrwxr-x   4 tpine tpine   4096 Dec 14 11:45 .hermes
+-rw-rw-r--   1 tpine tpine   4207 Dec 13 14:57 .phase2-check.mjs
+-rw-rw-r--   1 tpine tpine   1147 Dec 13 12:51 DECISIONS.md
+-rw-rw-r--   1 tpine tpine   4466 Dec 13 16:45 HUONG-DAN-SU-DUNG.md
+-rw-rw-r--   1 tpine tpine   3789 Dec 13 12:46 PROMPT_AGY.md
+-rw-rw-r--   1 tpine tpine   4253 Dec 13 12:52 PROMPT_OP_1.md
+-rw-rw-r--   1 tpine tpine   4145 Dec 13 13:04 PROMPT_OP_1F.md
+-rw-rw-r--   1 tpine tpine   4799 Dec 13 12:53 PROMPT_OP_2.md
+-rw-rw-r--   1 tpine tpine   5220 Dec 13 12:53 PROMPT_OP_3A.md
+-rw-rw-r--   1 tpine tpine   3715 Dec 13 12:53 PROMPT_OP_3B.md
+-rw-rw-r--   1 tpine tpine   4269 Dec 13 15:31 README.md
+-rw-r--r--   1 tpine tpine  51775 Dec 13 12:50 SPEC.md
+-rw-rw-r--   1 tpine tpine   6425 Dec 13 19:44 agent.md
+-rw-rw-r--   1 tpine tpine   3315 Dec 13 12:50 agy_plan.log
+-rw-rw-r--   1 tpine tpine   4865 Dec 13 19:44 checklist.md
+drwxrwxr-x   3 tpine tpine   4096 Dec 13 19:14 dist
+drwxrwxr-x   3 tpine tpine   4096 Dec 13 16:47 docs
+-rw-rw-r--   1 tpine tpine    662 Dec 13 14:43 index.html
+-rw-rw-r--   1 tpine tpine 217088 Dec 13 12:51 mwg_guidance.txt
+drwxrwxr-x 117 tpine tpine   4096 Dec 13 15:07 node_modules
+-rw-rw-r--   1 tpine tpine  11735 Dec 13 13:02 opencode_1.log
+-rw-rw-r--   1 tpine tpine  26853 Dec 13 13:14 opencode_1f.log
+-rw-rw-r--   1 tpine tpine  90455 Dec 13 15:03 package-lock.json
+-rw-rw-r--   1 tpine tpine   1558 Dec 13 15:05 package.json
+-rw-rw-r--   1 tpine tpine   1115 Dec 13 15:29 playwright.config.ts
+drwxrwxr-x   2 tpine tpine   4096 Dec 13 15:05 scripts
+drwxrwxr-x   4 tpine tpine   4096 Dec 13 15:10 server
+drwxrwxr-x   2 tpine tpine   4096 Dec 13 13:41 shared
+drwxrwxr-x   8 tpine tpine   4096 Dec 13 15:16 src
+drwxrwxr-x   2 tpine tpine   4096 Dec 13 19:15 test-results
+drwxrwxr-x   5 tpine tpine   4096 Dec 13 18:24 tests
+-rw-rw-r--   1 tpine tpine    351 Dec 13 18:25 tsconfig.json
+-rw-rw-r--   1 tpine tpine    527 Dec 13 15:05 tsconfig.server.json
+-rw-rw-r--   1 tpine tpine    465 Dec 13 13:07 tsconfig.shared.json
+-rw-rw-r--   1 tpine tpine    653 Dec 13 15:09 vite.config.ts
+-rw-rw-r--   1 tpine tpine    197 Dec 13 13:07 vitest.config.ts
+{
+  "name": "rubik-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rubik Trainer - webapp học giải Rubik 3x3 cho trẻ dưới 15 tuổi (tiếng Việt)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node --experimental-strip-types server/index.ts",
+    "cert": "bash scripts/gen-cert.sh",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "typecheck:shared": "tsc -p tsconfig.shared.json --noEmit",
+    "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
+    "lint": "eslint .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.config.ts tests/integration",
+    "test:e2e": "playwright test",
+    "check:storage": "node scripts/check-no-browser-storage.mjs",
+    "verify": "bash verify.sh"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
+> build · big-pickle
+[0m→ [0mRead checklist.md 
+[0m→ [0mRead DECISIONS.md 
+[0m$ [0mfind /home/tpine/Documents/13-12-2026/rubik-trainer/docs -type f | head -50
+/home/tpine/Documents/13-12-2026/rubik-trainer/docs/DISCUSSIONS/04-debate-round2.md
+/home/tpine/Documents/13-12-2026/rubik-trainer/docs/DISCUSSIONS/03-debate-round1.md
+/home/tpine/Documents/13-12-2026/rubik-trainer/docs/DISCUSSIONS/02-saq-review-qa-edge-cases.md
+/home/tpine/Documents/13-12-2026/rubik-trainer/docs/DISCUSSIONS/SYNTHESIS.md
+/home/tpine/Documents/13-12-2026/rubik-trainer/docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md
+/home/tpine/Documents/13-12-2026/rubik-trainer/docs/TEST_CHECKLIST.md
+/home/tpine/Documents/13-12-2026/rubik-trainer/docs/ARCHITECTURE.md
+> build · big-pickle
+[0m→ [0mRead docs/DISCUSSIONS/SYNTHESIS.md 
+> build · big-pickle
+[0m→ [0mRead server/routes.ts 
+[0m→ [0mRead server/db.ts 
+[0m→ [0mRead src/api.ts 
+> build · big-pickle
+[0m→ [0mRead src/App.tsx 
+> build · big-pickle
+[0m→ [0mRead src/components/CubeViewport.tsx 
+[0m→ [0mRead src/cube3d/CubeSceneController.ts 
+> build · big-pickle
+[0m→ [0mRead tests/e2e/app.spec.ts 
+[0m→ [0mRead src/pages/HistoryPage.tsx 
+> build · big-pickle
+[0m→ [0mRead src/styles/layout.css 
+[0m$ [0mls -la /home/tpine/Documents/13-12-2026/rubik-trainer/src /home/tpine/Documents/13-12-2026/rubik-trainer/src/styles /home/tpine/Documents/13-12-2026/rubik-trainer/src/components /home/tpine/Documents/13-12-2026/rubik-trainer/src/pages /home/tpine/Documents/13-12-2026/rubik-trainer/src/cube3d /home/tpine/Documents/13-12-2026/rubik-trainer/shared
+/home/tpine/Documents/13-12-2026/rubik-trainer/shared:
+total 160
+drwxrwxr-x  2 tpine tpine  4096 Dec 13 13:41 .
+drwxrwxr-x 12 tpine tpine  4096 Dec 13 19:44 ..
+-rw-rw-r--  1 tpine tpine 23090 Dec 13 13:07 cubeEngine.ts
+-rw-rw-r--  1 tpine tpine 64860 Dec 13 13:14 curriculum.ts
+-rw-rw-r--  1 tpine tpine 17837 Dec 13 13:11 glossary.ts
+-rw-rw-r--  1 tpine tpine  4734 Dec 13 13:07 notation.ts
+-rw-rw-r--  1 tpine tpine  5289 Dec 13 13:17 scramble.ts
+-rw-rw-r--  1 tpine tpine  8321 Dec 13 18:27 stats.ts
+-rw-rw-r--  1 tpine tpine 13928 Dec 13 18:24 types.ts
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/src:
+total 76
+drwxrwxr-x  8 tpine tpine  4096 Dec 13 15:16 .
+drwxrwxr-x 12 tpine tpine  4096 Dec 13 19:44 ..
+-rw-rw-r--  1 tpine tpine 23488 Dec 13 18:27 App.tsx
+drwxrwxr-x  2 tpine tpine  4096 Dec 13 13:46 api
+-rw-rw-r--  1 tpine tpine  5169 Dec 13 18:23 api.ts
+drwxrwxr-x  2 tpine tpine  4096 Dec 13 14:55 components
+drwxrwxr-x  2 tpine tpine  4096 Dec 13 13:46 context
+drwxrwxr-x  2 tpine tpine  4096 Dec 13 13:48 cube3d
+-rw-rw-r--  1 tpine tpine   325 Dec 13 14:43 main.tsx
+drwxrwxr-x  2 tpine tpine  4096 Dec 13 15:16 pages
+-rw-rw-r--  1 tpine tpine  1025 Dec 13 15:16 sound.ts
+drwxrwxr-x  2 tpine tpine  4096 Dec 13 19:09 styles
+-rw-rw-r--  1 tpine tpine    38 Dec 13 14:56 vite-env.d.ts
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/src/components:
+total 36
+drwxrwxr-x 2 tpine tpine 4096 Dec 13 14:55 .
+drwxrwxr-x 8 tpine tpine 4096 Dec 13 15:16 ..
+-rw-rw-r-- 1 tpine tpine 2012 Dec 13 14:54 AlgorithmScrambleBar.tsx
+-rw-rw-r-- 1 tpine tpine 1271 Dec 13 14:54 ControlBar.tsx
+-rw-rw-r-- 1 tpine tpine 2280 Dec 13 14:55 CubeViewport.tsx
+-rw-rw-r-- 1 tpine tpine 1455 Dec 13 14:54 StepIndicator.tsx
+-rw-rw-r-- 1 tpine tpine 8548 Dec 13 18:26 TimerDisplay.tsx
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/src/cube3d:
+total 32
+drwxrwxr-x 2 tpine tpine  4096 Dec 13 13:48 .
+drwxrwxr-x 8 tpine tpine  4096 Dec 13 15:16 ..
+-rw-rw-r-- 1 tpine tpine 19214 Dec 13 18:27 CubeSceneController.ts
+-rw-rw-r-- 1 tpine tpine  1715 Dec 13 18:26 constants.ts
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/src/pages:
+total 12
+drwxrwxr-x 2 tpine tpine 4096 Dec 13 15:16 .
+drwxrwxr-x 8 tpine tpine 4096 Dec 13 15:16 ..
+-rw-rw-r-- 1 tpine tpine 3282 Dec 13 15:16 HistoryPage.tsx
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/src/styles:
+total 40
+drwxrwxr-x 2 tpine tpine  4096 Dec 13 19:09 .
+drwxrwxr-x 8 tpine tpine  4096 Dec 13 15:16 ..
+-rw-rw-r-- 1 tpine tpine 11348 Dec 13 19:09 components.css
+-rw-rw-r-- 1 tpine tpine  1586 Dec 13 19:03 global.css
+-rw-rw-r-- 1 tpine tpine 10108 Dec 13 15:28 layout.css
+-rw-rw-r-- 1 tpine tpine   904 Dec 13 15:28 tokens.css
+> build · big-pickle
+[0m→ [0mRead src/components/StepIndicator.tsx 
+[0m→ [0mRead src/components/AlgorithmScrambleBar.tsx 
+[0m→ [0mRead src/components/ControlBar.tsx 
+[0m→ [0mRead src/styles/components.css 
+> build · big-pickle
+[0m→ [0mRead src/components/TimerDisplay.tsx 
+[0m→ [0mRead src/cube3d/constants.ts 
+[0m$ [0mls -R /home/tpine/Documents/13-12-2026/rubik-trainer/tests && echo '---' && head -80 /home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts && echo '---' && grep -n "export " /home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts | head -50
+/home/tpine/Documents/13-12-2026/rubik-trainer/tests:
+e2e
+integration
+unit
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/tests/e2e:
+app.spec.ts
+global-teardown.ts
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/tests/integration:
+api.test.ts
+migration.test.ts
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/tests/unit:
+cube-core.test.ts
+curriculum.test.ts
+engine.test.ts
+notation.test.ts
+scramble.test.ts
+stats-p0.test.ts
+stats.test.ts
+timer-state.test.ts
+---
+/**
+ * shared/curriculum.ts
+ *
+ * Giáo trình 16 bài (7 Cơ bản + 5 Trung cấp + 4 Nâng cao) và thư viện thuật toán
+ * dùng cho Demo 3D, Drill và kiểm chứng tự động.
+ *
+ * Mỗi thuật toán khai báo `setupMoves` + `notation` + `expectedCheck`. Quy ước:
+ *  - Với thuật toán giải một thế cụ thể, `setupMoves` là nghịch đảo của `notation`
+ *    (đưa khối từ solved về đúng thế bài toán), sau đó chạy `notation`.
+ *  - Không gán `solved` cho thuật toán chỉ định hướng/hoán vị tầng cuối; dùng
+ *    `yellowFace`, `preservesOll` hoặc `preservesFirstTwoLayers` đúng bản chất.
+ *  - Mọi entry đều phải pass `runAlgorithmCheck` trong unit test.
+ */
+
+import type {
+  Algorithm,
+  AlgorithmCheck,
+  Lesson,
+  Stage,
+} from './types.js';
+import { invertAlgorithm } from './notation.js';
+
+/** setupMoves = nghịch đảo chính xác của notation (thế bài toán chuẩn). */
+function inverseSetup(notation: string): string {
+  return invertAlgorithm(notation);
+}
+
+const check = {
+  solved: { kind: 'solved' } as const,
+  whiteCross: { kind: 'whiteCross' } as const,
+  firstLayer: { kind: 'firstLayer' } as const,
+  firstTwoLayers: { kind: 'firstTwoLayers' } as const,
+  yellowCross: { kind: 'yellowCross' } as const,
+  yellowFace: { kind: 'yellowFace' } as const,
+  preservesFirstTwoLayers: { kind: 'preservesFirstTwoLayers' } as const,
+  preservesOll: { kind: 'preservesOll' } as const,
+  notSolved: { kind: 'notSolved' } as const,
+  order: (value: number): AlgorithmCheck => ({ kind: 'order', value }),
+} satisfies Record<string, AlgorithmCheck | ((value: number) => AlgorithmCheck)>;
+
+/* -------------------------------------------------------------------------- */
+/*                              Thư viện thuật toán                            */
+/* -------------------------------------------------------------------------- */
+
+export const ALGORITHMS: readonly Algorithm[] = [
+  {
+    id: 'algo-notation-demo',
+    name: 'Chuỗi minh hoạ ký hiệu',
+    englishName: 'Notation demo',
+    category: 'demo',
+    notation: "R R' U U' F F' L L' D D' B B' R2",
+    setupMoves: '',
+    expectedCheck: check.order(2),
+    order: 2,
+    fingerTrick: 'Xoay chậm từng mặt, nhìn kỹ chiều mũi tên trước khi xoay.',
+    description:
+      'Minh hoạ từng mặt và cặp bước thuận–ngược triệt tiêu nhau; kết thúc bằng R2 để thấy xoay 180°.',
+    lessonIds: ['basic-1-notation'],
+    difficulty: 1,
+    tags: ['notation', 'demo'],
+  },
+  {
+    id: 'algo-right-hand',
+    name: 'Tay phải (Right Trigger)',
+    englishName: 'Right trigger',
+    category: 'trigger',
+    notation: "R U R' U'",
+    setupMoves: '',
+    expectedCheck: check.order(6),
+    order: 6,
+    fingerTrick: 'Ngón trỏ phải đẩy U, cổ tay phải xoay R, rồi đẩy U\' và R\'.',
+    description:
+      'Cụm 4 bước quan trọng nhất của Rubik. Lặp 6 lần sẽ đưa khối về trạng thái ban đầu.',
+    lessonIds: ['basic-3-first-corners', 'inter-1-finger-tricks', 'inter-3-lookahead', 'inter-5-common-mistakes'],
+    difficulty: 1,
+    tags: ['trigger', 'finger-trick'],
+  },
+  {
+    id: 'algo-left-hand',
+    name: 'Tay trái (Left Trigger)',
+---
+45:export const ALGORITHMS: readonly Algorithm[] = [
+489:export const ALGORITHMS_BY_ID: ReadonlyMap<string, Algorithm> = new Map(
+493:export function getAlgorithmById(id: string): Algorithm | undefined {
+501:export const LESSONS: readonly Lesson[] = [
+1548:export const LESSONS_BY_ID: ReadonlyMap<string, Lesson> = new Map(
+1552:export function getLessonById(id: string): Lesson | undefined {
+1556:export const LESSONS_BY_STAGE: Readonly<Record<Stage, readonly Lesson[]>> = {
+1562:export const STAGE_LABELS: Readonly<Record<Stage, string>> = {
+1568:export const TOTAL_LESSONS = LESSONS.length;
+1569:export const MAX_STARS = TOTAL_LESSONS * 3;
+1572:export function lessonsForAlgorithm(algorithmId: string): readonly Lesson[] {
+> build · big-pickle
+[0m→ [0mRead src/main.tsx 
+[0m→ [0mRead tests/integration/api.test.ts 
+[0m→ [0mRead src/styles/tokens.css 
+[0m→ [0mRead src/styles/global.css 
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '490,640p' shared/curriculum.ts
+ALGORITHMS.map((algorithm) => [algorithm.id, algorithm]),
+);
+
+export function getAlgorithmById(id: string): Algorithm | undefined {
+  return ALGORITHMS_BY_ID.get(id);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                 16 bài học                                  */
+/* -------------------------------------------------------------------------- */
+
+export const LESSONS: readonly Lesson[] = [
+  {
+    id: 'basic-1-notation',
+    stage: 'basic',
+    order: 1,
+    title: 'Làm quen Rubik & Ký hiệu xoay',
+    subtitle: 'Tâm, cạnh, góc và cách đọc công thức',
+    description:
+      'Bé làm quen với khối Rubik 3x3, phân biệt tâm–cạnh–góc, nhớ màu đối diện và đọc được các ký hiệu xoay cơ bản.',
+    objectives: [
+      'Phân biệt viên tâm (1 màu), viên cạnh (2 màu), viên góc (3 màu).',
+      'Nhớ các cặp màu đối diện: Trắng–Vàng, Đỏ–Cam, Xanh lá–Xanh dương.',
+      'Đọc đúng R, R\', R2 và biết chiều xoay khi nhìn thẳng vào mặt.',
+    ],
+    steps: [
+      {
+        id: 'basic-1-step-1',
+        title: 'Ba loại viên của khối Rubik',
+        body: 'Tâm là viên 1 màu ở giữa mặt và không đổi chỗ. Cạnh có 2 màu. Góc có 3 màu. Con hãy chỉ vào từng loại viên trên khối thật.',
+        tip: 'Tâm vàng luôn đối diện tâm trắng — đây là la bàn của khối.',
+      },
+      {
+        id: 'basic-1-step-2',
+        title: 'Đọc ký hiệu xoay',
+        body: 'Chữ cái là mặt cần xoay. Dấu \' là xoay ngược chiều kim đồng hồ khi nhìn thẳng vào mặt đó. Số 2 là xoay 180°.',
+        moves: "R R' U U' F F' L L' D D' B B' R2",
+        algorithmId: 'algo-notation-demo',
+        tip: 'Mỗi cặp thuận–ngược như R rồi R\' sẽ trả khối về như cũ.',
+      },
+      {
+        id: 'basic-1-step-3',
+        title: 'Thử ngay',
+        body: 'Xoay R rồi R\'. Khối trở lại như ban đầu. Làm tương tự với U, F, L, D, B để tay quen ký hiệu.',
+        moves: "R R'",
+      },
+    ],
+    tips: [
+      'Nhìn thẳng vào mặt cần xoay để xác định chiều kim đồng hồ.',
+      'Không cần học thuộc lòng; cứ xoay chậm và đọc to ký hiệu.',
+      'Khi mới học, đặt khối trên bàn và xoay từng mặt một.',
+    ],
+    quiz: [
+      {
+        id: 'basic-1-quiz-1',
+        question: 'Ký hiệu R\' nghĩa là gì?',
+        options: [
+          'Xoay mặt phải 90° ngược chiều kim đồng hồ',
+          'Xoay mặt phải 180°',
+          'Xoay mặt trái 90° thuận chiều kim đồng hồ',
+          'Xoay cả khối sang phải',
+        ],
+        correctIndex: 0,
+        explanation: 'R là mặt phải; dấu \' đảo chiều xoay, nên R\' là 90° ngược chiều kim đồng hồ.',
+      },
+      {
+        id: 'basic-1-quiz-2',
+        question: 'Viên nào có 3 màu?',
+        options: ['Viên tâm', 'Viên cạnh', 'Viên góc', 'Viên lõi'],
+        correctIndex: 2,
+        explanation: 'Viên góc nằm ở góc khối và có 3 màu; viên cạnh có 2 màu, viên tâm có 1 màu.',
+      },
+    ],
+    algorithmIds: ['algo-notation-demo'],
+    estimatedMinutes: 10,
+  },
+  {
+    id: 'basic-2-white-cross',
+    stage: 'basic',
+    order: 2,
+    title: 'Tạo Chữ thập trắng',
+    subtitle: 'Bông hoa cúc rồi hạ cánh xuống mặt trắng',
+    description:
+      'Bé tạo 4 cánh trắng quanh tâm vàng (Bông hoa cúc), sau đó xoay 180° để hạ xuống mặt trắng thành chữ thập đúng màu.',
+    objectives: [
+      'Tạo được Bông hoa cúc với 4 cạnh trắng quanh tâm vàng.',
+      'Căn màu hông của từng cạnh khớp tâm bên cạnh trước khi hạ xuống.',
+      'Hoàn thành chữ thập trắng ở mặt D với 4 màu hông đúng.',
+    ],
+    steps: [
+      {
+        id: 'basic-2-step-1',
+        title: 'Bông hoa cúc',
+        body: 'Đặt tâm vàng ở trên. Tìm 4 cạnh trắng và đưa chúng lên quanh tâm vàng sao cho mặt trắng hướng lên.',
+        tip: 'Cứ để tâm vàng ở trên cho dễ nhìn; chưa cần quan tâm màu hông.',
+      },
+      {
+        id: 'basic-2-step-2',
+        title: 'Lật cạnh bị ngược',
+        body: 'Nếu cạnh trắng nằm sai hướng, dùng một công thức ngắn để lật nó lên đúng.',
+        algorithmId: 'algo-cross-flip',
+        tip: 'Chậm mà chắc: xoay đúng chiều quan trọng hơn xoay nhanh.',
+      },
+      {
+        id: 'basic-2-step-3',
+        title: 'Hạ cánh',
+        body: 'Với mỗi cánh trắng, xoay mặt U cho màu hông khớp tâm bên cạnh, rồi xoay 180° để cạnh xuống mặt D.',
+        algorithmId: 'algo-cross-land',
+        tip: 'Kiểm tra: 4 cạnh trắng trên mặt D phải tạo thành dấu cộng và 4 màu hông đúng tâm.',
+      },
+    ],
+    tips: [
+      'Bông hoa cúc giúp bé nhìn thấy 4 cạnh trắng rõ ràng trước khi hạ xuống.',
+      'Luôn căn màu hông trước khi xoay 180°, nếu không chữ thập sẽ sai màu.',
+      'Nếu một cạnh đã ở mặt D nhưng sai màu, đưa nó lên lại bằng một bước 180°.',
+    ],
+    quiz: [
+      {
+        id: 'basic-2-quiz-1',
+        question: 'Bông hoa cúc là hình gì?',
+        options: [
+          '4 cạnh trắng quanh tâm vàng',
+          '4 góc trắng quanh tâm vàng',
+          '4 cạnh vàng quanh tâm trắng',
+          'Cả mặt trắng đã giải',
+        ],
+        correctIndex: 0,
+        explanation: 'Bông hoa cúc có 4 cạnh trắng hướng lên quanh tâm vàng, giống 4 cánh hoa.',
+      },
+      {
+        id: 'basic-2-quiz-2',
+        question: 'Trước khi hạ một cánh trắng xuống mặt D, bé cần làm gì?',
+        options: [
+          'Xoay cả khối cho đẹp',
+          'Căn màu hông của cạnh khớp với tâm bên cạnh',
+          'Xoay mặt D thật nhanh',
+          'Tháo viên cạnh ra',
+        ],
+        correctIndex: 1,
+        explanation: 'Căn màu hông khớp tâm giúp chữ thập trắng có đúng màu ở cả 4 cạnh.',
+      },
+    ],
+    algorithmIds: ['algo-cross-flip', 'algo-cross-land'],
+    estimatedMinutes: 15,
+  },
+  {
+    id: 'basic-3-first-corners',
+    stage: 'basic',
+    order: 3,
+    title: 'Hoàn thiện 4 góc tầng 1',
+    subtitle: 'Chiêu tay phải đưa góc trắng về nhà',
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "export interface Lesson\|export type Stage\|export interface Algorithm\|export interface Glossary" -A 30 shared/types.ts | head -120
+127:export type Stage = 'basic' | 'intermediate' | 'advanced';
+128-
+129-export type AlgorithmCategory =
+130-  | 'demo'
+131-  | 'trigger'
+132-  | 'cross'
+133-  | 'first-layer'
+134-  | 'second-layer'
+135-  | 'f2l'
+136-  | 'oll-cross'
+137-  | 'oll-corners'
+138-  | 'oll'
+139-  | 'pll-corners'
+140-  | 'pll-edges'
+141-  | 'pll'
+142-  | 'drill';
+143-
+144-/**
+145- * Điều kiện kiểm chứng sau khi chạy setupMoves + algorithm.
+146- * Được khai báo dạng dữ liệu (không phải function) để curriculum có thể
+147- * serialize gửi qua API nếu cần.
+148- */
+149-export type AlgorithmCheck =
+150-  | { readonly kind: 'solved' }
+151-  | { readonly kind: 'whiteCross' }
+152-  | { readonly kind: 'firstLayer' }
+153-  | { readonly kind: 'firstTwoLayers' }
+154-  | { readonly kind: 'yellowCross' }
+155-  | { readonly kind: 'yellowFace' }
+156-  | { readonly kind: 'preservesFirstTwoLayers' }
+157-  | { readonly kind: 'preservesOll' }
+--
+161:export interface Algorithm {
+162-  /** ID ổn định, dùng trong DB drill_results.algorithm_id. */
+163-  readonly id: string;
+164-  /** Tên tiếng Việt thân thiện. */
+165-  readonly name: string;
+166-  /** Tên tiếng Anh/chuẩn cubing (nếu có). */
+167-  readonly englishName?: string;
+168-  readonly category: AlgorithmCategory;
+169-  /** Chuỗi move chuẩn, ví dụ "R U R' U'". */
+170-  readonly notation: string;
+171-  /** Chuỗi đưa khối từ solved về đúng thế của bài toán (có thể rỗng). */
+172-  readonly setupMoves: string;
+173-  /** Điều kiện phải đúng sau khi chạy setupMoves + notation. */
+174-  readonly expectedCheck: AlgorithmCheck;
+175-  /** Bậc của thuật toán (nếu biết): lặp order lần thì trở về ban đầu. */
+176-  readonly order?: number;
+177-  /** Gợi ý ngón tay ngắn gọn. */
+178-  readonly fingerTrick?: string;
+179-  /** Mô tả mục đích của thuật toán. */
+180-  readonly description: string;
+181-  /** Các bài học có dùng thuật toán này. */
+182-  readonly lessonIds: readonly string[];
+183-  readonly difficulty: 1 | 2 | 3;
+184-  readonly tags?: readonly string[];
+185-}
+186-
+187:export interface LessonStep {
+188-  readonly id: string;
+189-  readonly title: string;
+190-  readonly body: string;
+191-  /** ID thuật toán để hiển thị demo 3D/chips. */
+192-  readonly algorithmId?: string;
+193-  /** Chuỗi move ngắn nếu bước chỉ cần minh hoạ nhanh. */
+194-  readonly moves?: string;
+195-  readonly tip?: string;
+196-}
+197-
+198-export interface QuizQuestion {
+199-  readonly id: string;
+200-  readonly question: string;
+201-  readonly options: readonly string[];
+202-  /** Chỉ số đáp án đúng trong options. */
+203-  readonly correctIndex: number;
+204-  readonly explanation: string;
+205-}
+206-
+207:export interface Lesson {
+208-  readonly id: string;
+209-  readonly stage: Stage;
+210-  /** Thứ tự 1..16 trong toàn giáo trình. */
+211-  readonly order: number;
+212-  readonly title: string;
+213-  readonly subtitle: string;
+214-  readonly description: string;
+215-  readonly objectives: readonly string[];
+216-  readonly steps: readonly LessonStep[];
+217-  readonly tips: readonly string[];
+218-  readonly quiz: readonly QuizQuestion[];
+219-  readonly algorithmIds: readonly string[];
+220-  readonly estimatedMinutes: number;
+221-}
+222-
+223:export interface GlossaryTerm {
+224-  readonly term: string;
+225-  readonly english?: string;
+226-  readonly aliases?: readonly string[];
+227-  readonly short: string;
+228-  readonly definition: string;
+229-  readonly example?: string;
+230-}
+231-
+232-/* -------------------------------------------------------------------------- */
+233-/*                                  Profile                                    */
+234-/* -------------------------------------------------------------------------- */
+235-
+236-export interface Profile {
+237-  readonly id: string;
+238-  readonly displayName: string;
+239-  readonly avatarEmoji: string;
+240-  readonly createdAt?: number;
+241-  readonly updatedAt?: number;
+242-}
+243-
+244-/* -------------------------------------------------------------------------- */
+245-/*                                   Timer                                     */
+246-/* -------------------------------------------------------------------------- */
+247-
+248-export type Penalty = 'NONE' | 'PLUS2' | 'DNF';
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "export " shared/glossary.ts | head -30 && echo --- && sed -n '1,80p' shared/glossary.ts
+11:export const GLOSSARY: readonly GlossaryTerm[] = [
+357:export function getGlossaryTerm(term: string): GlossaryTerm | undefined {
+362:export const GLOSSARY_SORTED: readonly GlossaryTerm[] = [...GLOSSARY].sort((a, b) =>
+---
+/**
+ * shared/glossary.ts
+ *
+ * Từ điển thuật ngữ Rubik thân thiện với trẻ em Việt Nam.
+ * Mỗi mục có: thuật ngữ, từ tiếng Anh (nếu có), định nghĩa ngắn, giải thích
+ * đầy đủ và một ví dụ cụ thể. Dữ liệu thuần, không phụ thuộc DOM.
+ */
+
+import type { GlossaryTerm } from './types.js';
+
+export const GLOSSARY: readonly GlossaryTerm[] = [
+  {
+    term: 'Rubik 3x3',
+    english: '3x3 cube',
+    aliases: ['khối Rubik', 'khối lập phương'],
+    short: 'Khối lập phương 6 mặt, mỗi mặt 3x3 ô màu.',
+    definition:
+      'Khối Rubik 3x3 có 6 mặt, mỗi mặt gồm 9 ô màu. Có 6 viên tâm cố định, 12 viên cạnh (2 màu) và 8 viên góc (3 màu).',
+    example: 'Khối Rubik tiêu chuẩn có 54 ô màu và 26 viên có thể xoay quanh lõi.',
+  },
+  {
+    term: 'Mặt',
+    english: 'Face',
+    aliases: ['U', 'D', 'L', 'R', 'F', 'B'],
+    short: 'Một trong 6 phía của khối: Trên, Dưới, Trái, Phải, Trước, Sau.',
+    definition:
+      'Sáu mặt được ký hiệu U (Up – trên), D (Down – dưới), L (Left – trái), R (Right – phải), F (Front – trước), B (Back – sau).',
+    example: 'Mặt U là mặt vàng khi khối ở hướng chuẩn; mặt D là mặt trắng.',
+  },
+  {
+    term: 'Tâm',
+    english: 'Center',
+    aliases: ['viên tâm', 'center piece'],
+    short: 'Viên có 1 màu ở giữa mỗi mặt, không bao giờ đổi vị trí tương đối.',
+    definition:
+      'Sáu viên tâm nằm ở giữa mỗi mặt. Chúng cố định và quyết định màu của mặt đó, nên ta dùng màu tâm để nhận biết mặt.',
+    example: 'Tâm vàng luôn đối diện tâm trắng, tâm đỏ đối diện tâm cam.',
+  },
+  {
+    term: 'Cạnh',
+    english: 'Edge',
+    aliases: ['viên cạnh'],
+    short: 'Viên có 2 màu, nằm giữa hai góc trên một cạnh của khối.',
+    definition:
+      'Có 12 viên cạnh, mỗi viên có 2 màu. Cạnh nằm ở đường biên giữa hai mặt và cần được đưa về đúng cặp màu.',
+    example: 'Cạnh trắng–xanh lá thuộc mặt trắng và mặt xanh lá.',
+  },
+  {
+    term: 'Góc',
+    english: 'Corner',
+    aliases: ['viên góc'],
+    short: 'Viên có 3 màu, nằm ở góc của khối.',
+    definition:
+      'Có 8 viên góc, mỗi viên có 3 màu. Góc chỉ đúng khi cả 3 màu hướng về đúng 3 mặt.',
+    example: 'Góc trắng–đỏ–xanh lá nằm giữa ba mặt trắng, đỏ và xanh lá.',
+  },
+  {
+    term: 'Ký hiệu xoay',
+    english: 'Move notation',
+    aliases: ['notation', 'công thức'],
+    short: 'Cách viết tắt các bước xoay, ví dụ R, U\', F2.',
+    definition:
+      'Chữ cái là mặt cần xoay. Dấu \' nghĩa là xoay ngược chiều kim đồng hồ (nhìn thẳng vào mặt đó). Số 2 nghĩa là xoay 180°.',
+    example: 'R = xoay mặt phải 90° thuận; R\' = xoay ngược; R2 = xoay 180°.',
+  },
+  {
+    term: 'R / R\' / R2',
+    english: 'R move family',
+    short: 'Xoay mặt phải 90° thuận, 90° ngược hoặc 180°.',
+    definition:
+      'R là xoay mặt phải theo chiều kim đồng hồ khi nhìn từ bên phải. R\' là ngược lại. R2 là xoay nửa vòng, hai lần R.',
+    example: 'R U R\' U\' là chuỗi bốn bước quen thuộc gọi là Tay phải.',
+  },
+  {
+    term: 'M / E / S',
+    english: 'Slice moves',
+    aliases: ['lát giữa', 'slice'],
+    short: 'Xoay lớp giữa theo hướng của L, D, F.',
+    definition:
+      'M xoay lát giữa đứng theo hướng mặt L; E xoay lát giữa ngang theo hướng mặt D; S xoay lát giữa trước-sau theo hướng mặt F.',
+> build · big-pickle
+[0m→ [0mRead vite.config.ts 
+[0m→ [0mRead playwright.config.ts 
+[0m→ [0mRead server/index.ts 
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && cat agent.md | head -100
+# AGENT.md — ghi nhớ cho agent tiếp tục (rubik-trainer)
+
+_Đọc file này trước khi làm việc gì với repo. Mục đích: không mất context giữa các phiên._
+
+## Project
+
+- **App:** rubik-trainer — webapp học giải Rubik 3×3 cho trẻ em.
+- **Đường dẫn:** `/home/tpine/Documents/13-12-2026/rubik-trainer`
+- **Chạy:** `python3 ~/.hermes/bin/https-serve.py 8443 <dir>` → `https://127.0.0.1:8443` (cert tự ký LAN-only, SAN theo IP LAN). `/api/health` kiểm tra.
+- **DB:** SQLite. Schema version hiện tại: `1`.
+
+## Trạng thái hiện tại (2026-12-13)
+
+- **P0 (5 bước) ✅ DONE** — race saveSolve, timer lock, lõi 3D, stats, WCAG. Verify gate PASS: tsc 0, unit 43/43, integration 5/5, build OK, E2E 6/6, contrast ≥4.5.
+- **P1 (bước 6–9) + P2 (bước 10) ⏳ CHƯA** — để mai. Chi tiết: [`checklist.md`](checklist.md) + [`docs/DISCUSSIONS/SYNTHESIS.md`](docs/DISCUSSIONS/SYNTHESIS.md).
+- **opencode hết quota** giữa lúc làm P0 → đã fallback master-orc cho bước 5. Kiểm tra quota trước khi dispatch.
+
+## Ràng buộc cứng (KHÔNG bao giờ vi phạm)
+
+1. **Không `localStorage`/`sessionStorage`/IndexedDB/cookie** cho dữ liệu người dùng — mọi thứ qua `/api/*`. E2E `never writes localStorage or sessionStorage` phải luôn xanh.
+2. **Server sample data tự làm sạch** — không phụ thuộc seed.
+3. **`+2`/DNF chọn trước khi lưu** → 1 POST/solve; Ao5/Ao12/Mean/Best client-side.
+4. **Cert tự ký, LAN-only** — không mở Cloudflare Tunnel public.
+5. **Giữ API cũ** — không đổi endpoint hiện có khi thêm mới.
+6. **Không xóa test đang xanh.**
+7. **WCAG: đo contrast bằng code, không tin số tay** (bài học saq — agy tự phát hiện mình tính tay sai `4.12`→`4.39`).
+
+## Pipeline tri-tool (agy → opencode → saq → master-orc verify)
+
+- **agy** (profile `default`): plan/review TRƯỚC, hoặc phần đặc thù. Đọc code thật, chốt số liệu.
+- **opencode** (CLI v2, worker chính): `opencode run --auto -m opencode/big-pickle "$(cat prompt.txt)"`, workdir=repo, background+notify. Kiểm tra quota trước (`opencode models`). Hết quota → agy `gemini-4-hydrogen-medium` hoặc master-orc fallback.
+- **saq** (profile `saq`, strata `qwen4-35b-a3b-balanced` @8889): docs, log check, test, file output/convert. **KHÔNG trùng file với opencode.**
+- **master-orc** (KSB): orchestrator + merge/verify gate. Read-only trên file worker (chỉ merge report/reply). Verify thật trước khi báo xong.
+- Luồng: agy plan/review → opencode implement → saq verify/docs → master-orc merge/verify. Không 2 worker cùng sửa 1 file.
+
+### Workaround saq (QUAN TRỌNG — đã mất 3 lần timeout)
+
+`hermes --profile saq -z` bị timeout (600s+300s) vì model strata chậm (~35s/câu) + wrapper load context nặng. **Cách đã hoạt động:** gửi context đã extract trực tiếp đến strata API `http://127.0.0.1:8889/v1/chat/completions`, model `qwen4-35b-a3b-balanced`, persona saq trong system prompt. Vẫn đúng model saq, nhanh, ổn định. Cần khắc phục hẳn sau (giảm context profile hoặc tăng timeout).
+
+## Verify gate (bắt buộc chạy, không tin báo cáo worker)
+
+```bash
+cd /home/tpine/Documents/13-12-2026/rubik-trainer
+npx tsc --noEmit && npm run test:unit && npm run test:integration && npx vite build && npm run test:e2e
+```
+
+- Worker non-zero ≠ fail: đọc log verify thật.
+- Timeout opencode mặc định 180s; prompt lớn → 600s/background+notify.
+- Master-orc có tổng budget (~10 phút), không chờ vô hạn. Hết → gộp kết quả + báo Tuan.
+
+## Docs liên quan (đọc khi cần)
+
+| File | Nội dung |
+|------|----------|
+| [`checklist.md`](checklist.md) | Trạng thái 10 bước P0/P1/P2 + lệnh verify từng bước |
+| [`docs/DISCUSSIONS/SYNTHESIS.md`](docs/DISCUSSIONS/SYNTHESIS.md) | Tổng hợp tranh luận: 8 đồng thuận + 3 bất đồng chốt + kế hoạch 10 bước |
+| [`docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md`](docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md) | agy review: 25 phát hiện, phân loại P0/P1/P2 |
+| [`docs/DISCUSSIONS/02-saq-review-qa-edge-cases.md`](docs/DISCUSSIONS/02-saq-review-qa-edge-cases.md) | saq review: 5 test thiếu, 5 edge case, 3 câu hướng dẫn |
+| [`docs/DISCUSSIONS/03-debate-round1.md`](docs/DISCUSSIONS/03-debate-round1.md) | Tranh luận vòng 1 (phản biện) |
+| [`docs/DISCUSSIONS/04-debate-round2.md`](docs/DISCUSSIONS/04-debate-round2.md) | Tranh luận vòng 2 (CHỐT 3 điểm A/B/C) |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc app |
+| [`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md) | Checklist test hiện có |
+| [`HUONG-DAN-SU-DUNG.md`](HUONG-DAN-SU-DUNG.md) | Hướng dẫn sử dụng cho trẻ em (90 dòng, chưa nhúng in-app) |
+| [`SPEC.md`](SPEC.md), [`DECISIONS.md`](DECISIONS.md), [`README.md`](README.md) | Spec, quyết định thiết kế, readme |
+
+## File chính cần biết khi implement P1/P2
+
+- `src/App.tsx` — UI chính, luồng Practice/Timer, saveSolve.
+- `src/components/TimerDisplay.tsx` — hold-to-start, pointer handlers.
+- `src/cube3d/constants.ts` (`CORE_RADIUS`), `src/cube3d/CubeSceneController.ts` — lõi 3D.
+- `shared/stats.ts` (`formatTimeMs`, `computeMeanOfValid`), `shared/notation.ts` (`isValidNotation`).
+- `server/db.ts`, `server/routes.ts` — API + schema (thêm PATCH/DELETE ở bước 7).
+- `src/styles/global.css`, `src/styles/components.css`, `src/styles/layout.css` — WCAG + mobile (bước 9 xóa CSS chết 1–156).
+- `tests/e2e/app.spec.ts` (6 E2E), `tests/unit/*`, `tests/integration/*`.
+- `shared/types.ts` — types dùng chung (đã có `client_id`).
+
+## Quy ước giao tiếp
+
+- Trả lời Tuan bằng **tiếng Việt**, ngắn gọn, không vòng vo.
+- Mỗi câu trả lời kết thúc bằng **"Blessing"** — kiến thức giáo dục bổ sung (ví dụ tương tự / câu hỏi liên quan / ôn lại), tiếng Việt hoặc song ngữ.
+- Quyết định về dữ liệu/tài nguyên là của Tuan — đề xuất xoá nhưng để anh ấy chọn.
+- Task dài: kill/restart process thay vì sleep chờ; làm từng nhóm + hỏi trước khi mở scope.
+- Trước mỗi task: trình kế hoạch chi tiết + tự review. DỪNG chờ Tuan xác nhận trước khi dispatch worker.
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n -i "bottom nav\|bottom-nav\|Luyện tập\|Bấm giờ\|Học\|Chơi tự do\|bước 8\|bước 9\|bước 6" docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md docs/DISCUSSIONS/02-saq-review-qa-edge-cases.md docs/DISCUSSIONS/03-debate-round1.md docs/DISCUSSIONS/04-debate-round2.md HUONG-DAN-SU-DUNG.md | head -80
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:4:**Nhận định nhanh:** Phần lõi kỹ thuật (`shared/cubeEngine.ts`, `shared/notation.ts`, `shared/curriculum.ts`, `server/db.ts`) được xây dựng bài bản, nhưng **giao diện hiện tại mới ở mức bản demo kỹ thuật cho lập trình viên**, chưa đạt chuẩn sản phẩm tự học cho trẻ <15 tuổi và tồn tại nhiều lỗi nghiêm trọng về 3D, Timer, WCA stats và race condition.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:10:1. **[CRITICAL] — Giao diện toàn thuật ngữ lập trình, không hướng đến trẻ em** — Trang chủ hiển thị dòng nội bộ `"Phase 2 · Core 3D Engine"`, `"Three.js"`, `"54 sticker đúng màu WCA"`, tên file `shared/cubeEngine.ts`; trang Chơi tự do hiện `"engine áp dụng trước rồi controller animate"` và badge debug `✓ 3D đồng bộ với engine`; banner mất mạng bảo trẻ `"chạy npm start trong thư mục dự án"`. — Bằng chứng: [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L410-L468), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L626-L662), [api.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/api.ts#L116). — **Đề xuất:** Viết lại 100% copy bằng tiếng Việt thân thiện, khích lệ ("Bắt đầu học giải Rubik từ con số 0!"); ẩn toàn bộ chi tiết kỹ thuật; đổi thông báo offline thành `"Mất kết nối máy chủ — nhờ bố mẹ kiểm tra lại nhé!"`.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:12:2. **[CRITICAL] — Thiếu hoàn toàn giáo trình 16 bài, từ điển thuật ngữ và hướng dẫn in-app (trẻ bắt buộc phải hỏi người lớn)** — Dù [curriculum.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts) (16 bài, quiz) và [glossary.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/glossary.ts) đã có sẵn và [README.md](file:///home/tpine/Documents/13-12-2026/rubik-trainer/README.md#L89) ghi đã xong Phase 4, thực tế `App.tsx` chỉ hardcode **4 thuật toán** (`PRACTICE_ALGORITHM_IDS`). Trẻ mới chơi nhìn thấy nút `U, U', R, R'` và công thức mà **không có giải thích ký hiệu, không có nhãn mặt `U D L R F B` trên khối 3D, không có hình minh họa chiều xoay, không có từ điển nhanh**. — Bằng chứng: [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L46-L53), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L635-L646). — **Đề xuất:** Mở lại luồng `Học (16 bài theo 3 chặng)` + `GlossaryPopover` từ `shared/`; thêm toggle **Nhãn mặt (U/D/L/R/F/B)** mặc định BẬT cho bài đầu theo [DECISIONS.md](file:///home/tpine/Documents/13-12-2026/rubik-trainer/DECISIONS.md#L8); hiển thị mô tả tiếng Việt ngay dưới từng bước (ví dụ `R' = xoay mặt phải ngược chiều kim đồng hồ`).
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:14:3. **[MAJOR] — Luồng Practice trộn lẫn Học thuật toán với Bấm giờ Speedsolve, gây rối và làm hỏng thống kê** — Trang Luyện tập nhồi chung: chọn thuật toán, `ControlBar` (`Tráo khối` 20 bước / `Đặt lại`), từng bước thuật toán và Timer bấm giờ. Nếu trẻ bấm `Tráo khối` rồi bấm `Bước tiếp`, thuật toán sẽ xoay đè lên khối đang tráo vô nghĩa. Nếu không bấm `Tráo khối` mà bấm Timer, hệ thống lưu luôn `"R U R' U'"` vào cột `scramble` của bảng `solves`, trộn lẫn thời gian tập 4 bước (~1s) với thời gian giải cả khối (~40s) vào chung `Best / Ao5 / Ao12`. — Bằng chứng: [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L321-L325), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L472-L605). — **Đề xuất:** Tách rõ 2 tab/màn hình: **Luyện công thức (Drill)** (không có nút Tráo khối, chỉ có Play/Pause, Lùi 1 bước, Tiến 1 bước, lặp N lần) và **Bấm giờ giải 3x3 (Timer)** (luôn gắn scramble 20 bước chuẩn).
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:16:4. **[MAJOR] — Không có nút Hủy lượt bấm nhầm, không thể sửa `+2`/`DNF` hay xóa lượt đã lưu** — Khi dừng Timer, `result-card` chỉ có `Lưu | +2 | DNF`, không có nút **Bỏ lượt**. Thậm chí chuyển trang hoặc bấm giờ tiếp sẽ **tự động lưu lượt bấm nhầm thành hợp lệ**. Trang Lịch sử cũng chỉ xem, không sửa/xóa được. Một lần trẻ chạm nhầm `0.05s` sẽ kẹt làm kỷ lục `Tốt nhất` vĩnh viễn. — Bằng chứng: [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L308-L309), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L331-L333), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L557-L588), [HistoryPage.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/pages/HistoryPage.tsx#L87-L100). — **Đề xuất:** Thêm nút **Bỏ lượt** (và phím `Escape`) ở `result-card`; bổ sung `PATCH /api/solves/:id` và `DELETE /api/solves/:id` kèm nút sửa/xóa (có hộp thoại xác nhận) trong `HistoryPage`.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:26:7. **[MAJOR] — Không phải bố cục mobile-first; màn 390px bị header + viewport đẩy toàn bộ điều khiển xuống dưới fold** — CSS viết desktop-first (`max-width`), không có Bottom Navigation trên mobile. Ở 390px, header xếp chồng (tiêu đề + 4 nút nav + nút Âm thanh full-width ≈ 190px) cộng thêm `.cube-viewport` cao `clamp(300px, 50vh, 480px)` và `ControlBar` ≈ 100px làm tổng chiều cao ~620px; trẻ phải cuộn xuống mới thấy nút `Bước tiếp` hoặc bàn phím xoay mặt, khiến **không nhìn thấy khối 3D lúc bấm nút xoay**. — Bằng chứng: [layout.css](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/layout.css#L299-L351), [components.css](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/components.css#L479-L496). — **Đề xuất:** Chuyển thanh điều hướng xuống **Bottom Nav cố định** ở `< 768px`, thu gọn header mobile thành 1 hàng (`56px`, nút âm thanh dạng icon 44×44px); giảm chiều cao viewport mobile xuống `clamp(220px, 36vh, 300px)` để khối 3D và nút thao tác chính cùng nằm trong 1 khung hình.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:50:17. **[MINOR] — `CubeEngine.applyMove("R U")` âm thầm bỏ qua nước thứ 2; refresh/đóng tab giữa lúc bấm giờ không cảnh báo** — `applyMove` chỉ lấy `parseMoves(move)[0]` mà không kiểm tra `length === 1`. Khi đang chạy Timer hoặc có `pendingResult` chưa lưu mà trẻ lỡ bấm F5/đóng tab, dữ liệu mất trắng mà không có `beforeunload`. — Bằng chứng: [cubeEngine.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/cubeEngine.ts#L383-L388), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L85). — **Đề xuất:** Ném lỗi nếu `applyMove` nhận >1 token; gắn `beforeunload` khi đang bấm giờ hoặc có lượt chưa lưu.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:56:18. **[CRITICAL] — Hai cặp màu trượt chuẩn tương phản WCAG AA (4.5:1)** — (a) `.step-dot.done` dùng chữ trắng `#ffffff` cỡ `0.75rem` (12px) trên nền `--success-color: #10b981` → độ tương phản chỉ **2.54:1** (cực khó đọc). (b) `--text-secondary: #6b7280` trên `--surface-color: #f3f4f6` (dùng trên toàn bộ subtitle, mô tả bài học, label, thống kê, header bảng lịch sử) → độ tương phản **4.12:1** (trượt 4.5:1). Ngoài ra `.move-chip.done` đặt `opacity: 0.55` càng làm mờ chữ. — Bằng chứng: [components.css](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/components.css#L264-L266), [components.css](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/components.css#L311-L315), [global.css](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/global.css#L3-L6). — **Đề xuất:** Đổi `--success-color` (khi đặt chữ trắng) sang `#047857` (5.48:1) hoặc dùng chữ `#064E3B` trên nền xanh nhạt; đậm hóa `--text-secondary` light mode sang `#4b5563` (~6.8:1 trên `#f3f4f6`); bỏ giảm `opacity` cho `.move-chip.done`, thay bằng nền nhạt + dấu `✓`.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:72:24. **[MAJOR] — Mất đồng bộ trạng thái offline & ghi tiến độ không bao giờ đọc lại** — `loadServerSettings` chỉ gọi `GET /api/health` **1 lần duy nhất lúc mở trang**; nếu server tắt giữa chừng, banner offline không hiện ra. Khi `putState`/`putProgress` lỗi, app chỉ `console.warn` mà không báo người dùng. Khi rời trang có `pendingResult`, `saveSolve('ok').finally(proceed)` vẫn điều hướng đi dù lưu thất bại, làm mất thông báo lỗi (`saveMessage` chỉ render ở trang `practice`). Ngoài ra, `App.tsx` gọi `putProgress` với `lessonId: algorithm.id` nhưng **không bao giờ gọi `getProgress`** để khôi phục tiến độ, và `PUT /api/state` không kiểm tra whitelist key/kiểu dữ liệu như [SPEC.md §6](file:///home/tpine/Documents/13-12-2026/rubik-trainer/SPEC.md#L308). — Bằng chứng: [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L99-L126), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L253-L257), [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L308-L309), [routes.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/routes.ts#L343-L351). — **Đề xuất:** Bắt lỗi `NETWORK_ERROR` tập trung ở `api.ts` để bật ngay `serverStatus = 'offline'`; giữ nguyên trang nếu lưu lỗi khi điều hướng; đọc `getProgress` khi mở bài học; kiểm tra whitelist key & schema giá trị trong `PUT /api/state`.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:91:- **Lõi toán học & kiến trúc `shared/` rất chắc:** [cubeEngine.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/cubeEngine.ts) và [notation.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/notation.ts) thuần TypeScript, quy ước trục thống nhất với Three.js (`AXIS_CONVENTION`), snap ma trận 90° chống drift và `getStickerColors()` đối chiếu chính xác.
+docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md:92:- **Nội dung sư phạm trong `shared/` đã chuẩn bị tốt:** 16 bài học ([curriculum.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts)) và từ điển tiếng Việt ([glossary.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/glossary.ts)) chỉ cần nối ra UI là dùng được ngay.
+docs/DISCUSSIONS/03-debate-round1.md:46:2. **Trải nghiệm sản phẩm cho trẻ 8–14 tuổi chưa đạt:** Trang chủ & Chơi tự do tràn ngập copy lập trình (`"Phase 2"`, `"Three.js"`, `shared/cubeEngine.ts`, `"chạy npm start"`); giáo trình 16 bài ([curriculum.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts)) và từ điển ([glossary.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/glossary.ts)) đã viết sẵn nhưng bị bỏ rơi, không có nhãn mặt `U/D/L/R/F/B`.
+docs/DISCUSSIONS/03-debate-round1.md:65:7. `src/App.tsx` + `src/pages/HistoryPage.tsx`: Tách **Luyện công thức** (nối 16 bài `curriculum.ts`, khôi phục `getProgress`, `GlossaryPopover`, Play/Pause, Lùi bước, `resetView`, nhãn mặt 3D) khỏi **Bấm giờ 3x3** (cảnh báo lượt `<150ms` / `>10 phút`, sửa `+2`/`DNF` & xóa lượt ở Lịch sử) `[gom 01#2,#3,#4,#5,#24 + 02#1.1,#1.2,#2.3]`.
+docs/DISCUSSIONS/03-debate-round1.md:68:10. `src/styles/layout.css` + `src/styles/components.css` + `src/pages/HistoryPage.tsx`: Xóa CSS chết dòng 1–156, sửa thứ tự media query mobile-first, thêm Bottom Nav `<768px`, hạ viewport mobile còn `clamp(220px, 36vh, 300px)`, chuyển bảng Lịch sử sang dạng card `<640px`.
+docs/DISCUSSIONS/04-debate-round2.md:40:8. [App.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx) — **(P1)** Tách **Luyện công thức** (nối 16 bài `curriculum.ts`, gọi `getProgress`, `GlossaryPopover`, nhãn mặt 3D, `resetView`, Play/Pause, Lùi bước) khỏi **Bấm giờ 3×3**; scramble tức thì/hủy được, `seekStep` gọi `setScramble('')`. _Verify:_ E2E học bước + `reload` khôi phục `stepIndex` + bấm giờ chỉ lưu scramble 20 bước.
+docs/DISCUSSIONS/04-debate-round2.md:41:9. [layout.css](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/layout.css) + [components.css](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/components.css) + [HistoryPage.tsx](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/pages/HistoryPage.tsx) — **(P1)** Xóa CSS chết dòng 1–156, sửa media query mobile-first, thêm Bottom Nav `<768px`, hạ viewport mobile (`clamp(220px, 36vh, 300px)`), lịch sử dạng card `<640px`. _Verify:_ E2E ở **360×800** & **375×812** không tràn ngang, khối 3D + nút chính trong 1 màn, nút `≥44px`.
+HUONG-DAN-SU-DUNG.md:16:| **Luyện tập** | Tập giải theo từng bước có hướng dẫn (quan trọng nhất!) |
+HUONG-DAN-SU-DUNG.md:17:| **Chơi tự do** | Xoay khối thoải mái, thích gì xoay nấy |
+HUONG-DAN-SU-DUNG.md:24:## 🎯 Cách tập — mục "Luyện tập" (quan trọng nhất)
+HUONG-DAN-SU-DUNG.md:26:1. Bấm nút **Luyện tập** ở menu trên.
+HUONG-DAN-SU-DUNG.md:33:6. Xong hết các bước → bấm nút **Đồng hồ** (bấm giờ) để tập chạy toàn bộ
+HUONG-DAN-SU-DUNG.md:36:### ⏱️ Cách bấm giờ (dễ lắm!)
+HUONG-DAN-SU-DUNG.md:51:## 🎲 Chơi tự do
+HUONG-DAN-SU-DUNG.md:89:- **"Con muốn tập lại từ đầu?"** → Bấm **Tải lại** trong mục Luyện tập.
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls test-results && cat STATUS.md 2>/dev/null; cat BLOCKED.md 2>/dev/null; echo '---storage script---'; cat scripts/check-no-browser-storage.mjs
+---storage script---
+#!/usr/bin/env node
+/**
+ * Chặn localStorage/sessionStorage/IndexedDB/document.cookie trong code app.
+ * Chỉ quét shared/ và src/ (nếu có), bỏ qua node_modules/dist/data/certs.
+ */
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const ROOT = process.cwd();
+const ROOTS = ['shared', 'src'].filter((dir) => {
+  try {
+    return statSync(join(ROOT, dir)).isDirectory();
+  } catch {
+    return false;
+  }
+});
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'data', 'certs']);
+const SKIP_FILES = new Set(['check-no-browser-storage.mjs']);
+const PATTERNS = [
+  ['localStorage', /\blocalStorage\b/],
+  ['sessionStorage', /\bsessionStorage\b/],
+  ['indexedDB', /\bindexedDB\b/],
+  ['document.cookie', /\bdocument\s*\.\s*cookie\b/],
+];
+
+const files = [];
+function walk(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(entry.name)) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walk(full);
+    } else if (/\.(ts|tsx|js|jsx|mjs|css)$/.test(entry.name) && !SKIP_FILES.has(entry.name)) {
+      files.push(full);
+    }
+  }
+}
+
+for (const root of ROOTS) walk(join(ROOT, root));
+
+const violations = [];
+for (const file of files) {
+  const lines = readFileSync(file, 'utf8').split('\n');
+  for (let index = 0; index < lines.length; index += 1) {
+    for (const [name, pattern] of PATTERNS) {
+      if (pattern.test(lines[index])) {
+        violations.push(`${relative(ROOT, file)}:${index + 1}: ${name}`);
+      }
+    }
+  }
+}
+
+if (violations.length > 0) {
+  console.error('Phát hiện browser storage:');
+  for (const violation of violations) console.error(`  ${violation}`);
+  process.exit(1);
+}
+console.log('OK: không phát hiện localStorage/sessionStorage/IndexedDB/document.cookie trong shared/src.');
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run check:storage && npm run build
+> rubik-trainer@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit
+
+
+> rubik-trainer@1.0.0 lint
+> eslint .
+
+
+Oops! Something went wrong! :(
+
+ESLint: 10.17.0
+
+ESLint couldn't find an eslint.config.* file.
+
+From ESLint v9.0.0, the default configuration file is now eslint.config.*.
+If you are using a .eslintrc.* file, please follow the migration guide
+to update your configuration file to the new format:
+
+https://eslint.org/docs/latest/use/configure/migration-guide
+
+If you still have problems after following the migration guide, please stop by
+https://eslint.org/chat/help to chat with the team.
+> build · big-pickle
+[0m→ [0mRead docs/TEST_CHECKLIST.md 
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls -la | grep -i eslint; cat .gitignore; find . -maxdepth 2 -name 'eslint*' -not -path './node_modules/*'
+# Dependencies & build output
+node_modules/
+dist/
+
+# HTTPS certs nội bộ (KHÔNG commit khóa bí mật)
+server/certs/
+certs/
+
+# SQLite data
+server/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Playwright
+test-results/
+playwright-report/
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '1540,1600p' shared/curriculum.ts && grep -n "STAGE_LABELS" -A 8 shared/curriculum.ts
+'algo-ub-perm',
+      'algo-h-perm',
+      'algo-z-perm',
+    ],
+    estimatedMinutes: 30,
+  },
+];
+
+export const LESSONS_BY_ID: ReadonlyMap<string, Lesson> = new Map(
+  LESSONS.map((lesson) => [lesson.id, lesson]),
+);
+
+export function getLessonById(id: string): Lesson | undefined {
+  return LESSONS_BY_ID.get(id);
+}
+
+export const LESSONS_BY_STAGE: Readonly<Record<Stage, readonly Lesson[]>> = {
+  basic: LESSONS.filter((lesson) => lesson.stage === 'basic'),
+  intermediate: LESSONS.filter((lesson) => lesson.stage === 'intermediate'),
+  advanced: LESSONS.filter((lesson) => lesson.stage === 'advanced'),
+};
+
+export const STAGE_LABELS: Readonly<Record<Stage, string>> = {
+  basic: 'Cơ bản',
+  intermediate: 'Trung cấp',
+  advanced: 'Nâng cao',
+};
+
+export const TOTAL_LESSONS = LESSONS.length;
+export const MAX_STARS = TOTAL_LESSONS * 3;
+
+/** Các bài học dùng một thuật toán (đảo ngược từ quan hệ hai chiều). */
+export function lessonsForAlgorithm(algorithmId: string): readonly Lesson[] {
+  return LESSONS.filter((lesson) => lesson.algorithmIds.includes(algorithmId));
+}
+1562:export const STAGE_LABELS: Readonly<Record<Stage, string>> = {
+1563-  basic: 'Cơ bản',
+1564-  intermediate: 'Trung cấp',
+1565-  advanced: 'Nâng cao',
+1566-};
+1567-
+1568-export const TOTAL_LESSONS = LESSONS.length;
+1569-export const MAX_STARS = TOTAL_LESSONS * 3;
+1570-
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && node -e "import('./shared/curriculum.ts').then(m=>console.log(m.LESSONS.map(l=>l.id+':'+l.algorithmIds.join(',')).join('\n')))" 2>/dev/null || npx tsx -e "import {LESSONS} from './shared/curriculum.ts'; console.log(LESSONS.map(l=>l.id+':'+l.algorithmIds.join(',')).join('\n'))" 2>/dev/null || echo FAIL
+basic-1-notation:algo-notation-demo
+basic-2-white-cross:algo-cross-flip,algo-cross-land
+basic-3-first-corners:algo-right-hand,algo-left-hand
+basic-4-second-edges:algo-second-layer-right,algo-second-layer-left
+basic-5-yellow-cross:algo-yellow-cross
+basic-6-yellow-align:algo-sune,algo-niklas
+basic-7-final-solve:algo-final-corners
+inter-1-finger-tricks:algo-right-hand,algo-left-hand
+inter-2-f2l-intro:algo-f2l-pair-1,algo-f2l-pair-2,algo-f2l-pair-3
+inter-3-lookahead:algo-right-hand
+inter-4-efficiency:algo-left-hand,algo-right-hand
+inter-5-common-mistakes:algo-final-corners,algo-right-hand
+adv-1-cfop-overview:algo-right-hand,algo-sune
+adv-2-cross-bottom:algo-cross-flip,algo-cross-land
+adv-3-oll-2look:algo-yellow-cross,algo-oll-cross-l,algo-oll-cross-dot,algo-sune,algo-antisune,algo-oll-h,algo-oll-pi,algo-oll-u,algo-oll-t,algo-oll-l
+adv-4-pll-2look:algo-t-perm,algo-y-perm,algo-ua-perm,algo-ub-perm,algo-h-perm,algo-z-perm
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && npm run test:unit && npm run test:integration && npm run check:storage && npm run build
+> rubik-trainer@1.0.0 test:unit
+> vitest run --config vitest.config.ts
+
+
+ RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  10 passed (10)
+      Tests  43 passed (43)
+   Start at  11:48:08
+   Duration  202ms (tests 65%, import 23%, transform 7%, worker 6%)
+
+
+> rubik-trainer@1.0.0 test:integration
+> vitest run --config vitest.config.ts tests/integration
+
+
+ RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  11:48:08
+   Duration  192ms (tests 87%, import 9%, transform 2%, worker 1%)
+
+
+> rubik-trainer@1.0.0 check:storage
+> node scripts/check-no-browser-storage.mjs
+
+OK: không phát hiện localStorage/sessionStorage/IndexedDB/document.cookie trong shared/src.
+
+> rubik-trainer@1.0.0 build
+> tsc -p tsconfig.json --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.75 kB │ gzip:   0.46 kB
+dist/assets/index.css           17.03 kB │ gzip:   3.52 kB
+dist/assets/index.BCfXUvLp.js  859.26 kB │ gzip: 230.90 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 176ms
+> build · big-pickle
+[0m← [0mWrite eslint.config.js
+Created file successfully: eslint.config.js
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && npm run lint 2>&1 | head -100
+> rubik-trainer@1.0.0 lint
+> eslint .
+
+
+/home/tpine/Documents/13-12-2026/rubik-trainer/src/components/CubeViewport.tsx
+  53:5  error  Definition for rule 'react-hooks/exhaustive-deps' was not found  react-hooks/exhaustive-deps
+
+✖ 1 problem (1 error, 0 warnings)
+> build · big-pickle
+[0m← [0mEdit src/components/CubeViewport.tsx
+Index: src/components/CubeViewport.tsx
+===================================================================
+--- src/components/CubeViewport.tsx
++++ src/components/CubeViewport.tsx
+@@ -49,9 +49,8 @@
+       controller?.dispose()
+       if (controllerRef.current === controller) controllerRef.current = null
+     }
+     // Chỉ khởi tạo một lần; speed/reducedMotion được cập nhật bên dưới.
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [controllerRef])
+ 
+   useEffect(() => {
+     controllerRef.current?.setSpeed(speed)
+
+> build · big-pickle
+[0m← [0mEdit server/db.ts
+Index: server/db.ts
+===================================================================
+--- server/db.ts
++++ server/db.ts
+@@ -26,8 +26,10 @@
+   show_face_labels: false,
+   timer_hold_mode: 'hold',
+   sound_enabled: false,
+   last_lesson_id: 'basic-1-notation',
++  /** Thẻ hướng dẫn 3 bước ở màn hình đầu — ẩn sau khi bé bấm "Tôi hiểu rồi". */
++  guide_dismissed: false,
+ };
+ 
+ export type SolveStatus = 'ok' | 'plus2' | 'dnf';
+ 
+
+[0m← [0mEdit server/routes.ts
+Index: server/routes.ts
+===================================================================
+--- server/routes.ts
++++ server/routes.ts
+@@ -7,9 +7,9 @@
+ 
+ import type { IncomingMessage, ServerResponse } from 'node:http';
+ import { isValidNotation } from '../shared/notation.ts';
+ import { computeStats } from '../shared/stats.ts';
+-import type { Solve, SolveStatus, Store } from './db.ts';
++import { DEFAULT_STATE, type Solve, type SolveStatus, type Store } from './db.ts';
+ 
+ const MAX_BODY_BYTES = 1_000_000;
+ const MAX_SOLVE_TIME_MS = 24 * 60 * 60 * 1000;
+ 
+
+[0m← [0mEdit server/routes.ts
+Index: server/routes.ts
+===================================================================
+--- server/routes.ts
++++ server/routes.ts
+@@ -11,8 +11,10 @@
+ import { DEFAULT_STATE, type Solve, type SolveStatus, type Store } from './db.ts';
+ 
+ const MAX_BODY_BYTES = 1_000_000;
+ const MAX_SOLVE_TIME_MS = 24 * 60 * 60 * 1000;
++/** Chỉ các cài đặt UI đã biết mới được ghi qua PUT /api/state. */
++const STATE_KEY_WHITELIST = new Set(Object.keys(DEFAULT_STATE));
+ 
+ type Penalty = 'NONE' | 'PLUS2' | 'DNF';
+ type JsonObject = Record<string, unknown>;
+ 
+
+[0m← [0mEdit server/routes.ts
+Index: server/routes.ts
+===================================================================
+--- server/routes.ts
++++ server/routes.ts
+@@ -362,8 +362,11 @@
+ 
+     case 'PUT /api/state': {
+       const body = await readJson(req);
+       const key = parseStateKey(body.key ?? url.searchParams.get('key') ?? undefined);
++      if (!STATE_KEY_WHITELIST.has(key)) {
++        fail('Khóa cài đặt này không được hỗ trợ.');
++      }
+       if (!Object.prototype.hasOwnProperty.call(body, 'value')) {
+         fail('Thiếu trường value.');
+       }
+       store.setStateValue(key, body.value);
+
+> build · big-pickle
+[0m← [0mEdit src/api.ts
+Index: src/api.ts
+===================================================================
+--- src/api.ts
++++ src/api.ts
+@@ -109,20 +109,33 @@
+   }
+ }
+ 
+ const BASE = '/api'
++/** Không để giao diện chờ mãi khi máy chủ mất kết nối hoặc phản hồi quá chậm. */
++const REQUEST_TIMEOUT_MS = 8000
+ 
+ async function request<T>(path: string, init?: RequestInit): Promise<T> {
+   let response: Response
++  const controller = new AbortController()
++  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+ 
+   try {
+-    response = await fetch(`${BASE}${path}`, init)
++    response = await fetch(`${BASE}${path}`, { ...init, signal: controller.signal })
+   } catch {
++    if (controller.signal.aborted) {
++      throw new ApiError(
++        0,
++        'Máy chủ phản hồi hơi lâu. Bé chờ một chút rồi thử lại nhé!',
++        'TIMEOUT',
++      )
++    }
+     throw new ApiError(
+       0,
+-      'Không kết nối được server. Hãy chạy `npm start` rồi thử lại.',
++      'Không kết nối được máy chủ. Nhờ bố mẹ kiểm tra Wi-Fi rồi thử lại nhé!',
+       'NETWORK_ERROR',
+     )
++  } finally {
++    clearTimeout(timer)
+   }
+ 
+   const text = await response.text()
+   let data: unknown = null
+
+[0m← [0mEdit src/api.ts
+Index: src/api.ts
+===================================================================
+--- src/api.ts
++++ src/api.ts
+@@ -146,9 +146,9 @@
+     } catch {
+       if (response.ok) {
+         throw new ApiError(
+           response.status,
+-          'Server trả về dữ liệu không hợp lệ.',
++          'Máy chủ trả dữ liệu chưa đúng. Bé thử lại nhé!',
+           'INVALID_JSON',
+         )
+       }
+     }
+
+> build · big-pickle
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -83,8 +83,9 @@
+   const [stepIndex, setStepIndex] = useState(0)
+ 
+   const [serverStatus, setServerStatus] = useState<ServerStatus>('checking')
+   const [soundEnabled, setSoundEnabled] = useState(false)
++  const [guideDismissed, setGuideDismissed] = useState(false)
+   const [stats, setStats] = useState<Stats | null>(null)
+   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
+   const [savingSolve, setSavingSolve] = useState(false)
+   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -117,8 +117,11 @@
+       const state = await getState()
+       if (typeof state.values.sound_enabled === 'boolean') {
+         setSoundEnabled(state.values.sound_enabled)
+       }
++      if (typeof state.values.guide_dismissed === 'boolean') {
++        setGuideDismissed(state.values.guide_dismissed)
++      }
+       const savedSpeed = parseSpeed(state.values.animation_speed)
+       if (savedSpeed !== null) setSpeed(savedSpeed)
+     } catch (cause) {
+       console.warn('Không đọc được cài đặt từ server, dùng mặc định:', cause)
+
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -358,8 +358,16 @@
+   const handleTimerStart = useCallback(() => {
+     if (pendingResult) void saveSolve('ok')
+   }, [pendingResult, saveSolve])
+ 
++  const dismissGuide = useCallback(() => {
++    setGuideDismissed(true)
++    void putState('guide_dismissed', true).catch((cause) => {
++      console.warn('Không lưu được trạng thái hướng dẫn:', cause)
++      setServerStatus('offline')
++    })
++  }, [])
++
+   const handleSoundToggle = useCallback(() => {
+     const next = !soundEnabled
+     setSoundEnabled(next)
+     if (next) playChime()
+
+> build · big-pickle
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -442,25 +442,25 @@
+       <main className="app-page">
+         {serverStatus === 'offline' && (
+           <div className="server-banner" role="alert">
+             <span>
+-              Server chưa chạy — chạy <code>npm start</code> trong thư mục dự án rồi thử lại.
++              Không kết nối được máy chủ lưu điểm. Bé vẫn xem bài và xoay khối được, nhưng
++              kết quả mới sẽ chưa được lưu. Nhờ bố mẹ kiểm tra Wi-Fi giúp bé nhé!
+             </span>
+             <button type="button" className="button" onClick={() => void loadServerSettings()}>
+-              Thử lại
++              Thử kết nối lại
+             </button>
+           </div>
+         )}
+ 
+         {route === 'home' && (
+           <section className="home-page">
+             <div className="hero-panel">
+-              <p className="eyebrow">Phase 2 · Core 3D Engine</p>
+-              <h2>Xoay khối Rubik ngay trên trình duyệt</h2>
++              <p className="eyebrow">Chào bé, cùng chơi Rubik nhé!</p>
++              <h2>Học giải Rubik 3×3 từng bước thật vui</h2>
+               <p className="hero-copy">
+-                Khối 3D được dựng bằng Three.js với 54 sticker đúng màu WCA. Mọi nước xoay
+-                đều đồng bộ với bộ mô phỏng cube engine, có animation mượt và hỗ trợ giảm
+-                chuyển động.
++                Có khối Rubik 3D để xoay thử, 16 bài học dễ hiểu và đồng hồ bấm giờ để bé
++                xem mình giải nhanh hơn mỗi ngày.
+               </p>
+               <div className="hero-actions">
+                 <button
+                   type="button"
+@@ -480,26 +480,36 @@
+                 </button>
+               </div>
+             </div>
+ 
++            {!guideDismissed && (
++              <article className="guide-card" aria-labelledby="guide-title">
++                <div>
++                  <h3 id="guide-title">3 điều bé cần biết trước khi bắt đầu</h3>
++                  <ol className="guide-list">
++                    <li>⏱️ Nhấn và giữ nút đồng hồ, thả ra để bắt đầu.</li>
++                    <li>🎲 Chạm vào khối rồi kéo để xoay và nhìn các mặt.</li>
++                    <li>✅ Giải xong: chạm đồng hồ để dừng, chọn Lưu, +2 hoặc DNF.</li>
++                  </ol>
++                </div>
++                <button type="button" className="button primary" onClick={dismissGuide}>
++                  Tôi hiểu rồi
++                </button>
++              </article>
++            )}
++
+             <div className="feature-grid">
+               <article className="feature-card">
+-                <h3>54 sticker riêng</h3>
+-                <p>Mỗi mặt cubie có sticker phẳng, màu chuẩn WCA, dễ nhìn trên mọi góc xoay.</p>
++                <h3>Khối Rubik 3D</h3>
++                <p>Xoay thử từng mặt bằng chuột hoặc ngón tay, nhìn rõ mọi góc của khối.</p>
+               </article>
+               <article className="feature-card">
+-                <h3>Đồng bộ engine</h3>
+-                <p>
+-                  Controller dùng chung quy ước trục với <code>shared/cubeEngine.ts</code> nên
+-                  trạng thái 3D luôn khớp 54 sticker.
+-                </p>
++                <h3>Bài học dễ hiểu</h3>
++                <p>16 bài chia làm 3 chặng, có mẹo nhỏ và từ điển thuật ngữ ngay bên cạnh.</p>
+               </article>
+               <article className="feature-card">
+-                <h3>Giảm chuyển động</h3>
+-                <p>
+-                  Khi hệ điều hành bật giảm chuyển động, khối không xoay mà chỉ nháy sáng lớp
+-                  vừa thay đổi trong 250ms.
+-                </p>
++                <h3>Bấm giờ vui</h3>
++                <p>Đồng hồ đếm chính xác, lưu lại thành tích để bé thấy mình tiến bộ.</p>
+               </article>
+             </div>
+           </section>
+         )}
+
+> build · big-pickle
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -675,10 +675,10 @@
+               <div>
+                 <p className="eyebrow">Chơi tự do</p>
+                 <h2>Khám phá từng nước xoay</h2>
+                 <p>
+-                  Bấm các nút mặt để xoay khối. Mỗi nước được engine áp dụng trước rồi
+-                  controller animate đúng lớp cubie.
++                  Bấm các nút mặt U, D, L, R, F, B để xoay khối. Bé cứ thử thoải mái, không
++                  sợ sai đâu!
+                 </p>
+               </div>
+ 
+               <AlgorithmScrambleBar scramble={scramble} />
+
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -710,9 +710,9 @@
+                 </button>
+               </div>
+ 
+               <p className={`sync-badge${synced ? ' ok' : ' warn'}`} data-sync={synced ? 'ok' : 'mismatch'}>
+-                {synced ? '✓ 3D đồng bộ với engine' : '⚠ 3D đang lệch engine'}
++                {synced ? '✓ Khối 3D đang khớp với bài học' : '⚠ Khối 3D chưa khớp, bé bấm Đặt lại nhé'}
+               </p>
+             </aside>
+           </section>
+         )}
+
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -rnE "Phase\s*[0-9]|Three\.js|npm\s+start|cubeEngine|controller|cubie" src --include='*.tsx' --include='*.ts' --include='*.css'
+src/cube3d/CubeSceneController.ts:2: * CubeSceneController — Rubik 3x3 renderer dùng Three.js.
+src/cube3d/CubeSceneController.ts:4: * - 26 cubie nhựa đen + 54 sticker phẳng (đúng màu WCA).
+src/cube3d/CubeSceneController.ts:5: * - Mỗi move lấy quy ước trục từ `shared/cubeEngine.ts` (nguồn sự thật duy nhất),
+src/cube3d/CubeSceneController.ts:6: *   gom đúng lớp cubie vào pivot, tween 380ms rồi snap về lưới nguyên.
+src/cube3d/CubeSceneController.ts:18:} from '../../shared/cubeEngine'
+src/cube3d/CubeSceneController.ts:102:function snapCubieTransform(cubie: THREE.Object3D): void {
+src/cube3d/CubeSceneController.ts:103:  cubie.position.set(
+src/cube3d/CubeSceneController.ts:104:    Math.round(cubie.position.x),
+src/cube3d/CubeSceneController.ts:105:    Math.round(cubie.position.y),
+src/cube3d/CubeSceneController.ts:106:    Math.round(cubie.position.z),
+src/cube3d/CubeSceneController.ts:109:  const matrix = new THREE.Matrix4().makeRotationFromQuaternion(cubie.quaternion)
+src/cube3d/CubeSceneController.ts:117:  cubie.quaternion.setFromRotationMatrix(snapped)
+src/cube3d/CubeSceneController.ts:118:  cubie.updateMatrix()
+src/cube3d/CubeSceneController.ts:125:/** Create a Rubik's cube 3D scene controller using Three.js */
+src/cube3d/CubeSceneController.ts:191:  const cubies: THREE.Mesh[] = []
+src/cube3d/CubeSceneController.ts:196:  // Hình cầu: bán kính không đổi ở mọi góc xoay nên không thể xuyên mặt cubie.
+src/cube3d/CubeSceneController.ts:221:  const makeSticker = (cubie: THREE.Mesh, slot: number, face: Face): void => {
+src/cube3d/CubeSceneController.ts:240:    cubie.add(sticker)
+src/cube3d/CubeSceneController.ts:248:        const cubie = new THREE.Mesh(boxGeometry, plasticMaterial)
+src/cube3d/CubeSceneController.ts:249:        cubie.name = `cubie-${x}-${y}-${z}`
+src/cube3d/CubeSceneController.ts:250:        cubie.position.set(x, y, z)
+src/cube3d/CubeSceneController.ts:251:        cubie.userData.home = new THREE.Vector3(x, y, z)
+src/cube3d/CubeSceneController.ts:254:          if (cubie.position[placement.axis] !== placement.sign) continue
+src/cube3d/CubeSceneController.ts:261:          makeSticker(cubie, slot, placement.face)
+src/cube3d/CubeSceneController.ts:264:        cubies.push(cubie)
+src/cube3d/CubeSceneController.ts:265:        cubeRoot.add(cubie)
+src/cube3d/CubeSceneController.ts:306:    for (const cubie of cubies) {
+src/cube3d/CubeSceneController.ts:307:      if (cubie.parent !== cubeRoot) cubeRoot.add(cubie)
+src/cube3d/CubeSceneController.ts:308:      const home = cubie.userData.home as THREE.Vector3
+src/cube3d/CubeSceneController.ts:309:      cubie.position.copy(home)
+src/cube3d/CubeSceneController.ts:310:      cubie.quaternion.identity()
+src/cube3d/CubeSceneController.ts:311:      cubie.updateMatrix()
+src/cube3d/CubeSceneController.ts:333:    for (const cubie of layer) {
+src/cube3d/CubeSceneController.ts:334:      cubeRoot.attach(cubie)
+src/cube3d/CubeSceneController.ts:335:      snapCubieTransform(cubie)
+src/cube3d/CubeSceneController.ts:361:    for (const cubie of layer) {
+src/cube3d/CubeSceneController.ts:362:      cubie.traverse((object) => {
+src/cube3d/CubeSceneController.ts:417:    const layer = cubies.filter((cubie) => {
+src/cube3d/CubeSceneController.ts:418:      const value = Math.round(cubie.position[spec.layerAxis])
+src/cube3d/CubeSceneController.ts:425:    for (const cubie of layer) pivotGroup.attach(cubie)
+src/cube3d/CubeSceneController.ts:487:      const cubie = sticker.parent
+src/cube3d/CubeSceneController.ts:488:      if (!cubie) continue
+src/cube3d/CubeSceneController.ts:489:      cubie.getWorldPosition(position)
+src/cube3d/constants.ts:17:/** Khoảng cách giữa tâm các cubie. */
+src/cube3d/constants.ts:20:/** Kích thước một cubie (hơi nhỏ hơn 1 để có khe hở màu đen). */
+src/cube3d/constants.ts:22:/** Kích thước sticker phủ trên mặt cubie. */
+src/cube3d/constants.ts:29: * đồng thời vẫn che rãnh cubie x = 0.50 tới sqrt(1.42² - 0.50²) ≈ 1.33.
+src/components/CubeViewport.tsx:9:  /** Trạng thái 54 sticker lúc mount (các thay đổi sau đó do controller tự animate) */
+src/components/CubeViewport.tsx:13:  controllerRef: { current: CubeSceneController | null }
+src/components/CubeViewport.tsx:22:  controllerRef,
+src/components/CubeViewport.tsx:33:    let controller: CubeSceneController | null = null
+src/components/CubeViewport.tsx:35:      controller = createCubeSceneController({
+src/components/CubeViewport.tsx:41:      controllerRef.current = controller
+src/components/CubeViewport.tsx:45:      controllerRef.current = null
+src/components/CubeViewport.tsx:49:      controller?.dispose()
+src/components/CubeViewport.tsx:50:      if (controllerRef.current === controller) controllerRef.current = null
+src/components/CubeViewport.tsx:53:  }, [controllerRef])
+src/components/CubeViewport.tsx:56:    controllerRef.current?.setSpeed(speed)
+src/components/CubeViewport.tsx:57:  }, [controllerRef, speed])
+src/components/CubeViewport.tsx:60:    controllerRef.current?.setReducedMotion(reducedMotion)
+src/components/CubeViewport.tsx:61:  }, [controllerRef, reducedMotion])
+src/App.tsx:2:import { createSolvedCube, SOLVED_STATE_STRING, type CubeEngine } from '../shared/cubeEngine'
+src/App.tsx:71:  const controllerRef = useRef<CubeSceneController | null>(null)
+src/App.tsx:146:   * Áp dụng lần lượt từng move lên engine và controller.
+src/App.tsx:162:        const controller = controllerRef.current
+src/App.tsx:163:        if (controller) {
+src/App.tsx:164:          await controller.applyMove(token)
+src/App.tsx:167:          const visual = controller.getStickerColors()
+src/App.tsx:196:    controllerRef.current?.reset()
+src/App.tsx:211:    controllerRef.current?.reset()
+src/App.tsx:226:    controllerRef.current?.setCubeState(nextState)
+src/App.tsx:247:      controllerRef.current?.setCubeState(nextState)
+src/App.tsx:396:      controllerRef={controllerRef}
+src/styles/components.css:1:/* Component styles (Phase 1 base) */
+src/styles/components.css:17:/* Phase 2 — Shared controls                                                   */
+src/styles/components.css:450:/* Phase 4 — Solve result & server feedback                                    */
+src/styles/components.css:478:/* Phase 5 — Mobile polish                                                    */
+src/styles/layout.css:158:/* Phase 2 — App shell, routes & workspace                                     */
+src/styles/layout.css:354:/* Phase 4 — Server integration                                                */
+src/api.ts:4: * Client REST tối giản cho server Phase 3 (`/api/*`).
+src/api.ts:118:  const controller = new AbortController()
+src/api.ts:119:  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+src/api.ts:122:    response = await fetch(`${BASE}${path}`, { ...init, signal: controller.signal })
+src/api.ts:124:    if (controller.signal.aborted) {
+> build · big-pickle
+[0m← [0mEdit src/styles/components.css
+Index: src/styles/components.css
+===================================================================
+--- src/styles/components.css
++++ src/styles/components.css
+@@ -13,8 +13,38 @@
+   border: 0;
+ }
+ 
+ /* -------------------------------------------------------------------------- */
++/* Hướng dẫn 3 bước cho bé                                                     */
++/* -------------------------------------------------------------------------- */
++
++.guide-card {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 1rem;
++  padding: 1.25rem;
++  border: 1px solid color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
++  border-radius: var(--radius-lg);
++  background: color-mix(in srgb, var(--primary-color) 6%, var(--surface-color));
++}
++
++.guide-card h3 {
++  margin-bottom: 0.5rem;
++  font-size: 1.05rem;
++}
++
++.guide-list {
++  display: flex;
++  flex-direction: column;
++  gap: 0.35rem;
++  padding-left: 1.1rem;
++  color: var(--text-secondary);
++  font-size: 0.92rem;
++}
++
++/* -------------------------------------------------------------------------- */
+ /* Phase 2 — Shared controls                                                   */
+ /* -------------------------------------------------------------------------- */
+ 
+ .eyebrow {
+
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run check:storage && npm run build
+> rubik-trainer@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit
+
+
+> rubik-trainer@1.0.0 lint
+> eslint .
+
+
+> rubik-trainer@1.0.0 test:unit
+> vitest run --config vitest.config.ts
+
+
+ RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  10 passed (10)
+      Tests  43 passed (43)
+   Start at  11:49:34
+   Duration  241ms (tests 50%, transform 25%, import 19%, worker 5%)
+
+
+> rubik-trainer@1.0.0 test:integration
+> vitest run --config vitest.config.ts tests/integration
+
+
+ RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  11:49:35
+   Duration  197ms (tests 88%, import 9%, transform 2%, worker 2%)
+
+
+> rubik-trainer@1.0.0 check:storage
+> node scripts/check-no-browser-storage.mjs
+
+OK: không phát hiện localStorage/sessionStorage/IndexedDB/document.cookie trong shared/src.
+
+> rubik-trainer@1.0.0 build
+> tsc -p tsconfig.json --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.75 kB │ gzip:   0.46 kB
+dist/assets/index.css           17.51 kB │ gzip:   3.58 kB
+dist/assets/index.DHQmujTQ.js  860.42 kB │ gzip: 231.24 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 117ms
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls server/certs 2>/dev/null || echo 'no certs'
+dev.crt
+dev.key
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && npm run test:e2e
+> rubik-trainer@1.0.0 test:e2e
+> playwright test
+
+
+Running 6 tests using 1 worker
+
+  ✓  1 tests/e2e/app.spec.ts:13:1 › home loads and cube canvas renders with WebGL (1.5s)
+  ✓  2 tests/e2e/app.spec.ts:45:1 › scramble creates 20 tokens and changes the rendered cube (5.5s)
+  ✓  3 tests/e2e/app.spec.ts:75:1 › hold-to-start timer saves a solve to the server and stats update (1.4s)
+  ✓  4 tests/e2e/app.spec.ts:116:1 › sound and speed settings persist on the server across reload (483ms)
+  ✓  5 tests/e2e/app.spec.ts:154:1 › never writes localStorage or sessionStorage (385ms)
+  ✓  6 tests/e2e/app.spec.ts:187:1 › responsive at 375px and 1280px with screenshots (1.7s)
+
+  6 passed (12.8s)
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls node_modules/playwright node_modules/playwright-core 2>/dev/null | head && node -e "console.log(require.resolve('playwright'))"
+node_modules/playwright:
+LICENSE
+NOTICE
+README.md
+ThirdPartyNotices.txt
+cli.js
+index.d.ts
+index.js
+index.mjs
+lib
+/home/tpine/Documents/13-12-2026/rubik-trainer/node_modules/playwright/index.js
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && rm -f /tmp/opencode/step6.db* && PORT=8643 DB_PATH=/tmp/opencode/step6.db node --experimental-strip-types server/index.ts > /tmp/opencode/step6-server.log 2>&1 &
+sleep 2
+curl -sk https://127.0.0.1:8643/api/health
+{"ok":true,"db":"connected","schemaVersion":2,"serverTime":1797223808382}
+> build · big-pickle
+[0m← [0mWrite /tmp/opencode/verify-step6.mjs
+Created file successfully: /tmp/opencode/verify-step6.mjs
+> build · big-pickle
+[0m← [0mEdit /tmp/opencode/verify-step6.mjs
+Index: /tmp/opencode/verify-step6.mjs
+===================================================================
+--- /tmp/opencode/verify-step6.mjs
++++ /tmp/opencode/verify-step6.mjs
+@@ -18,21 +18,23 @@
+ page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()) })
+ page.on('pageerror', (e) => consoleErrors.push('pageerror:' + e.message))
+ 
+ // 1) technical copy on all routes
+-const routes = [
+-  ['/', 'home'],
+-  ['/learn', 'learn'],
+-  ['/timer', 'timer'],
+-  ['/history', 'history'],
+-]
+-for (const [path, label] of routes) {
+-  await page.goto(BASE + path)
+-  await page.waitForTimeout(300)
++await page.goto(BASE + '/')
++await page.waitForTimeout(300)
++const navLabels = ['Trang chủ', 'Luyện tập', 'Chơi tự do', 'Lịch sử']
++for (const label of navLabels) {
++  const button = page.getByRole('button', { name: label, exact: true }).first()
++  if ((await button.count()) > 0) {
++    await button.click()
++    await page.waitForTimeout(300)
++  }
+   const text = await page.locator('body').innerText()
+   const match = text.match(TECH)
+   ok(`no technical copy on ${label}`, !match, match ? match[0] : '')
+ }
++await page.goto(BASE + '/')
++await page.waitForTimeout(300)
+ 
+ // 2) guide visible on home and persists after dismiss + reload
+ await page.goto(BASE + '/')
+ const guide = page.getByRole('heading', { name: '3 điều bé cần biết trước khi bắt đầu' })
+
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && node /tmp/opencode/verify-step6.mjs
+PASS no technical copy on Trang chủ
+PASS no technical copy on Luyện tập
+PASS no technical copy on Chơi tự do
+PASS no technical copy on Lịch sử
+PASS guide visible by default
+PASS guide hidden after reload
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+      at TLSSocket.onConnectSecure (node:internal/tls/wrap:1773:34)
+      at TLSSocket.emit (node:events:514:20)
+      at TLSSocket._finishInit (node:internal/tls/wrap:1201:8)
+      at ssl.onhandshakedone (node:internal/tls/wrap:982:12) {
+    code: 'DEPTH_ZERO_SELF_SIGNED_CERT'
+  }
+}
+
+Node.js v26.8.2
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && NODE_TLS_REJECT_UNAUTHORIZED=0 node /tmp/opencode/verify-step6.mjs
+PASS no technical copy on Trang chủ
+PASS no technical copy on Luyện tập
+PASS no technical copy on Chơi tự do
+PASS no technical copy on Lịch sử
+PASS guide visible by default
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Tôi hiểu rồi' })[22m
+
+    at /tmp/opencode/verify-step6.mjs:42:58 {
+  log: [ "  - waiting for getByRole('button', { name: 'Tôi hiểu rồi' })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.8.2
+> build · big-pickle
+[0m← [0mEdit /tmp/opencode/verify-step6.mjs
+Index: /tmp/opencode/verify-step6.mjs
+===================================================================
+--- /tmp/opencode/verify-step6.mjs
++++ /tmp/opencode/verify-step6.mjs
+@@ -35,8 +35,12 @@
+ await page.goto(BASE + '/')
+ await page.waitForTimeout(300)
+ 
+ // 2) guide visible on home and persists after dismiss + reload
++await fetch(BASE + '/api/state', {
++  method: 'PUT', headers: { 'Content-Type': 'application/json' },
++  body: JSON.stringify({ key: 'guide_dismissed', value: false }),
++})
+ await page.goto(BASE + '/')
+ const guide = page.getByRole('heading', { name: '3 điều bé cần biết trước khi bắt đầu' })
+ ok('guide visible by default', await guide.isVisible())
+ await page.getByRole('button', { name: 'Tôi hiểu rồi' }).click()
+
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && NODE_TLS_REJECT_UNAUTHORIZED=0 node /tmp/opencode/verify-step6.mjs
+PASS no technical copy on Trang chủ
+PASS no technical copy on Luyện tập
+PASS no technical copy on Chơi tự do
+PASS no technical copy on Lịch sử
+(node:3757535) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS guide visible by default
+PASS guide hidden after reload
+PASS guide_dismissed persisted :: true
+PASS PUT unknown key -> 400 :: 400
+PASS PUT guide_dismissed -> 200 :: 200
+PASS offline banner Vietnamese (no npm start) :: Không kết nối được máy chủ lưu điểm. Bé vẫn xem bài và xoay khối được, nhưng kết
+PASS offline network banner appears quickly :: Không kết nối được máy chủ lưu điểm. Bé vẫn xem bài và xoay khối được, nhưng kết
+PASS no console errors on main routes
+
+12/12 checks passed
+> build · big-pickle
+[0m← [0mEdit /tmp/opencode/verify-step6.mjs
+Index: /tmp/opencode/verify-step6.mjs
+===================================================================
+--- /tmp/opencode/verify-step6.mjs
++++ /tmp/opencode/verify-step6.mjs
+@@ -80,8 +80,25 @@
+ await pageOff.waitForTimeout(1200)
+ const offBanner = await pageOff.locator('.server-banner').innerText().catch(() => '')
+ ok('offline network banner appears quickly', Date.now() - started < 10000 && offBanner.includes('Không kết nối được máy chủ'), offBanner.replace(/\s+/g, ' ').slice(0, 80))
+ 
++// 6) timeout (8s API budget) surfaces Vietnamese message and banner
++const pageSlow = await context.newPage()
++await pageSlow.route('**/api/health', async (route) => {
++  await new Promise((resolve) => setTimeout(resolve, 9000))
++  await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }).catch(() => undefined)
++})
++await pageSlow.route('**/api/state', async (route) => {
++  await new Promise((resolve) => setTimeout(resolve, 9000))
++  await route.fulfill({ status: 200, contentType: 'application/json', body: '{"values":{}}' }).catch(() => undefined)
++})
++const slowStart = Date.now()
++await pageSlow.goto(BASE + '/')
++await pageSlow.waitForTimeout(9000)
++const slowBanner = await pageSlow.locator('.server-banner').innerText().catch(() => '')
++const slowElapsed = Date.now() - slowStart
++ok('timeout surfaces banner under 10s', slowElapsed < 10000 && slowBanner.includes('Không kết nối được máy chủ'), `${slowElapsed}ms`)
++
+ ok('no console errors on main routes', consoleErrors.length === 0, consoleErrors.join(' | '))
+ 
+ await browser.close()
+ const failed = results.filter((r) => !r.pass)
+
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && NODE_TLS_REJECT_UNAUTHORIZED=0 node /tmp/opencode/verify-step6.mjs 2>&1 | tail -20
+PASS no technical copy on Trang chủ
+PASS no technical copy on Luyện tập
+PASS no technical copy on Chơi tự do
+PASS no technical copy on Lịch sử
+(node:3759389) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS guide visible by default
+PASS guide hidden after reload
+PASS guide_dismissed persisted :: true
+PASS PUT unknown key -> 400 :: 400
+PASS PUT guide_dismissed -> 200 :: 200
+PASS offline banner Vietnamese (no npm start) :: Không kết nối được máy chủ lưu điểm. Bé vẫn xem bài và xoay khối được, nhưng kết
+PASS offline network banner appears quickly :: Không kết nối được máy chủ lưu điểm. Bé vẫn xem bài và xoay khối được, nhưng kết
+PASS timeout surfaces banner under 10s :: 9067ms
+PASS no console errors on main routes
+
+13/13 checks passed
+> build · big-pickle
+[0m$ [0mpkill -f "PORT=8643" 2>/dev/null; pkill -f "step6.db" 2>/dev/null; sleep 1; echo done
+(no output)
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "export function formatTimeMs" -A 20 shared/stats.ts && grep -n "export function computeStats" -A 10 shared/stats.ts
+200:export function formatTimeMs(ms: number | null): string {
+201-  if (ms === null) return 'DNF';
+202-  if (!Number.isFinite(ms)) return '—';
+203-
+204-  const totalCentiseconds = Math.max(0, Math.round(ms / 10));
+205-  const safeMs = totalCentiseconds * 10;
+206-  const minutes = Math.floor(safeMs / 60000);
+207-  const seconds = (safeMs % 60000) / 1000;
+208-  if (minutes > 0) {
+209-    return `${minutes}:${seconds.toFixed(2).padStart(5, '0')}`;
+210-  }
+211-  return seconds.toFixed(2);
+212-}
+171:export function computeStats(solves: readonly SolveRecord[]): StatsSummary {
+172-  const ao5 = averageOfNDetail(solves, 5);
+173-  const ao12 = averageOfNDetail(solves, 12);
+174-  return {
+175-    totalSolves: solves.length,
+176-    validSolves: normalizeSolves(solves).filter((solve) => !solve.isDnf).length,
+177-    bestMs: computeBest(solves),
+178-    // Dashboard thân thiện trẻ em: Mean bỏ qua DNF (hết lượt hợp lệ -> null -> "—").
+179-    meanMs: computeMeanOfValid(solves),
+180-    currentAo5Ms: ao5.ms,
+181-    currentAo5IsDnf: ao5.isDnf,
+> build · big-pickle
+[0m← [0mEdit server/db.ts
+Index: server/db.ts
+===================================================================
+--- server/db.ts
++++ server/db.ts
+@@ -372,8 +372,28 @@
+       throw error;
+     }
+   }
+ 
++  /** Chỉ đổi cờ hình phạt; không bao giờ sửa thời gian/scramble/clientId. */
++  updateSolveStatus(id: number, status: SolveStatus): Solve | null {
++    const result = this.db
++      .prepare('UPDATE solves SET status = ? WHERE id = ? AND profile_id = ?')
++      .run(status, id, DEFAULT_PROFILE_ID);
++    if (Number(result.changes) === 0) return null;
++    const row = this.db
++      .prepare(`SELECT ${SOLVE_COLUMNS} FROM solves WHERE id = ? AND profile_id = ?`)
++      .get(id, DEFAULT_PROFILE_ID) as Row;
++    return mapSolve(row);
++  }
++
++  /** Xóa một lượt giải của hồ sơ hiện tại. Trả false khi không tìm thấy. */
++  deleteSolve(id: number): boolean {
++    const result = this.db
++      .prepare('DELETE FROM solves WHERE id = ? AND profile_id = ?')
++      .run(id, DEFAULT_PROFILE_ID);
++    return Number(result.changes) > 0;
++  }
++
+   getProgress(lessonId: string): Progress | null {
+     const row = this.db
+       .prepare(
+         `SELECT profile_id, lesson_id, step_index, completed, updated_at
+
+> build · big-pickle
+[0m← [0mEdit server/routes.ts
+Index: server/routes.ts
+===================================================================
+--- server/routes.ts
++++ server/routes.ts
+@@ -114,11 +114,14 @@
+   }
+   return trimmed;
+ }
+ 
+-function parseStatus(body: JsonObject): SolveStatus {
++function parseStatus(body: JsonObject, required = false): SolveStatus {
+   const raw = body.status ?? body.penalty;
+-  if (raw === undefined || raw === null) return 'ok';
++  if (raw === undefined || raw === null) {
++    if (required) fail('Thiếu trạng thái. Gửi "status": "ok", "plus2" hoặc "dnf".');
++    return 'ok';
++  }
+   if (typeof raw !== 'string') fail('status phải là "ok", "plus2" hoặc "dnf".');
+   switch (raw.trim().toLowerCase()) {
+     case 'ok':
+     case 'none':
+
+[0m← [0mEdit server/routes.ts
+Index: server/routes.ts
+===================================================================
+--- server/routes.ts
++++ server/routes.ts
+@@ -192,8 +192,30 @@
+ async function dispatch(req: IncomingMessage, url: URL, store: Store): Promise<RouteResult> {
+   const method = (req.method ?? 'GET').toUpperCase();
+   const path = url.pathname.replace(/\/+$/, '') || '/';
+ 
++  const solveMatch = /^\/api\/solves\/(\d+)$/.exec(path);
++  if (solveMatch && (method === 'PATCH' || method === 'DELETE')) {
++    const id = Number(solveMatch[1]);
++    if (!Number.isInteger(id) || id <= 0) {
++      fail('id lượt giải phải là số nguyên dương.');
++    }
++    if (method === 'DELETE') {
++      if (!store.deleteSolve(id)) {
++        throw new ApiError(404, 'Không tìm thấy lượt giải này.', 'NOT_FOUND');
++      }
++      return { status: 200, body: { deleted: true, id } };
++    }
++
++    const body = await readJson(req);
++    const status = parseStatus(body, true);
++    const updated = store.updateSolveStatus(id, status);
++    if (!updated) {
++      throw new ApiError(404, 'Không tìm thấy lượt giải này.', 'NOT_FOUND');
++    }
++    return { status: 200, body: solveBody(updated) };
++  }
++
+   switch (`${method} ${path}`) {
+     case 'GET /api/health':
+       return {
+         status: 200,
+
+> build · big-pickle
+[0m← [0mEdit src/api.ts
+Index: src/api.ts
+===================================================================
+--- src/api.ts
++++ src/api.ts
+@@ -166,9 +166,9 @@
+ 
+   return data as T
+ }
+ 
+-function jsonRequest(method: 'POST' | 'PUT', body: unknown): RequestInit {
++function jsonRequest(method: 'POST' | 'PUT' | 'PATCH', body: unknown): RequestInit {
+   return {
+     method,
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify(body),
+
+[0m← [0mEdit src/api.ts
+Index: src/api.ts
+===================================================================
+--- src/api.ts
++++ src/api.ts
+@@ -203,8 +203,16 @@
+     }),
+   )
+ }
+ 
++export function patchSolve(id: number, status: SolveStatus): Promise<Solve> {
++  return request<Solve>(`/solves/${id}`, jsonRequest('PATCH', { status }))
++}
++
++export function deleteSolve(id: number): Promise<{ deleted: boolean; id: number }> {
++  return request<{ deleted: boolean; id: number }>(`/solves/${id}`, { method: 'DELETE' })
++}
++
+ export function getStats(): Promise<Stats> {
+   return request<Stats>('/stats')
+ }
+ 
+
+> build · big-pickle
+[0m← [0mWrite src/pages/HistoryPage.tsx
+Wrote file successfully: src/pages/HistoryPage.tsx
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && git status 2>/dev/null | head -5; echo '---'; grep -n "HistoryPage\|onChanged\|practice\|freeplay\|type Route\|Bottom" src/App.tsx | head -60
+---
+25:import HistoryPage from './pages/HistoryPage'
+28:type Route = 'home' | 'practice' | 'freeplay' | 'history'
+327:        if (next === 'practice' && route !== 'practice') loadAlgorithm(algorithm)
+413:                ['practice', 'Luyện tập'],
+414:                ['freeplay', 'Chơi tự do'],
+469:                  onClick={() => navigate('practice')}
+477:                  onClick={() => navigate('freeplay')}
+517:        {route === 'practice' && (
+661:        {route === 'freeplay' && (
+719:        {route === 'history' && <HistoryPage />}
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "parseStatus\|solveBody\|PATCH\|DELETE\|STATE_KEY" server/routes.ts | head -40 && echo '---api---' && grep -n "patchSolve\|deleteSolve\|SolveStatus\|jsonRequest" src/api.ts
+16:const STATE_KEY_WHITELIST = new Set(Object.keys(DEFAULT_STATE));
+118:function parseStatus(body: JsonObject, required = false): SolveStatus {
+174:function solveBody(solve: Solve) {
+197:  if (solveMatch && (method === 'PATCH' || method === 'DELETE')) {
+202:    if (method === 'DELETE') {
+210:    const status = parseStatus(body, true);
+215:    return { status: 200, body: solveBody(updated) };
+283:        body: { items: page.items.map(solveBody), total: page.total },
+290:      const status = parseStatus(body);
+305:      return { status: 200, body: solveBody(solve) };
+391:      if (!STATE_KEY_WHITELIST.has(key)) {
+---api---
+9:export type SolveStatus = 'ok' | 'plus2' | 'dnf'
+32:  status: SolveStatus
+87:  status?: SolveStatus
+170:function jsonRequest(method: 'POST' | 'PUT' | 'PATCH', body: unknown): RequestInit {
+187:  return request<Profile>('/profile', jsonRequest('PUT', patch))
+197:    jsonRequest('POST', {
+207:export function patchSolve(id: number, status: SolveStatus): Promise<Solve> {
+208:  return request<Solve>(`/solves/${id}`, jsonRequest('PATCH', { status }))
+211:export function deleteSolve(id: number): Promise<{ deleted: boolean; id: number }> {
+224:  return request<Progress>('/progress', jsonRequest('PUT', input))
+234:    jsonRequest('PUT', { key, value }),
+> build · big-pickle
+[0m→ [0mRead src/App.tsx [90m[offset=280, limit=140][0m
+[0m→ [0mRead src/App.tsx [90m[offset=1, limit=120][0m
+> build · big-pickle
+[0m→ [0mRead src/App.tsx [90m[limit=162, offset=120][0m
+[0m→ [0mRead src/App.tsx [90m[limit=360, offset=419][0m
+> build · big-pickle
+[0m→ [0mRead tests/e2e/app.spec.ts 
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "Bước 6\|Bước 7\|Bước 8\|Bước 9\|Bước 10\|bước 6\|bước 7\|bước 8\|bước 9\|bước 10" checklist.md | head -30
+9:- **P1 (bước 6–9): ⏳ CHƯA LÀM** — để mai.
+10:- **P2 (bước 10): ⏳ CHƯA LÀM** — để mai.
+51:_(Thuộc P1 bước 6 — làm cùng lúc sửa copy.)_
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "Step 6\|Step 7\|Step 8\|Step 9\|Step 10\|## 6\|## 7\|## 8\|## 9\|## 10" checklist.md | head -30 && wc -l checklist.md
+66 checklist.md
+> build · big-pickle
+[0m→ [0mRead checklist.md 
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "Kế hoạch implement\|Bước 6\|Bước 7\|Bước 8\|Bước 9\|Bước 10\|bước 6\|bước 7\|bước 8\|bước 9\|bước 10" docs/DISCUSSIONS/SYNTHESIS.md
+26:## Kế hoạch implement (10 bước, thứ tự chốt)
+> build · big-pickle
+[0m→ [0mRead docs/DISCUSSIONS/SYNTHESIS.md [90m[offset=20, limit=120][0m
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "label\|Label\|face" src/cube3d/CubeSceneController.ts | head -40 && echo '---viewport---' && cat src/components/CubeViewport.tsx
+36:export interface CubeSceneControllerOptions {
+47:export interface CubeSceneController {
+67:interface FacePlacement {
+68:  readonly face: Face
+76:  { face: 'R', axis: 'x', sign: 1, local: [STICKER_OFFSET, 0, 0], rotation: [0, Math.PI / 2, 0] },
+77:  { face: 'L', axis: 'x', sign: -1, local: [-STICKER_OFFSET, 0, 0], rotation: [0, -Math.PI / 2, 0] },
+78:  { face: 'U', axis: 'y', sign: 1, local: [0, STICKER_OFFSET, 0], rotation: [-Math.PI / 2, 0, 0] },
+79:  { face: 'D', axis: 'y', sign: -1, local: [0, -STICKER_OFFSET, 0], rotation: [Math.PI / 2, 0, 0] },
+80:  { face: 'F', axis: 'z', sign: 1, local: [0, 0, STICKER_OFFSET], rotation: [0, 0, 0] },
+81:  { face: 'B', axis: 'z', sign: -1, local: [0, 0, -STICKER_OFFSET], rotation: [0, Math.PI, 0] },
+207:  const faceletIndexByKey = buildFaceletIndexMap()
+221:  const makeSticker = (cubie: THREE.Mesh, slot: number, face: Face): void => {
+223:      color: WCA_COLORS[face],
+231:    const placement = FACE_PLACEMENTS.find((item) => item.face === face)
+238:    sticker.userData.color = face
+257:          const slot = faceletIndexByKey.get(
+261:          makeSticker(cubie, slot, placement.face)
+492:      const slot = faceletIndexByKey.get(keyOf(position, normal))
+---viewport---
+import { useEffect, useRef, useState } from 'react'
+import {
+  createCubeSceneController,
+  type CubeSceneController,
+} from '../cube3d/CubeSceneController'
+import type { Speed } from '../cube3d/constants'
+
+export interface CubeViewportProps {
+  /** Trạng thái 54 sticker lúc mount (các thay đổi sau đó do controller tự animate) */
+  stateString: string
+  speed: Speed
+  reducedMotion: boolean
+  controllerRef: { current: CubeSceneController | null }
+  label?: string
+}
+
+/** Wrapper React cho CubeSceneController — chỉ khởi tạo WebGL một lần. */
+export default function CubeViewport({
+  stateString,
+  speed,
+  reducedMotion,
+  controllerRef,
+  label = 'Khối Rubik 3D',
+}: CubeViewportProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const initialState = useRef(stateString)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    let controller: CubeSceneController | null = null
+    try {
+      controller = createCubeSceneController({
+        container,
+        initialState: initialState.current,
+        speed,
+        reducedMotion,
+      })
+      controllerRef.current = controller
+    } catch (cause) {
+      console.error('Không khởi tạo được WebGL cho khối Rubik:', cause)
+      setError('Trình duyệt chưa hỗ trợ WebGL nên không thể vẽ khối 3D.')
+      controllerRef.current = null
+    }
+
+    return () => {
+      controller?.dispose()
+      if (controllerRef.current === controller) controllerRef.current = null
+    }
+    // Chỉ khởi tạo một lần; speed/reducedMotion được cập nhật bên dưới.
+  }, [controllerRef])
+
+  useEffect(() => {
+    controllerRef.current?.setSpeed(speed)
+  }, [controllerRef, speed])
+
+  useEffect(() => {
+    controllerRef.current?.setReducedMotion(reducedMotion)
+  }, [controllerRef, reducedMotion])
+
+  return (
+    <div className="cube-viewport-wrap">
+      <div
+        ref={containerRef}
+        className="cube-viewport"
+        role="img"
+        aria-label={label}
+        data-cube-state={stateString}
+      />
+      {error && <p className="cube-viewport-error">{error}</p>}
+    </div>
+  )
+}
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls src/components src/pages && echo '---api---' && sed -n '1,260p' src/api.ts
+src/components:
+AlgorithmScrambleBar.tsx
+ControlBar.tsx
+CubeViewport.tsx
+StepIndicator.tsx
+TimerDisplay.tsx
+
+src/pages:
+HistoryPage.tsx
+---api---
+/**
+ * src/api.ts
+ *
+ * Client REST tối giản cho server Phase 3 (`/api/*`).
+ * - JSON vào/ra, lỗi ném `ApiError` với thông điệp tiếng Việt.
+ * - Không lưu trữ phía trình duyệt; mọi dữ liệu đi qua API.
+ */
+
+export type SolveStatus = 'ok' | 'plus2' | 'dnf'
+export type Penalty = 'NONE' | 'PLUS2' | 'DNF'
+
+export interface Health {
+  ok: boolean
+  db: string
+  schemaVersion: number
+  serverTime: number
+}
+
+export interface Profile {
+  id: number
+  name: string
+  emoji: string
+  displayName: string
+  avatarEmoji: string
+  createdAt: string
+}
+
+export interface Solve {
+  id: number
+  profileId: number
+  timeMs: number
+  status: SolveStatus
+  /** timeMs + 2000 nếu plus2; null nếu dnf. */
+  effectiveMs: number | null
+  penalty: Penalty
+  scramble: string
+  algorithm: string | null
+  /** ID phía client dùng chống lưu trùng (null với bản ghi cũ). */
+  clientId: string | null
+  /** Chuỗi ISO UTC. */
+  createdAt: string
+  createdAtMs: number
+}
+
+export interface SolvePage {
+  items: Solve[]
+  total: number
+}
+
+/** Kết quả GET /api/stats (server trả cả tên ngắn lẫn tên đầy đủ). */
+export interface Stats {
+  totalSolves: number
+  validSolves: number
+  bestMs: number | null
+  meanMs: number | null
+  currentAo5Ms: number | null
+  currentAo5IsDnf: boolean
+  currentAo12Ms: number | null
+  currentAo12IsDnf: boolean
+  bestAo5Ms: number | null
+  bestAo12Ms: number | null
+  best: number | null
+  mean: number | null
+  ao5: number | null
+  ao12: number | null
+  bestAo5: number | null
+  bestAo12: number | null
+  count: number
+  validCount: number
+}
+
+export interface Progress {
+  profileId: number
+  lessonId: string
+  stepIndex: number
+  completed: boolean
+  updatedAt: string | null
+}
+
+export interface StateResponse {
+  values: Record<string, unknown>
+}
+
+export interface NewSolve {
+  timeMs: number
+  /** Mặc định 'ok'. */
+  status?: SolveStatus
+  scramble: string
+  algorithm?: string | null
+  /** Idempotency key do client sinh, ví dụ crypto.randomUUID(). */
+  clientId?: string
+}
+
+export interface NewProgress {
+  lessonId: string
+  stepIndex: number
+  completed: boolean
+}
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string
+
+  constructor(status: number, message: string, code: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+const BASE = '/api'
+/** Không để giao diện chờ mãi khi máy chủ mất kết nối hoặc phản hồi quá chậm. */
+const REQUEST_TIMEOUT_MS = 8000
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
+  try {
+    response = await fetch(`${BASE}${path}`, { ...init, signal: controller.signal })
+  } catch {
+    if (controller.signal.aborted) {
+      throw new ApiError(
+        0,
+        'Máy chủ phản hồi hơi lâu. Bé chờ một chút rồi thử lại nhé!',
+        'TIMEOUT',
+      )
+    }
+    throw new ApiError(
+      0,
+      'Không kết nối được máy chủ. Nhờ bố mẹ kiểm tra Wi-Fi rồi thử lại nhé!',
+      'NETWORK_ERROR',
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+
+  const text = await response.text()
+  let data: unknown = null
+
+  if (text.trim() !== '') {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      if (response.ok) {
+        throw new ApiError(
+          response.status,
+          'Máy chủ trả dữ liệu chưa đúng. Bé thử lại nhé!',
+          'INVALID_JSON',
+        )
+      }
+    }
+  }
+
+  if (!response.ok) {
+    const body = (data ?? {}) as { error?: unknown; code?: unknown }
+    const message =
+      typeof body.error === 'string'
+        ? body.error
+        : `Máy chủ trả lỗi ${response.status}. Bé thử lại nhé!`
+    const code = typeof body.code === 'string' ? body.code : 'HTTP_ERROR'
+    throw new ApiError(response.status, message, code)
+  }
+
+  return data as T
+}
+
+function jsonRequest(method: 'POST' | 'PUT' | 'PATCH', body: unknown): RequestInit {
+  return {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }
+}
+
+export function getHealth(): Promise<Health> {
+  return request<Health>('/health')
+}
+
+export function getProfile(): Promise<Profile> {
+  return request<Profile>('/profile')
+}
+
+export function putProfile(patch: { name?: string; emoji?: string }): Promise<Profile> {
+  return request<Profile>('/profile', jsonRequest('PUT', patch))
+}
+
+export function getSolves(limit = 100, offset = 0): Promise<SolvePage> {
+  return request<SolvePage>(`/solves?limit=${limit}&offset=${offset}`)
+}
+
+export function postSolve(input: NewSolve): Promise<Solve> {
+  return request<Solve>(
+    '/solves',
+    jsonRequest('POST', {
+      timeMs: input.timeMs,
+      status: input.status ?? 'ok',
+      scramble: input.scramble,
+      algorithm: input.algorithm ?? null,
+      clientId: input.clientId ?? null,
+    }),
+  )
+}
+
+export function patchSolve(id: number, status: SolveStatus): Promise<Solve> {
+  return request<Solve>(`/solves/${id}`, jsonRequest('PATCH', { status }))
+}
+
+export function deleteSolve(id: number): Promise<{ deleted: boolean; id: number }> {
+  return request<{ deleted: boolean; id: number }>(`/solves/${id}`, { method: 'DELETE' })
+}
+
+export function getStats(): Promise<Stats> {
+  return request<Stats>('/stats')
+}
+
+export function getProgress(lessonId: string): Promise<Progress> {
+  return request<Progress>(`/progress?lessonId=${encodeURIComponent(lessonId)}`)
+}
+
+export function putProgress(input: NewProgress): Promise<Progress> {
+  return request<Progress>('/progress', jsonRequest('PUT', input))
+}
+
+export function getState(): Promise<StateResponse> {
+  return request<StateResponse>('/state')
+}
+
+export function putState(key: string, value: unknown): Promise<{ key: string; value: unknown }> {
+  return request<{ key: string; value: unknown }>(
+    '/state',
+    jsonRequest('PUT', { key, value }),
+  )
+}
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '1,130p' src/cube3d/CubeSceneController.ts && grep -n "return {" -A 40 src/cube3d/CubeSceneController.ts | tail -50
+/**
+ * CubeSceneController — Rubik 3x3 renderer dùng Three.js.
+ *
+ * - 26 cubie nhựa đen + 54 sticker phẳng (đúng màu WCA).
+ * - Mỗi move lấy quy ước trục từ `shared/cubeEngine.ts` (nguồn sự thật duy nhất),
+ *   gom đúng lớp cubie vào pivot, tween 380ms rồi snap về lưới nguyên.
+ * - Animation lock: các move được xếp hàng tuần tự, không chồng chéo.
+ * - Reduced motion: không xoay, chỉ highlight lớp vừa đổi trong 250ms.
+ * - `getStickerColors()` đọc màu thật từ 54 sticker để đối chiếu với CubeEngine.
+ */
+
+import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import {
+  AXIS_CONVENTION,
+  FACELET_GEOMETRY,
+  SOLVED_STATE_STRING,
+} from '../../shared/cubeEngine'
+import { parseMoves } from '../../shared/notation'
+import type { Face, Move, StickerColor } from '../../shared/types'
+import {
+  CORE_RADIUS,
+  CUBIE_SIZE,
+  DEFAULT_CAMERA_POS,
+  MOVE_DURATION_MS,
+  PLASTIC_COLOR,
+  REDUCED_MOTION_EASING,
+  SPEEDS,
+  STICKER_OFFSET,
+  STICKER_SIZE,
+  WCA_COLORS,
+  getPixelRatio,
+  type Speed,
+} from './constants'
+
+export interface CubeSceneControllerOptions {
+  /** Container DOM element for the canvas */
+  container: HTMLElement
+  /** Trạng thái 54 sticker ban đầu (mặc định: đã giải) */
+  initialState?: string
+  /** Tốc độ animation (1 = 380ms) */
+  speed?: Speed
+  /** Có giảm chuyển động không */
+  reducedMotion?: boolean
+}
+
+export interface CubeSceneController {
+  /** Xoay một hoặc nhiều move, resolve khi animation xong */
+  applyMove: (move: string) => Promise<void>
+  /** Đặt màu 54 sticker ngay lập tức (không animate) */
+  setCubeState: (stickers: string) => void
+  /** Về trạng thái đã giải */
+  reset: () => void
+  /** Đọc 54 màu sticker theo thứ tự U R F D L B */
+  getStickerColors: () => string
+  setSpeed: (speed: Speed) => void
+  setReducedMotion: (value: boolean) => void
+  resetView: () => void
+  isBusy: () => boolean
+  dispose: () => void
+  readonly renderer: THREE.WebGLRenderer
+  readonly scene: THREE.Scene
+  readonly camera: THREE.PerspectiveCamera
+  readonly controls: OrbitControls
+}
+
+interface FacePlacement {
+  readonly face: Face
+  readonly axis: 'x' | 'y' | 'z'
+  readonly sign: 1 | -1
+  readonly local: readonly [number, number, number]
+  readonly rotation: readonly [number, number, number]
+}
+
+const FACE_PLACEMENTS: readonly FacePlacement[] = [
+  { face: 'R', axis: 'x', sign: 1, local: [STICKER_OFFSET, 0, 0], rotation: [0, Math.PI / 2, 0] },
+  { face: 'L', axis: 'x', sign: -1, local: [-STICKER_OFFSET, 0, 0], rotation: [0, -Math.PI / 2, 0] },
+  { face: 'U', axis: 'y', sign: 1, local: [0, STICKER_OFFSET, 0], rotation: [-Math.PI / 2, 0, 0] },
+  { face: 'D', axis: 'y', sign: -1, local: [0, -STICKER_OFFSET, 0], rotation: [Math.PI / 2, 0, 0] },
+  { face: 'F', axis: 'z', sign: 1, local: [0, 0, STICKER_OFFSET], rotation: [0, 0, 0] },
+  { face: 'B', axis: 'z', sign: -1, local: [0, 0, -STICKER_OFFSET], rotation: [0, Math.PI, 0] },
+]
+
+const FACE_KEYS = new Set<string>(Object.keys(WCA_COLORS))
+
+function keyOf(position: THREE.Vector3, normal: THREE.Vector3): string {
+  return `${Math.round(position.x)},${Math.round(position.y)},${Math.round(position.z)}|${Math.round(normal.x)},${Math.round(normal.y)},${Math.round(normal.z)}`
+}
+
+function buildFaceletIndexMap(): ReadonlyMap<string, number> {
+  const map = new Map<string, number>()
+  for (const geometry of FACELET_GEOMETRY) {
+    map.set(
+      `${geometry.position.x},${geometry.position.y},${geometry.position.z}|${geometry.normal.x},${geometry.normal.y},${geometry.normal.z}`,
+      geometry.index,
+    )
+  }
+  return map
+}
+
+/** Làm tròn vị trí về {-1,0,1} và ma trận xoay về bội số 90° gần nhất. */
+function snapCubieTransform(cubie: THREE.Object3D): void {
+  cubie.position.set(
+    Math.round(cubie.position.x),
+    Math.round(cubie.position.y),
+    Math.round(cubie.position.z),
+  )
+
+  const matrix = new THREE.Matrix4().makeRotationFromQuaternion(cubie.quaternion)
+  const e = matrix.elements
+  const snapped = new THREE.Matrix4().set(
+    Math.round(e[0]), Math.round(e[4]), Math.round(e[8]), 0,
+    Math.round(e[1]), Math.round(e[5]), Math.round(e[9]), 0,
+    Math.round(e[2]), Math.round(e[6]), Math.round(e[10]), 0,
+    0, 0, 0, 1,
+  )
+  cubie.quaternion.setFromRotationMatrix(snapped)
+  cubie.updateMatrix()
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+}
+
+/** Create a Rubik's cube 3D scene controller using Three.js */
+export function createCubeSceneController(
+  options: CubeSceneControllerOptions,
+): CubeSceneController {
+  const {
+    container,
+561:  return {
+562-    applyMove,
+563-    setCubeState,
+564-    reset,
+565-    getStickerColors,
+566-    setSpeed,
+567-    setReducedMotion,
+568-    resetView,
+569-    isBusy: () => busy,
+570-    dispose,
+571-    renderer,
+572-    scene,
+573-    camera,
+574-    controls,
+575-  }
+576-}
+577-
+578-export default createCubeSceneController
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '1,180p' shared/types.ts && echo '---glossary end---' && sed -n '340,380p' shared/glossary.ts
+/**
+ * shared/types.ts
+ *
+ * Kiểu dữ liệu dùng chung cho frontend (React/Three.js), backend (Node/SQLite)
+ * và unit test. File này KHÔNG được import DOM, Three.js hay bất kỳ thư viện
+ * runtime nào — chỉ TypeScript thuần.
+ */
+
+/* -------------------------------------------------------------------------- */
+/*                              Cube / notation                                */
+/* -------------------------------------------------------------------------- */
+
+/** Sáu mặt của khối Rubik 3x3. */
+export type Face = 'U' | 'D' | 'L' | 'R' | 'F' | 'B';
+
+/**
+ * Màu sticker được biểu diễn bằng chữ cái của mặt màu đó ở trạng thái đã giải:
+ * U = vàng, D = trắng, F = xanh lá, B = xanh dương, R = đỏ, L = cam.
+ */
+export type StickerColor = Face;
+
+/** Hướng xoay của một move. */
+export type MoveSuffix = '' | "'" | '2';
+
+/** Toàn bộ move cơ bản mà engine hỗ trợ. */
+export type BaseMove =
+  | 'U'
+  | 'D'
+  | 'L'
+  | 'R'
+  | 'F'
+  | 'B'
+  | 'M'
+  | 'E'
+  | 'S'
+  | 'r'
+  | 'l'
+  | 'u'
+  | 'd'
+  | 'f'
+  | 'b'
+  | 'x'
+  | 'y'
+  | 'z';
+
+/** Trục toạ độ. */
+export type Axis = 'x' | 'y' | 'z';
+
+/** Vector 3 chiều bằng số nguyên trong {-1, 0, 1} cho mô hình khối 3x3. */
+export interface Vec3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** Một move đã được parse, ví dụ "R'", "U2", "M", "r". */
+export interface Move {
+  /** Token gốc sau khi chuẩn hoá, ví dụ "R'". */
+  readonly token: string;
+  /** Move cơ bản, ví dụ "R". */
+  readonly base: BaseMove;
+  /** Hậu tố: "", "'" hoặc "2". */
+  readonly suffix: MoveSuffix;
+  /** 1 = thuận, -1 = ngược, 2 = nửa vòng. */
+  readonly amount: 1 | -1 | 2;
+}
+
+/** Mô tả hình học của một sticker (facelet) trên khối đã giải. */
+export interface FaceletGeometry {
+  /** Chỉ số 0..53 trong mảng 54 sticker. */
+  readonly index: number;
+  /** Mặt chứa sticker. */
+  readonly face: Face;
+  /** Hàng 0..2 khi nhìn trực diện mặt đó (0 = trên cùng của lưới net). */
+  readonly row: number;
+  /** Cột 0..2 khi nhìn trực diện mặt đó (0 = trái của lưới net). */
+  readonly col: number;
+  /** Toạ độ tâm sticker trong không gian 3D: x/y/z ∈ {-1, 0, 1}. */
+  readonly position: Vec3;
+  /** Vector pháp tuyến hướng ra ngoài của mặt. */
+  readonly normal: Vec3;
+}
+
+/** Quy ước một move cơ bản dùng cho cả engine và Three.js worker. */
+export interface AxisMoveSpec {
+  readonly base: BaseMove;
+  /** Trục quay (right-handed). */
+  readonly axis: Axis;
+  /** Trục dùng để chọn lớp cubie (thường trùng axis). */
+  readonly layerAxis: Axis;
+  /** Toạ độ nhỏ nhất (bao gồm) của lớp bị xoay theo layerAxis. */
+  readonly min: number;
+  /** Toạ độ lớn nhất (bao gồm) của lớp bị xoay theo layerAxis. */
+  readonly max: number;
+  /** Góc quay 1 bước theo quy ước right-handed quanh trục dương. */
+  readonly angleRad: number;
+  /** Mô tả tiếng Việt ngắn. */
+  readonly description: string;
+}
+
+/** Bảng quy ước trục đầy đủ, nguồn sự thật duy nhất cho engine + 3D. */
+export interface AxisConvention {
+  readonly coordinateSystem: 'right-handed';
+  readonly axes: {
+    readonly x: { readonly direction: 'right'; readonly face: 'R' };
+    readonly y: { readonly direction: 'up'; readonly face: 'U' };
+    readonly z: { readonly direction: 'toward-viewer'; readonly face: 'F' };
+  };
+  readonly faces: Readonly<
+    Record<
+      Face,
+      {
+        readonly normal: Vec3;
+        readonly center: Vec3;
+      }
+    >
+  >;
+  readonly moves: Readonly<Record<BaseMove, AxisMoveSpec>>;
+  /** Các quan hệ hữu ích để test/3D worker đối chiếu. */
+  readonly identities: Readonly<Record<string, string>>;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                           Lesson / algorithm model                          */
+/* -------------------------------------------------------------------------- */
+
+export type Stage = 'basic' | 'intermediate' | 'advanced';
+
+export type AlgorithmCategory =
+  | 'demo'
+  | 'trigger'
+  | 'cross'
+  | 'first-layer'
+  | 'second-layer'
+  | 'f2l'
+  | 'oll-cross'
+  | 'oll-corners'
+  | 'oll'
+  | 'pll-corners'
+  | 'pll-edges'
+  | 'pll'
+  | 'drill';
+
+/**
+ * Điều kiện kiểm chứng sau khi chạy setupMoves + algorithm.
+ * Được khai báo dạng dữ liệu (không phải function) để curriculum có thể
+ * serialize gửi qua API nếu cần.
+ */
+export type AlgorithmCheck =
+  | { readonly kind: 'solved' }
+  | { readonly kind: 'whiteCross' }
+  | { readonly kind: 'firstLayer' }
+  | { readonly kind: 'firstTwoLayers' }
+  | { readonly kind: 'yellowCross' }
+  | { readonly kind: 'yellowFace' }
+  | { readonly kind: 'preservesFirstTwoLayers' }
+  | { readonly kind: 'preservesOll' }
+  | { readonly kind: 'notSolved' }
+  | { readonly kind: 'order'; readonly value: number };
+
+export interface Algorithm {
+  /** ID ổn định, dùng trong DB drill_results.algorithm_id. */
+  readonly id: string;
+  /** Tên tiếng Việt thân thiện. */
+  readonly name: string;
+  /** Tên tiếng Anh/chuẩn cubing (nếu có). */
+  readonly englishName?: string;
+  readonly category: AlgorithmCategory;
+  /** Chuỗi move chuẩn, ví dụ "R U R' U'". */
+  readonly notation: string;
+  /** Chuỗi đưa khối từ solved về đúng thế của bài toán (có thể rỗng). */
+  readonly setupMoves: string;
+  /** Điều kiện phải đúng sau khi chạy setupMoves + notation. */
+  readonly expectedCheck: AlgorithmCheck;
+  /** Bậc của thuật toán (nếu biết): lặp order lần thì trở về ban đầu. */
+  readonly order?: number;
+  /** Gợi ý ngón tay ngắn gọn. */
+  readonly fingerTrick?: string;
+  /** Mô tả mục đích của thuật toán. */
+  readonly description: string;
+---glossary end---
+    short: 'Hai góc kề ở tầng cuối có cùng màu hướng ra một mặt bên.',
+    definition:
+      'Đèn pha là dấu hiệu nhận biết trong PLL: hai góc cạnh nhau có sticker cùng màu trên cùng một mặt bên. Dùng để chọn T-Perm hoặc Y-Perm.',
+    example: 'Nếu có một cặp đèn pha, đặt nó bên trái và chạy T-Perm để xếp góc.',
+  },
+];
+
+const GLOSSARY_BY_TERM: ReadonlyMap<string, GlossaryTerm> = new Map(
+  GLOSSARY.flatMap((entry) => {
+    const keys = [entry.term.toLowerCase()];
+    if (entry.english) keys.push(entry.english.toLowerCase());
+    for (const alias of entry.aliases ?? []) keys.push(alias.toLowerCase());
+    return keys.map((key) => [key, entry] as const);
+  }),
+);
+
+/** Tra cứu thuật ngữ theo tên, tên tiếng Anh hoặc alias (không phân biệt hoa thường). */
+export function getGlossaryTerm(term: string): GlossaryTerm | undefined {
+  return GLOSSARY_BY_TERM.get(term.trim().toLowerCase());
+}
+
+/** Toàn bộ thuật ngữ đã sắp xếp theo alphabet để hiển thị danh sách. */
+export const GLOSSARY_SORTED: readonly GlossaryTerm[] = [...GLOSSARY].sort((a, b) =>
+  a.term.localeCompare(b.term, 'vi'),
+);
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '180,280p' shared/types.ts && echo '---lesson1---' && sed -n '503,580p' shared/curriculum.ts
+readonly description: string;
+  /** Các bài học có dùng thuật toán này. */
+  readonly lessonIds: readonly string[];
+  readonly difficulty: 1 | 2 | 3;
+  readonly tags?: readonly string[];
+}
+
+export interface LessonStep {
+  readonly id: string;
+  readonly title: string;
+  readonly body: string;
+  /** ID thuật toán để hiển thị demo 3D/chips. */
+  readonly algorithmId?: string;
+  /** Chuỗi move ngắn nếu bước chỉ cần minh hoạ nhanh. */
+  readonly moves?: string;
+  readonly tip?: string;
+}
+
+export interface QuizQuestion {
+  readonly id: string;
+  readonly question: string;
+  readonly options: readonly string[];
+  /** Chỉ số đáp án đúng trong options. */
+  readonly correctIndex: number;
+  readonly explanation: string;
+}
+
+export interface Lesson {
+  readonly id: string;
+  readonly stage: Stage;
+  /** Thứ tự 1..16 trong toàn giáo trình. */
+  readonly order: number;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly description: string;
+  readonly objectives: readonly string[];
+  readonly steps: readonly LessonStep[];
+  readonly tips: readonly string[];
+  readonly quiz: readonly QuizQuestion[];
+  readonly algorithmIds: readonly string[];
+  readonly estimatedMinutes: number;
+}
+
+export interface GlossaryTerm {
+  readonly term: string;
+  readonly english?: string;
+  readonly aliases?: readonly string[];
+  readonly short: string;
+  readonly definition: string;
+  readonly example?: string;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  Profile                                    */
+/* -------------------------------------------------------------------------- */
+
+export interface Profile {
+  readonly id: string;
+  readonly displayName: string;
+  readonly avatarEmoji: string;
+  readonly createdAt?: number;
+  readonly updatedAt?: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   Timer                                     */
+/* -------------------------------------------------------------------------- */
+
+export type Penalty = 'NONE' | 'PLUS2' | 'DNF';
+
+export interface Attempt {
+  readonly id: number;
+  readonly profileId: string;
+  readonly scramble: string;
+  readonly timeMs: number;
+  readonly penalty: Penalty;
+  /** timeMs + 2000 nếu PLUS2; null nếu DNF. */
+  readonly effectiveMs: number | null;
+  readonly note: string;
+  readonly createdAt: number;
+  /** ID phía client (idempotency key) để không lưu trùng một lượt. */
+  readonly clientId?: string | null;
+}
+
+export interface CreateAttemptInput {
+  readonly scramble: string;
+  readonly timeMs: number;
+  readonly penalty?: Penalty;
+  readonly note?: string;
+  /** ID phía client (idempotency key), ví dụ crypto.randomUUID(). */
+  readonly clientId?: string;
+}
+
+export interface UpdateAttemptInput {
+  readonly penalty: Penalty;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   Drill                                     */
+/* -------------------------------------------------------------------------- */
+
+---lesson1---
+    id: 'basic-1-notation',
+    stage: 'basic',
+    order: 1,
+    title: 'Làm quen Rubik & Ký hiệu xoay',
+    subtitle: 'Tâm, cạnh, góc và cách đọc công thức',
+    description:
+      'Bé làm quen với khối Rubik 3x3, phân biệt tâm–cạnh–góc, nhớ màu đối diện và đọc được các ký hiệu xoay cơ bản.',
+    objectives: [
+      'Phân biệt viên tâm (1 màu), viên cạnh (2 màu), viên góc (3 màu).',
+      'Nhớ các cặp màu đối diện: Trắng–Vàng, Đỏ–Cam, Xanh lá–Xanh dương.',
+      'Đọc đúng R, R\', R2 và biết chiều xoay khi nhìn thẳng vào mặt.',
+    ],
+    steps: [
+      {
+        id: 'basic-1-step-1',
+        title: 'Ba loại viên của khối Rubik',
+        body: 'Tâm là viên 1 màu ở giữa mặt và không đổi chỗ. Cạnh có 2 màu. Góc có 3 màu. Con hãy chỉ vào từng loại viên trên khối thật.',
+        tip: 'Tâm vàng luôn đối diện tâm trắng — đây là la bàn của khối.',
+      },
+      {
+        id: 'basic-1-step-2',
+        title: 'Đọc ký hiệu xoay',
+        body: 'Chữ cái là mặt cần xoay. Dấu \' là xoay ngược chiều kim đồng hồ khi nhìn thẳng vào mặt đó. Số 2 là xoay 180°.',
+        moves: "R R' U U' F F' L L' D D' B B' R2",
+        algorithmId: 'algo-notation-demo',
+        tip: 'Mỗi cặp thuận–ngược như R rồi R\' sẽ trả khối về như cũ.',
+      },
+      {
+        id: 'basic-1-step-3',
+        title: 'Thử ngay',
+        body: 'Xoay R rồi R\'. Khối trở lại như ban đầu. Làm tương tự với U, F, L, D, B để tay quen ký hiệu.',
+        moves: "R R'",
+      },
+    ],
+    tips: [
+      'Nhìn thẳng vào mặt cần xoay để xác định chiều kim đồng hồ.',
+      'Không cần học thuộc lòng; cứ xoay chậm và đọc to ký hiệu.',
+      'Khi mới học, đặt khối trên bàn và xoay từng mặt một.',
+    ],
+    quiz: [
+      {
+        id: 'basic-1-quiz-1',
+        question: 'Ký hiệu R\' nghĩa là gì?',
+        options: [
+          'Xoay mặt phải 90° ngược chiều kim đồng hồ',
+          'Xoay mặt phải 180°',
+          'Xoay mặt trái 90° thuận chiều kim đồng hồ',
+          'Xoay cả khối sang phải',
+        ],
+        correctIndex: 0,
+        explanation: 'R là mặt phải; dấu \' đảo chiều xoay, nên R\' là 90° ngược chiều kim đồng hồ.',
+      },
+      {
+        id: 'basic-1-quiz-2',
+        question: 'Viên nào có 3 màu?',
+        options: ['Viên tâm', 'Viên cạnh', 'Viên góc', 'Viên lõi'],
+        correctIndex: 2,
+        explanation: 'Viên góc nằm ở góc khối và có 3 màu; viên cạnh có 2 màu, viên tâm có 1 màu.',
+      },
+    ],
+    algorithmIds: ['algo-notation-demo'],
+    estimatedMinutes: 10,
+  },
+  {
+    id: 'basic-2-white-cross',
+    stage: 'basic',
+    order: 2,
+    title: 'Tạo Chữ thập trắng',
+    subtitle: 'Bông hoa cúc rồi hạ cánh xuống mặt trắng',
+    description:
+      'Bé tạo 4 cánh trắng quanh tâm vàng (Bông hoa cúc), sau đó xoay 180° để hạ xuống mặt trắng thành chữ thập đúng màu.',
+    objectives: [
+      'Tạo được Bông hoa cúc với 4 cạnh trắng quanh tâm vàng.',
+      'Căn màu hông của từng cạnh khớp tâm bên cạnh trước khi hạ xuống.',
+      'Hoàn thành chữ thập trắng ở mặt D với 4 màu hông đúng.',
+    ],
+    steps: [
+      {
+> build · big-pickle
+[0m→ [0mRead src/styles/layout.css 
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -rn "timer-display\|app-controls\|app-main\|cube-section\|cube-controls\|practice-section\|algorithm-steps\|timer-controls\|cube-container\|#cube-container" src --include='*.tsx' --include='*.ts' --include='*.css' | head -30 && echo '---components classes---' && grep -n "^\." src/styles/components.css
+src/components/TimerDisplay.tsx:256:    <div className="timer-display">
+src/styles/components.css:364:.timer-display {
+src/styles/layout.css:21:.app-controls {
+src/styles/layout.css:27:.app-controls button {
+src/styles/layout.css:35:.app-controls button:hover {
+src/styles/layout.css:40:.app-main {
+src/styles/layout.css:50:.cube-section {
+src/styles/layout.css:55:.cube-section h2 {
+src/styles/layout.css:61:#cube-container {
+src/styles/layout.css:69:.cube-controls {
+src/styles/layout.css:75:.cube-controls button {
+src/styles/layout.css:84:.cube-controls button:hover {
+src/styles/layout.css:88:.practice-section {
+src/styles/layout.css:93:.practice-section h2 {
+src/styles/layout.css:99:.algorithm-steps {
+src/styles/layout.css:106:.algorithm-steps .step {
+src/styles/layout.css:115:.algorithm-steps .step:hover {
+src/styles/layout.css:119:.algorithm-steps .step.active {
+src/styles/layout.css:126:.timer-controls {
+src/styles/layout.css:133:.timer-controls button {
+src/styles/layout.css:142:.timer-controls button:hover:not(:disabled) {
+src/styles/layout.css:146:.timer-controls button:disabled {
+src/styles/layout.css:151:.timer-display {
+---components classes---
+4:.visually-hidden {
+20:.guide-card {
+32:.guide-card h3 {
+37:.guide-list {
+50:.eyebrow {
+59:.muted {
+64:.button {
+77:.button:hover:not(:disabled) {
+81:.button.primary {
+86:.button.primary:hover:not(:disabled) {
+91:.button:disabled,
+92:.control-bar button:disabled,
+93:.face-move-grid button:disabled,
+94:.move-chip:disabled,
+95:.step-dot:disabled {
+100:.button-row {
+110:.cube-viewport-wrap {
+116:.cube-viewport {
+127:.cube-viewport canvas {
+133:.cube-viewport-error {
+145:.control-bar {
+153:.control-group {
+159:.speed-group {
+167:.speed-button {
+177:.speed-button:hover:not(:disabled) {
+181:.speed-button.active {
+190:.panel {
+200:.panel h2 {
+204:.panel p {
+209:.field {
+217:.field select {
+228:.tip-text {
+240:.algorithm-scramble-bar {
+246:.scramble-row,
+247:.algorithm-block {
+253:.row-label {
+261:.scramble-row code {
+271:.algorithm-row {
+277:.move-chip {
+290:.move-chip:hover:not(:disabled) {
+294:.move-chip.done {
+300:.move-chip.active {
+311:.step-indicator {
+317:.step-summary {
+326:.step-dots {
+332:.step-dot {
+343:.step-dot.done {
+349:.step-dot.active {
+358:.timer-block {
+364:.timer-display {
+369:.timer-button {
+386:.timer-button.timer-holding {
+391:.timer-button.timer-ready {
+396:.timer-button.timer-running {
+400:.timer-value {
+408:.timer-hint {
+414:.stat-row {
+426:.face-move-grid {
+433:.face-move-grid button {
+444:.face-move-grid button:hover:not(:disabled) {
+448:.sync-badge {
+455:.sync-badge.ok {
+460:.sync-badge.warn {
+466:.button:focus-visible,
+467:.nav-button:focus-visible,
+468:.speed-button:focus-visible,
+469:.move-chip:focus-visible,
+470:.step-dot:focus-visible,
+471:.face-move-grid button:focus-visible,
+472:.timer-button:focus-visible,
+473:.sound-toggle:focus-visible,
+474:.field select:focus-visible {
+483:.result-card {
+493:.result-time {
+501:.save-message {
+> build · big-pickle
+[0m→ [0mRead src/styles/components.css [90m[offset=48, limit=460][0m
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "progress" -i server/routes.ts | head -30 && grep -n "progress" -i server/db.ts | head -40 && sed -n '330,380p' server/routes.ts
+330:    case 'GET /api/progress': {
+334:        const progress = store.getProgress(lessonId);
+337:          body: progress ?? {
+346:      const items = store.listProgress();
+350:    case 'PUT /api/progress': {
+374:        body: store.upsertProgress({ lessonId, stepIndex, completed }),
+59:export interface Progress {
+76:export interface NewProgress {
+117:CREATE TABLE IF NOT EXISTS progress (
+176:function mapProgress(row: Row): Progress {
+396:  getProgress(lessonId: string): Progress | null {
+400:         FROM progress WHERE profile_id = ? AND lesson_id = ?`,
+403:    return row ? mapProgress(row) : null;
+406:  listProgress(): Progress[] {
+410:         FROM progress WHERE profile_id = ?
+414:    return rows.map(mapProgress);
+418:  upsertProgress(input: NewProgress): Progress {
+421:        `INSERT INTO progress (profile_id, lesson_id, step_index, completed)
+424:           step_index = MAX(progress.step_index, excluded.step_index),
+425:           completed = MAX(progress.completed, excluded.completed),
+429:    return this.getProgress(input.lessonId) as Progress;
+    case 'GET /api/progress': {
+      const lessonId = url.searchParams.get('lessonId');
+      if (lessonId !== null && lessonId !== '') {
+        if (lessonId.length > 100) fail('lessonId quá dài.');
+        const progress = store.getProgress(lessonId);
+        return {
+          status: 200,
+          body: progress ?? {
+            profileId: 1,
+            lessonId,
+            stepIndex: 0,
+            completed: false,
+            updatedAt: null,
+          },
+        };
+      }
+      const items = store.listProgress();
+      return { status: 200, body: { items, total: items.length } };
+    }
+
+    case 'PUT /api/progress': {
+      const body = await readJson(req);
+      if (typeof body.lessonId !== 'string' || body.lessonId.trim() === '') {
+        fail('Thiếu lessonId.');
+      }
+      const lessonId = body.lessonId.trim();
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$/.test(lessonId)) {
+        fail('lessonId không hợp lệ.');
+      }
+
+      const stepIndex =
+        body.stepIndex === undefined
+          ? 0
+          : parseNonNegativeInt(body.stepIndex, 'stepIndex phải là số nguyên không âm.');
+
+      let completed = false;
+      if (body.completed !== undefined) {
+        if (typeof body.completed === 'boolean') completed = body.completed;
+        else if (body.completed === 0 || body.completed === 1) completed = body.completed === 1;
+        else fail('completed phải là true/false (hoặc 1/0).');
+      }
+
+      return {
+        status: 200,
+        body: store.upsertProgress({ lessonId, stepIndex, completed }),
+      };
+    }
+
+    case 'GET /api/state': {
+      const key = url.searchParams.get('key');
+      if (key !== null && key !== '') {
+> build · big-pickle
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -45,8 +45,19 @@
+   if (isDnf) return 'DNF'
+   return value === null || value === undefined ? '—' : formatTimeMs(value)
+ }
+ 
++/** Nhắc nhẹ khi thời gian bất thường — không bao giờ chặn bé lưu lượt. */
++function resultWarning(timeMs: number): string | null {
++  if (timeMs < 150) {
++    return 'Lượt này ngắn hơn 0,15 giây — có thể bé bấm nhầm. Bé vẫn có thể Lưu, hoặc chọn Bỏ lượt.'
++  }
++  if (timeMs > 10 * 60 * 1000) {
++    return 'Lượt này dài hơn 10 phút — có thể đồng hồ bị bấm nhầm. Bé vẫn có thể Lưu, hoặc chọn Bỏ lượt.'
++  }
++  return null
++}
++
+ const PRACTICE_ALGORITHM_IDS = [
+   'algo-right-hand',
+   'algo-left-hand',
+   'algo-sune',
+
+> build · big-pickle
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -102,8 +102,10 @@
+   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+   /** Ref chặn double-click ngay cả trước khi React kịp render `savingSolve`. */
+   const savingIdRef = useRef<string | null>(null)
+ 
++  const pendingWarning = pendingResult ? resultWarning(pendingResult.timeMs) : null
++
+   const moves = useMemo(() => parseMoves(algorithm.notation), [algorithm])
+ 
+   const refreshStats = useCallback(async () => {
+     try {
+
+> build · big-pickle
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -614,8 +614,13 @@
+ 
+                 {pendingResult && (
+                   <div className="result-card" role="status">
+                     <p className="result-time">{formatTimeMs(pendingResult.timeMs)}</p>
++                    {pendingWarning && (
++                      <p className="result-warning" role="status">
++                        {pendingWarning}
++                      </p>
++                    )}
+                     <p className="muted">Lượt vừa xong — chọn hình phạt rồi lưu.</p>
+                     <div className="button-row">
+                       <button
+                         type="button"
+
+> build · big-pickle
+[0m← [0mEdit src/App.tsx
+Index: src/App.tsx
+===================================================================
+--- src/App.tsx
++++ src/App.tsx
+@@ -733,9 +733,9 @@
+               </p>
+             </aside>
+           </section>
+         )}
+-        {route === 'history' && <HistoryPage />}
++        {route === 'history' && <HistoryPage onChanged={refreshStats} />}
+       </main>
+     </div>
+   )
+ }
+
+> build · big-pickle
+[0m← [0mEdit src/styles/components.css
+Index: src/styles/components.css
+===================================================================
+--- src/styles/components.css
++++ src/styles/components.css
+@@ -503,8 +503,17 @@
+   font-weight: 600;
+   color: var(--text-secondary);
+ }
+ 
++.result-warning {
++  padding: 0.5rem 0.6rem;
++  border-radius: var(--radius-md);
++  background: color-mix(in srgb, var(--warning-color) 18%, var(--bg-color));
++  color: var(--text-primary);
++  font-size: 0.82rem;
++  font-weight: 600;
++}
++
+ /* -------------------------------------------------------------------------- */
+ /* Phase 5 — Mobile polish                                                    */
+ /* -------------------------------------------------------------------------- */
+ 
+
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run check:storage && npm run build
+> rubik-trainer@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit
+
+
+> rubik-trainer@1.0.0 lint
+> eslint .
+
+
+> rubik-trainer@1.0.0 test:unit
+> vitest run --config vitest.config.ts
+
+
+ RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  10 passed (10)
+      Tests  43 passed (43)
+   Start at  11:55:00
+   Duration  231ms (tests 50%, import 23%, transform 22%, worker 4%)
+
+
+> rubik-trainer@1.0.0 test:integration
+> vitest run --config vitest.config.ts tests/integration
+
+
+ RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  11:55:01
+   Duration  199ms (tests 88%, import 9%, transform 2%, worker 1%)
+
+
+> rubik-trainer@1.0.0 check:storage
+> node scripts/check-no-browser-storage.mjs
+
+OK: không phát hiện localStorage/sessionStorage/IndexedDB/document.cookie trong shared/src.
+
+> rubik-trainer@1.0.0 build
+> tsc -p tsconfig.json --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.75 kB │ gzip:   0.46 kB
+dist/assets/index.css           17.71 kB │ gzip:   3.60 kB
+dist/assets/index.1ge8XTuW.js  862.77 kB │ gzip: 231.76 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 116ms
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && rm -f /tmp/opencode/step7.db* && (PORT=8644 DB_PATH=/tmp/opencode/step7.db node --experimental-strip-types server/index.ts > /tmp/opencode/step7-server.log 2>&1 &) && sleep 2 && B=https://127.0.0.1:8644 && \
+echo '-- create --' && curl -sk -X POST $B/api/solves -H 'Content-Type: application/json' -d '{"timeMs":12340,"scramble":"R U R'"'"' U'"'"' F R U R'"'"' U'"'"' F'"'"' R U R'"'"' U'"'"' F R U R'"'"' U'"'"' F'"'"'","clientId":"step7-a"}' && echo && \
+echo '-- patch missing status --' && curl -sk -o /tmp/opencode/p1 -w '%{http_code}\n' -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{}' && cat /tmp/opencode/p1 && echo && \
+echo '-- patch bad status --' && curl -sk -o /tmp/opencode/p2 -w '%{http_code}\n' -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{"status":"bogus"}' && cat /tmp/opencode/p2 && echo && \
+echo '-- patch plus2 --' && curl -sk -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{"status":"plus2"}' && echo && \
+echo '-- patch alias +2 --' && curl -sk -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{"status":"+2"}' && echo && \
+echo '-- patch 404 --' && curl -sk -o /tmp/opencode/p3 -w '%{http_code}\n' -X PATCH $B/api/solves/999 -H 'Content-Type: application/json' -d '{"status":"dnf"}' && cat /tmp/opencode/p3 && echo && \
+echo '-- id 0 --' && curl -sk -o /tmp/opencode/p4 -w '%{http_code}\n' -X PATCH $B/api/solves/0 -H 'Content-Type: application/json' -d '{"status":"ok"}' && cat /tmp/opencode/p4 && echo && \
+echo '-- delete --' && curl -sk -X DELETE $B/api/solves/1 && echo && \
+echo '-- delete again --' && curl -sk -o /tmp/opencode/p5 -w '%{http_code}\n' -X DELETE $B/api/solves/1 && cat /tmp/opencode/p5 && echo && \
+echo '-- solves now --' && curl -sk $B/api/solves && echo
+-- create --
+> build · big-pickle
+[0m$ [0mcat /tmp/opencode/step7-server.log; ls -la /tmp/opencode/step7.db* 2>/dev/null; curl -sk https://127.0.0.1:8644/api/health; echo
+[db] SQLite: /tmp/opencode/step7.db
+[server] Cổng 8644 đang được dùng. Hãy dừng tiến trình cũ hoặc đặt PORT khác.
+-rw-r--r-- 1 tpine tpine 36864 Dec 14 11:55 /tmp/opencode/step7.db
+> build · big-pickle
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && rm -f /tmp/opencode/step7b.db* && (PORT=8645 DB_PATH=/tmp/opencode/step7b.db node --experimental-strip-types server/index.ts > /tmp/opencode/step7-server.log 2>&1 &) && sleep 2 && B=https://127.0.0.1:8645 && \
+echo '-- create --' && curl -sk -X POST $B/api/solves -H 'Content-Type: application/json' -d '{"timeMs":12340,"scramble":"R U R'"'"' U'"'"' F R U R'"'"' U'"'"' F'"'"' R U R'"'"' U'"'"' F R U R'"'"' U'"'"' F'"'"'","clientId":"step7-a"}' && echo && \
+echo '-- patch missing status --' && curl -sk -o /tmp/opencode/p1 -w '%{http_code}\n' -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{}' && cat /tmp/opencode/p1 && echo && \
+echo '-- patch bad status --' && curl -sk -o /tmp/opencode/p2 -w '%{http_code}\n' -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{"status":"bogus"}' && cat /tmp/opencode/p2 && echo && \
+echo '-- patch plus2 --' && curl -sk -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{"status":"plus2"}' && echo && \
+echo '-- patch alias +2 --' && curl -sk -X PATCH $B/api/solves/1 -H 'Content-Type: application/json' -d '{"status":"+2"}' && echo && \
+echo '-- patch 404 --' && curl -sk -o /tmp/opencode/p3 -w '%{http_code}\n' -X PATCH $B/api/solves/999 -H 'Content-Type: application/json' -d '{"status":"dnf"}' && cat /tmp/opencode/p3 && echo && \
+echo '-- id 0 --' && curl -sk -o /tmp/opencode/p4 -w '%{http_code}\n' -X PATCH $B/api/solves/0 -H 'Content-Type: application/json' -d '{"status":"ok"}' && cat /tmp/opencode/p4 && echo && \
+echo '-- delete --' && curl -sk -X DELETE $B/api/solves/1 && echo && \
+echo '-- delete again --' && curl -sk -o /tmp/opencode/p5 -w '%{http_code}\n' -X DELETE $B/api/solves/1 && cat /tmp/opencode/p5 && echo && \
+echo '-- solves now --' && curl -sk $B/api/solves && echo
+-- create --
+{"id":1,"profileId":1,"timeMs":12340,"status":"ok","effectiveMs":12340,"penalty":"NONE","scramble":"R U R' U' F R U R' U' F' R U R' U' F R U R' U' F'","algorithm":null,"clientId":"step7-a","createdAt":"2026-12-14T04:55:24Z","createdAtMs":1797224124000}
+-- patch missing status --
+400
+{"error":"Thiếu trạng thái. Gửi \"status\": \"ok\", \"plus2\" hoặc \"dnf\".","code":"VALIDATION_ERROR"}
+-- patch bad status --
+400
+{"error":"status phải là \"ok\", \"plus2\" hoặc \"dnf\".","code":"VALIDATION_ERROR"}
+-- patch plus2 --
+{"id":1,"profileId":1,"timeMs":12340,"status":"plus2","effectiveMs":14340,"penalty":"PLUS2","scramble":"R U R' U' F R U R' U' F' R U R' U' F R U R' U' F'","algorithm":null,"clientId":"step7-a","createdAt":"2026-12-14T04:55:24Z","createdAtMs":1797224124000}
+-- patch alias +2 --
+{"id":1,"profileId":1,"timeMs":12340,"status":"plus2","effectiveMs":14340,"penalty":"PLUS2","scramble":"R U R' U' F R U R' U' F' R U R' U' F R U R' U' F'","algorithm":null,"clientId":"step7-a","createdAt":"2026-12-14T04:55:24Z","createdAtMs":1797224124000}
+-- patch 404 --
+404
+{"error":"Không tìm thấy lượt giải này.","code":"NOT_FOUND"}
+-- id 0 --
+400
+{"error":"id lượt giải phải là số nguyên dương.","code":"VALIDATION_ERROR"}
+-- delete --
+{"deleted":true,"id":1}
+-- delete again --
+404
+{"error":"Không tìm thấy lượt giải này.","code":"NOT_FOUND"}
+-- solves now --
+{"items":[],"total":0}
+> build · big-pickle
+[0m$ [0mpkill -f "step7b.db" 2>/dev/null; sleep 1; echo cleaned
+(no output)
+EXIT:143

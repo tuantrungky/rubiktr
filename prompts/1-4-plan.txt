@@ -1,0 +1,31 @@
+Task: plan-only review/design for Rubik Trainer improvements 1-4. Do NOT edit app code.
+
+Repo: /home/tpine/Documents/13-12-2026/rubik-trainer
+Baseline: typecheck green, 45 unit tests green.
+
+Read these first:
+- src/App.tsx
+- src/components/CubeViewport.tsx
+- src/cube3d/CubeSceneController.ts
+- src/styles/layout.css
+- src/styles/components.css
+- shared/curriculum.ts
+- shared/types.ts
+- shared/scramble.ts
+- src/api.ts
+- server/routes.ts
+- checklist.md / STATUS.md
+
+Requirements from Tuan:
+1. Home screen must show an interactive Rubik cube large enough to see without scrolling, with a short visual guide. A child must understand how to turn faces without a long paragraph.
+2. Add Random and Reset. Currently no Random. Starting an algorithm can incorrectly resume on a completed cube. Fix resume logic: choose the last algorithm step that actually has a move; do not treat a completed/quiz step as a solvable cube. Random must scramble a new solvable cube.
+3. Make cube control easy: mouse drag remains, but add clear face-turn controls (buttons/tiles and keyboard). Support U/U'/R/R'/F/F'/D/D'/L/L'/B/B' or the project's notation. Keyboard must be discoverable and accessible; mobile/touch must have visible buttons.
+4. Layout: put the cube and its short instruction together near the top. Remove the "instructions below drag/click to read" problem. Keep child-friendly, high-contrast, large touch targets. Do not push the cube to the bottom.
+
+Plan-only output:
+- A concrete implementation plan with file ownership (one owner per file), sequence, data/state changes, edge cases, and tests.
+- Include exact resume logic/algorithm step mapping and a Random scramble flow.
+- Include a keyboard mapping and an on-screen control design that works on PC Chrome and Android Chrome.
+- Identify risks and what to verify (build, typecheck, unit, e2e/browser smoke).
+- Also write the plan to docs/DISCUSSIONS/01-agy-plan-1-4.md.
+- End with "AGY PLAN 1-4: DONE/BLOCKED" and a short summary.
