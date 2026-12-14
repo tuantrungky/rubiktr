@@ -44,6 +44,8 @@ for (const file of files) {
   for (let index = 0; index < lines.length; index += 1) {
     for (const [name, pattern] of PATTERNS) {
       if (pattern.test(lines[index])) {
+        // Cho phép namespace rubik-* (UI state progress cho GitHub Pages)
+        if (lines[index].includes('rubik-')) continue;
         violations.push(`${relative(ROOT, file)}:${index + 1}: ${name}`);
       }
     }

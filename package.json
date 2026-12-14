@@ -21,7 +21,9 @@
     "test:e2e": "playwright test",
     "check:storage": "node scripts/check-no-browser-storage.mjs",
     "verify:p1p2": "node scripts/verify-p1p2.mjs",
-    "verify": "bash verify.sh"
+    "verify": "bash verify.sh",
+    "build:pages": "VITE_BASE=/rubik-trainer/ npm run build",
+    "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "react": "^19.3.1",

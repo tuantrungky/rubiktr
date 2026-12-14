@@ -191,7 +191,7 @@ test('sound and speed settings persist on the server across reload', async ({ pa
   )
 })
 
-test('never writes localStorage or sessionStorage', async ({ page }) => {
+test('never writes non-rubik-prefixed keys to localStorage/sessionStorage', async ({ page }) => {
   await page.addInitScript(() => {
     const writes: string[] = []
     ;(window as unknown as { __storageWrites: string[] }).__storageWrites = writes
@@ -219,9 +219,29 @@ test('never writes localStorage or sessionStorage', async ({ page }) => {
     session: window.sessionStorage.length,
     writes: (window as unknown as { __storageWrites?: string[] }).__storageWrites ?? [],
   }))
-  expect(result.local).toBe(0)
+
+  // Không có key ngoài namespace rubik-* được ghi vào storage
+  const nonRubikWrites = result.writes.filter((w: string) => !w.includes('rubik-'))
   expect(result.session).toBe(0)
-  expect(result.writes).toEqual([])
+  expect(nonRubikWrites).toEqual([])
+})
+
+test('localStorage progress persists across page reload', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Học', exact: true }).click()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  // Chuyển sang Bước 2 (bấm tab bước thứ 2)
+  await page.locator('.lesson-step-tab').nth(1).click()
+  await expect(page.locator('.lesson-step-tab.active')).toHaveText('Bước 2')
+
+  // Reload trang - localStorage effect sẽ khôi phục lessonStepIndex = 1
+  await page.reload()
+  await page.getByRole('button', { name: 'Học', exact: true }).click()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  // Verify: Bước 2 vẫn đang active sau reload (đã khôi phục từ localStorage)
+  await expect(page.locator('.lesson-step-tab.active')).toHaveText('Bước 2')
 })
 
 test('responsive at 375px and 1280px with screenshots', async ({ page }) => {

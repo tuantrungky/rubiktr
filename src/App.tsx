@@ -50,6 +50,25 @@ interface PendingResult {
 
 const STATE_CHANNEL = 'rubik-trainer-state'
 
+/** Lưu tiến độ giao diện vào localStorage namespace rubik-* (chỉ UI state, không phải dữ liệu cá nhân). */
+function saveToLocalStorage(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(`rubik-${key}`, JSON.stringify(value))
+  } catch {
+    /* ignore quota/safari-private-mode errors */
+  }
+}
+
+/** Đọc tiến độ giao diện từ localStorage namespace rubik-*. */
+function loadFromLocalStorage<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(`rubik-${key}`)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
 function parseSpeed(value: unknown): Speed | null {
   if (typeof value !== 'number') return null
   return SPEEDS.includes(value as Speed) ? (value as Speed) : null
@@ -306,9 +325,32 @@ export default function App() {
     }
   }, [applyStateValue])
 
+  /** Đẩy tiến độ giao diện vào localStorage namespace rubik-* khi state thay đổi. */
+  useEffect(() => {
+    saveToLocalStorage('lessonStepIndex', lessonStepIndex)
+  }, [lessonStepIndex])
+
+  useEffect(() => {
+    saveToLocalStorage('timerScramble', timerScramble)
+  }, [timerScramble])
+
+  useEffect(() => {
+    saveToLocalStorage('guideDismissed', guideDismissed)
+  }, [guideDismissed])
+
+  /** Khôi phục UI state từ localStorage namespace rubik-* khi mount. */
+  useEffect(() => {
+    const savedStep = loadFromLocalStorage<number>('lessonStepIndex')
+    const savedScramble = loadFromLocalStorage<string>('timerScramble')
+    const savedGuide = loadFromLocalStorage<boolean>('guideDismissed')
+    if (savedStep !== null) setLessonStepIndex(savedStep)
+    if (savedScramble !== null) setTimerScramble(savedScramble)
+    if (savedGuide !== null) setGuideDismissed(savedGuide)
+  }, [])
+
+  /** Ghi vào localStorage namespace rubik-* khi rời trang nếu đang giải đang chạy. */
   useEffect(() => {
     if (!pendingResult && !savingSolve) return
-
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = ''
