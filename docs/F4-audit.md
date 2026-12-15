@@ -55,3 +55,15 @@ Cột "KT" = test audit pass (order hữu hạn ≤ 24 và, với thuật toán 
 - `npx eslint shared/curriculum.ts tests/unit/curriculum-audit.test.ts`: sạch.
 - `npx vitest run tests/unit/curriculum-audit.test.ts`: 30/30 pass.
 - `npx vitest run tests/unit`: 111/111 pass (13 file).
+
+## Kết quả kiểm chứng độc lập (saq)
+
+Ngày: 2026-12-15. Test: `tests/unit/saq-curriculum-check.test.ts` (viết độc lập, không dùng lại `curriculum-audit.test.ts`; tự tính bậc notation từ khối solved bằng `CubeEngine`). Lệnh: `npx vitest run tests/unit/saq-curriculum-check.test.ts` → **8/8 pass**. `eslint` + `tsc --noEmit` trên file test: sạch.
+
+- **A — order (28/28 pass):** bậc thật do test tự tính khớp `order` khai báo và `expectedCheck.order` của cả 28 thuật toán; áp đúng `order` lần notation từ solved đều về solved; mọi bậc ≤ 24. Khớp bảng audit ở trên, không phát hiện sai lệch.
+- **B — cấu trúc (pass):** 16 bài (7 basic + 5 intermediate + 4 advanced); mọi bài ≥ 3 steps và ≥ 2 quizzes; tổng đúng 51 steps / 32 quizzes — khớp báo cáo opencode.
+- **C — hint (51/51 pass):** mọi step có `hint` không rỗng.
+- **D — quiz explanation (32/32 về nội dung, 7/32 theo criterion nguyên văn):** mọi explanation đều dẫn ra đáp án đúng (mẫu "Đáp án đúng: …" kèm lý do loại đáp án sai). Tuy nhiên nếu yêu cầu solution chứa NGUYÊN VĂN chuỗi `options[correctIndex]` thì chỉ 7/32 đạt; 10/32 chỉ khác hoa/thường (vd adv-2-quiz-1 "Tối đa 8 bước" vs "tối đa 8 bước"); 15/32 là paraphrase (vd basic-1-quiz-1: option "Xoay mặt phải 90° ngược chiều kim đồng hồ", explanation viết "…R' là xoay 90° ngược chiều kim đồng hồ khi nhìn vào mặt phải"). Đây là khác biệt văn phong, không phải đáp án sai; muốn đạt criterion nguyên văn thì cần sửa text explanation (thuộc quyền opencode, saq không sửa).
+- **E — tham chiếu (pass):** không có `algorithmId` hỏng trong steps và `lesson.algorithmIds`.
+
+Kết luận: các claim của opencode (28/28 notation, 51 step, 32 quiz, hint đủ, không tham chiếu hỏng) đều được xác nhận độc lập; điểm lệch duy nhất là criterion "explanation chứa nguyên văn đáp án đúng" chỉ đạt 7/32 ( xem mục D).
