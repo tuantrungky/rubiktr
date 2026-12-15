@@ -28,6 +28,7 @@ import {
 import { SPEEDS, type Speed } from './cube3d/constants'
 import type { CubeSceneController } from './cube3d/CubeSceneController'
 import AlgorithmScrambleBar from './components/AlgorithmScrambleBar'
+import AxisDemoPanel from './components/AxisDemoPanel'
 import ControlBar from './components/ControlBar'
 import CubeViewport from './components/CubeViewport'
 import FacePad, {
@@ -926,6 +927,10 @@ export default function App() {
     />
   )
 
+  const axisDemoPanel = (
+    <AxisDemoPanel onMove={handleFaceMove} disabled={busy} />
+  )
+
   const speedPicker = (
     <div className="speed-group" role="group" aria-label="Tốc độ xoay">
       {SPEEDS.map((value) => (
@@ -1049,6 +1054,7 @@ export default function App() {
               <div className="viewport-card">
                 {viewport}
                 {cubeHint}
+                {axisDemoPanel}
                 <ControlBar
                   speed={speed}
                   onSpeedChange={handleSpeedChange}
@@ -1189,6 +1195,7 @@ export default function App() {
             <div className="viewport-card">
               {viewport}
               {cubeHint}
+              {axisDemoPanel}
 
               <div className="learn-controls">
                 <div className="control-group">
@@ -1371,6 +1378,7 @@ export default function App() {
             <div className="viewport-card">
               {viewport}
               {cubeHint}
+              {axisDemoPanel}
               <ControlBar
                 speed={speed}
                 onSpeedChange={handleSpeedChange}
@@ -1480,6 +1488,7 @@ export default function App() {
             <div className="viewport-card">
               {viewport}
               {cubeHint}
+              {axisDemoPanel}
               <ControlBar
                 speed={speed}
                 onSpeedChange={handleSpeedChange}

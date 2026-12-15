@@ -5,6 +5,7 @@
  * - Mỗi move lấy quy ước trục từ `shared/cubeEngine.ts` (nguồn sự thật duy nhất),
  *   gom đúng lớp cubie vào pivot, tween 380ms rồi snap về lưới nguyên.
  * - Animation lock: các move được xếp hàng tuần tự, không chồng chéo.
+ * - Lớp đang xoay luôn được highlight từ lúc bắt đầu tới khi tween xong.
  * - Reduced motion: không xoay, chỉ highlight lớp vừa đổi trong 250ms.
  * - `getStickerColors()` đọc màu thật từ 54 sticker để đối chiếu với CubeEngine.
  */
@@ -451,7 +452,15 @@ export function createCubeSceneController(
     highlightedMaterials = []
   }
 
-  const highlightLayer = (layer: readonly THREE.Mesh[]): void => {
+  /**
+   * Bật highlight cho một lớp sticker.
+   * `autoClearMs = null` giữ sáng cho tới khi gọi `clearHighlight()` (dùng cho
+   * tween thường, để lớp đang xoay sáng suốt cả animation thay vì tắt giữa chừng).
+   */
+  const highlightLayer = (
+    layer: readonly THREE.Mesh[],
+    autoClearMs: number | null = REDUCED_MOTION_EASING,
+  ): void => {
     // Phải reset lớp trước khi bật lớp mới, nếu không timeout mới sẽ bỏ quên
     // các material của lớp cũ và chúng sáng trắng vĩnh viễn.
     clearHighlight()
@@ -468,6 +477,8 @@ export function createCubeSceneController(
     }
     highlightedMaterials = materials
 
+    if (autoClearMs === null) return
+
     highlightTimer = window.setTimeout(() => {
       for (const material of highlightedMaterials) {
         material.emissive.setHex(0x000000)
@@ -475,7 +486,7 @@ export function createCubeSceneController(
       }
       highlightedMaterials = []
       highlightTimer = 0
-    }, REDUCED_MOTION_EASING)
+    }, autoClearMs)
   }
 
   const tweenRotation = (
@@ -527,19 +538,29 @@ export function createCubeSceneController(
       pivotGroup.rotation[spec.axis] = targetAngle
       pivotGroup.updateMatrixWorld(true)
       finishLayerRotation(layer)
+      // Highlight ngay khi bắt đầu pha chờ (không có tween ở chế độ này).
       highlightLayer(layer)
-      await new Promise<void>((resolve) => window.setTimeout(resolve, REDUCED_MOTION_EASING))
-      if (!disposed && generationAtStart === generation) busy = false
+      try {
+        await new Promise<void>((resolve) => window.setTimeout(resolve, REDUCED_MOTION_EASING))
+      } finally {
+        clearHighlight()
+        if (!disposed && generationAtStart === generation) busy = false
+      }
       return
     }
 
-    await tweenRotation(spec.axis, targetAngle, MOVE_DURATION_MS / speed, generationAtStart)
-    if (disposed || generationAtStart !== generation) {
+    // Highlight ngay khi bắt đầu tween và giữ sáng tới khi tween kết thúc.
+    highlightLayer(layer, null)
+    try {
+      await tweenRotation(spec.axis, targetAngle, MOVE_DURATION_MS / speed, generationAtStart)
+      if (disposed || generationAtStart !== generation) return
+      finishLayerRotation(layer)
+    } finally {
+      // Mọi đường thoát (xong, generation đổi, cancelActiveTween, lỗi) đều tắt
+      // highlight để sticker không bị kẹt trắng.
+      clearHighlight()
       busy = false
-      return
     }
-    finishLayerRotation(layer)
-    busy = false
   }
 
   /* ------------------------------------------------------------------------ */
