@@ -9,6 +9,39 @@ Web app học giải Rubik 3x3 bằng tiếng Việt, thiết kế cho trẻ dư
 - **Bấm giờ cuber**: hold-to-start, tính `Best`, `Ao5`, `Ao12`, `Mean` theo đúng luật WCA (bỏ nhanh nhất/chậm nhất, xử lý DNF).
 - **Engine thuần TypeScript**: mô phỏng trạng thái Rubik không phụ thuộc DOM — hỗ trợ ký hiệu chuẩn `U D L R F B`, lát giữa `M E S`, xoay rộng `r l u d f b`, xoay cả khối `x y z`.
 - **Giao diện kid-friendly**: nút lớn (≥44px), tương phản WCAG AA, điều khiển bàn phím, mobile-first.
+- **Giải theo màu**: tô 54 viên màu theo khối thật, app tự suy sơ đồ màu từ 6 viên tâm và trả lời giải từng nước.
+
+## Bàn phím & giải theo màu
+
+### Phím xoay mặc định WASDFX
+
+| Phím | Mặt | Xoay thuận chiều kim đồng hồ | Xoay ngược chiều |
+|------|-----|------------------------------|------------------|
+| `W` | U — mặt trên | `W` | `Shift+W` |
+| `A` | F — mặt trước | `A` | `Shift+A` |
+| `S` | L — mặt trái | `S` | `Shift+S` |
+| `D` | B — mặt sau | `D` | `Shift+D` |
+| `F` | R — mặt phải | `F` | `Shift+F` |
+| `X` | D — mặt dưới | `X` | `Shift+X` |
+
+Chữ thường = xoay thuận chiều kim đồng hồ; giữ `Shift` + phím = xoay ngược (prime).
+
+### Đổi phím trong KeyMapEditor
+
+Bảng **"Phím tắt xoay mặt"** nằm ở cột bên phải màn hình Home:
+
+1. Bấm vào nút phím hiện tại của mặt cần đổi → nút báo "nhấn phím...".
+2. Nhấn phím mới — chỉ chấp nhận chữ `a–z` hoặc số `0–9`; nếu phím đã gán cho mặt khác, app báo lỗi và giữ nguyên.
+3. `Escape` để hủy; nút **"Đặt lại mặc định"** trả bảng phím về WASDFX.
+
+### Tính năng "Giải theo màu"
+
+Bấm nút **"Giải theo màu"** (màn hình Home) để mở bảng tô 6 mặt (54 ô):
+
+- Chọn một màu rồi chạm từng ô để tô đúng màu đang thấy trên khối thật. Mỗi màu giới hạn tối đa **9 viên** (bảng màu hiện đếm `x/9`); dùng công cụ **Tẩy** để bỏ màu trước khi tô màu khác.
+- **6 viên tâm** (ô giữa mỗi mặt) quy định sơ đồ màu của khối — app tự suy ra cách giải theo đúng sơ đồ đó.
+- Bấm **"Giải"** để nhận lời giải từng nước; **"Áp dụng trạng thái đã tô lên khối 3D"** để đưa trạng thái đã tô lên khối 3D.
+- ⚠️ **Lưu ý về độ dài lời giải**: phương pháp sơ cấp (beginner, từng lớp) cho lời giải khá dài — đo thực tế trên 30 scramble ngẫu nhiên: trung bình ~140 nước (min 77 – max 194, xem `tests/unit/saq-solver-check.test.ts`). Vì vậy animation xem lại lời giải ở tốc độ 1x sẽ kéo dài; hãy tăng tốc 1.5x/2x hoặc bỏ qua animation khi cần.
 
 ## Stack
 
