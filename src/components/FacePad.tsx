@@ -18,7 +18,113 @@ export const FACE_MOVE_TOKENS = [
 
 export type FaceMoveToken = (typeof FACE_MOVE_TOKENS)[number]
 
-type FaceKey = keyof typeof WCA_COLORS
+export type FaceKey = 'U' | 'D' | 'L' | 'R' | 'F' | 'B'
+
+/** Sáu mặt theo thứ tự hiển thị trong bảng phím tắt. */
+export const FACE_KEY_ORDER: readonly FaceKey[] = ['U', 'D', 'L', 'R', 'F', 'B']
+
+/** Tên tiếng Việt đầy đủ của 6 mặt. */
+export const FACE_KEY_NAMES: Record<FaceKey, string> = {
+  U: 'U Mặt trên',
+  D: 'D Mặt dưới',
+  L: 'L Trái',
+  R: 'R Phải',
+  F: 'F Trước',
+  B: 'B Sau',
+}
+
+/** Mỗi token (kể cả token prime) ánh xạ tới một phím ký tự đơn. */
+export type KeyMap = Record<FaceMoveToken, string>
+
+/**
+ * Bảng phím mặc định WASDFX: 6 phím W A S D F X ứng với U F L B R D.
+ * Chữ thường = xoay theo chiều kim đồng hồ; giữ Shift = xoay ngược (prime).
+ */
+export const DEFAULT_KEYMAP: KeyMap = {
+  U: 'w',
+  "U'": 'w',
+  D: 'x',
+  "D'": 'x',
+  L: 's',
+  "L'": 's',
+  R: 'f',
+  "R'": 'f',
+  F: 'a',
+  "F'": 'a',
+  B: 'd',
+  "B'": 'd',
+}
+
+const KEY_PATTERN = /^[a-z0-9]$/
+
+export function faceForToken(token: FaceMoveToken): FaceKey {
+  return token.charAt(0) as FaceKey
+}
+
+/** Lấy phím gốc (không phân biệt prime) đang gán cho một mặt. */
+export function keyForFace(keymap: KeyMap, face: FaceKey): string {
+  return (keymap[face] || DEFAULT_KEYMAP[face]).toLowerCase()
+}
+
+/** Tạo keymap mới từ phím gốc của 6 mặt (token prime dùng chung phím + Shift). */
+export function makeKeyMap(faceKeys: Partial<Record<FaceKey, string>>): KeyMap {
+  const next: KeyMap = { ...DEFAULT_KEYMAP }
+  for (const face of FACE_KEY_ORDER) {
+    const raw = faceKeys[face]
+    const key = typeof raw === 'string' && KEY_PATTERN.test(raw.toLowerCase())
+      ? raw.toLowerCase()
+      : DEFAULT_KEYMAP[face]
+    next[face] = key
+    next[`${face}'` as FaceMoveToken] = key
+  }
+  return next
+}
+
+/** Chuẩn hoá dữ liệu bảng phím đã lưu; trả null nếu không hợp lệ/trùng phím. */
+export function parseKeyMap(value: unknown): KeyMap | null {
+  if (!value || typeof value !== 'object') return null
+  const record = value as Record<string, unknown>
+  const faceKeys: Partial<Record<FaceKey, string>> = {}
+  const seen = new Set<string>()
+  for (const face of FACE_KEY_ORDER) {
+    const raw = record[face] ?? record[`${face}'`]
+    if (typeof raw !== 'string') return null
+    const key = raw.toLowerCase()
+    if (!KEY_PATTERN.test(key) || seen.has(key)) return null
+    seen.add(key)
+    faceKeys[face] = key
+  }
+  return makeKeyMap(faceKeys)
+}
+
+/**
+ * Mapper phím thuần dựa trên keymap: so khớp không phân biệt hoa/thường.
+ * Chữ thường (hoặc shiftKey=false) = theo chiều kim đồng hồ; chữ hoa
+ * (hoặc shiftKey=true) = prime (ngược chiều kim đồng hồ).
+ */
+export function moveForKey(
+  key: string,
+  keymap: KeyMap = DEFAULT_KEYMAP,
+  shiftKey?: boolean,
+): FaceMoveToken | null {
+  if (key.length !== 1) return null
+  const lower = key.toLowerCase()
+  if (!KEY_PATTERN.test(lower)) return null
+
+  const face = FACE_KEY_ORDER.find((candidate) => keyForFace(keymap, candidate) === lower)
+  if (!face) return null
+
+  const isPrime = shiftKey ?? (key !== lower)
+  return (isPrime ? `${face}'` : face) as FaceMoveToken
+}
+
+export interface FacePadProps {
+  onFaceMove: (token: FaceMoveToken) => void
+  disabled?: boolean
+  expectedToken?: string | null
+  showKeyboardHints?: boolean
+  keymap?: KeyMap
+}
 
 const FACE_NAMES: Record<FaceKey, string> = {
   U: 'U Trên',
@@ -29,32 +135,16 @@ const FACE_NAMES: Record<FaceKey, string> = {
   B: 'B Sau',
 }
 
-/**
- * Mapper phím thuần: chữ hoa = theo chiều kim đồng hồ, chữ thường = ngược
- * (prime). Auto-repeat/phím tắt trình duyệt do handler ở App chặn trước khi
- * gọi mapper này; mapper tự nó không có state.
- */
-export function moveForKey(key: string): FaceMoveToken | null {
-  if (key.length !== 1) return null
-  if (/^[UDLRFB]$/.test(key)) return key as FaceMoveToken
-  if (/^[udlrfb]$/.test(key)) return `${key.toUpperCase()}'` as FaceMoveToken
-  return null
-}
-
-export interface FacePadProps {
-  onFaceMove: (token: FaceMoveToken) => void
-  disabled?: boolean
-  expectedToken?: string | null
-  showKeyboardHints?: boolean
-}
-
 /** Bàn phím xoay mặt: 12 nút U/U' … B/B', bấm là gọi onFaceMove đúng một lần. */
 export default function FacePad({
   onFaceMove,
   disabled = false,
   expectedToken = null,
   showKeyboardHints = true,
+  keymap = DEFAULT_KEYMAP,
 }: FacePadProps) {
+  const hintKeys = FACE_KEY_ORDER.map((face) => keyForFace(keymap, face).toUpperCase())
+
   return (
     <div className="face-pad">
       <div className="face-pad-grid" role="group" aria-label="Nút xoay mặt">
@@ -66,6 +156,7 @@ export default function FacePad({
             ? 'ngược chiều kim đồng hồ'
             : 'theo chiều kim đồng hồ'
           const label = `Xoay mặt ${FACE_NAMES[face]} ${token} ${direction}${isExpected ? ', bước tiếp theo' : ''}`
+          const hintKey = (keymap[token] || DEFAULT_KEYMAP[token]).toUpperCase()
           return (
             <button
               key={token}
@@ -86,7 +177,7 @@ export default function FacePad({
               </span>
               <span className="face-pad-name">{FACE_NAMES[face]}</span>
               {showKeyboardHints ? (
-                <kbd aria-hidden="true">{isPrime ? `Shift+${face}` : face}</kbd>
+                <kbd aria-hidden="true">{isPrime ? `Shift+${hintKey}` : hintKey}</kbd>
               ) : null}
             </button>
           )
@@ -96,9 +187,9 @@ export default function FacePad({
       <details className="keyboard-help">
         <summary>⌨️ Phím tắt bàn phím</summary>
         <p>
-          Bấm U D L R F B để xoay theo chiều kim đồng hồ; phím thường u d l r f b (= Shift +
-          phím) để xoay ngược như R&apos;. Bấm R hai lần = R2. Trên điện thoại, bấm các nút
-          mặt.
+          Bấm {hintKeys.join(' ')} để xoay 6 mặt theo chiều kim đồng hồ; giữ Shift + phím để
+          xoay ngược như R&apos;. Bấm cùng một phím hai lần = xoay nửa vòng. Trên điện thoại,
+          bấm các nút mặt. Có thể đổi phím trong mục Phím tắt xoay mặt.
         </p>
       </details>
     </div>

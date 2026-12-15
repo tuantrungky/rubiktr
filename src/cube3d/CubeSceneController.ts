@@ -10,7 +10,7 @@
  */
 
 import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import {
   AXIS_CONVENTION,
   FACELET_GEOMETRY,
@@ -126,6 +126,32 @@ function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
+/**
+ * Điều khiển tối thiểu khi OrbitControls không khởi tạo được (ví dụ môi
+ * trường không có DOM đầy đủ): giữ nguyên góc nhìn, vẫn đủ API để render
+ * loop/resetView/dispose chạy an toàn.
+ */
+function createFallbackControls(camera: THREE.PerspectiveCamera): OrbitControls {
+  const target = new THREE.Vector3(0, 0, 0)
+  const fallback = {
+    enabled: false,
+    target,
+    enableDamping: false,
+    dampingFactor: 0,
+    enablePan: false,
+    minDistance: 0,
+    maxDistance: 0,
+    minPolarAngle: 0,
+    maxPolarAngle: Math.PI,
+    update: () => {
+      camera.lookAt(target)
+      return true
+    },
+    dispose: () => undefined,
+  }
+  return fallback as unknown as OrbitControls
+}
+
 /** Create a Rubik's cube 3D scene controller using Three.js */
 export function createCubeSceneController(
   options: CubeSceneControllerOptions,
@@ -159,16 +185,24 @@ export function createCubeSceneController(
   camera.position.set(...DEFAULT_CAMERA_POS)
   camera.lookAt(0, 0, 0)
 
-  const controls = new OrbitControls(camera, renderer.domElement)
-  controls.enableDamping = true
-  controls.dampingFactor = 0.08
-  controls.enablePan = false
-  controls.minDistance = 4.5
-  controls.maxDistance = 12
-  controls.minPolarAngle = 0.15
-  controls.maxPolarAngle = Math.PI - 0.15
-  controls.target.set(0, 0, 0)
-  controls.update()
+  let controls: OrbitControls
+  try {
+    controls = new OrbitControls(camera, renderer.domElement)
+    controls.enableDamping = true
+    controls.dampingFactor = 0.08
+    controls.enablePan = false
+    controls.minDistance = 4.5
+    controls.maxDistance = 12
+    controls.minPolarAngle = 0.15
+    controls.maxPolarAngle = Math.PI - 0.15
+    controls.target.set(0, 0, 0)
+    controls.update()
+  } catch (cause) {
+    console.warn('Không khởi tạo được điều khiển xoay khối, dùng góc nhìn tĩnh:', cause)
+    controls = createFallbackControls(camera)
+    controls.target.set(0, 0, 0)
+    controls.update()
+  }
 
   /* ------------------------------------------------------------------------ */
   /* Ánh sáng                                                                  */

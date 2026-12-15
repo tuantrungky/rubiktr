@@ -1,7 +1,14 @@
 import { createElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import FacePad, { FACE_MOVE_TOKENS, moveForKey } from '../../src/components/FacePad';
+import FacePad, {
+  DEFAULT_KEYMAP,
+  FACE_MOVE_TOKENS,
+  makeKeyMap,
+  moveForKey,
+  parseKeyMap,
+} from '../../src/components/FacePad';
+import KeyMapEditor from '../../src/components/KeyMapEditor';
 import ControlBar from '../../src/components/ControlBar';
 import { WCA_COLORS } from '../../src/cube3d/constants';
 
@@ -75,22 +82,46 @@ describe('FACE_MOVE_TOKENS', () => {
 });
 
 describe('moveForKey', () => {
-  it('6 chữ hoa → xoay theo chiều kim đồng hồ', () => {
-    for (const key of ['U', 'D', 'L', 'R', 'F', 'B']) {
-      expect(moveForKey(key)).toBe(key);
-    }
+  it('keymap mặc định WASDFX: W A S D F X → U F L B R D', () => {
+    expect(moveForKey('w')).toBe('U');
+    expect(moveForKey('a')).toBe('F');
+    expect(moveForKey('s')).toBe('L');
+    expect(moveForKey('d')).toBe('B');
+    expect(moveForKey('f')).toBe('R');
+    expect(moveForKey('x')).toBe('D');
   });
 
-  it('6 chữ thường → prime (ngược chiều kim đồng hồ)', () => {
-    for (const key of ['u', 'd', 'l', 'r', 'f', 'b']) {
-      expect(moveForKey(key)).toBe(`${key.toUpperCase()}'`);
-    }
+  it('Shift (chữ hoa hoặc shiftKey=true) → prime', () => {
+    expect(moveForKey('W')).toBe("U'");
+    expect(moveForKey('A')).toBe("F'");
+    expect(moveForKey('S')).toBe("L'");
+    expect(moveForKey('D')).toBe("B'");
+    expect(moveForKey('F')).toBe("R'");
+    expect(moveForKey('X')).toBe("D'");
+    expect(moveForKey('w', DEFAULT_KEYMAP, true)).toBe("U'");
+    expect(moveForKey('W', DEFAULT_KEYMAP, false)).toBe('U');
   });
 
-  it("' / 2 / x / space / Đ / Enter / chuỗi rỗng → null", () => {
-    for (const key of ["'", '2', 'x', ' ', 'Đ', 'Enter', '']) {
+  it('không phân biệt hoa/thường khi so khớp keymap tuỳ chỉnh', () => {
+    const custom = makeKeyMap({ U: 'q', D: 'e', L: 'r', R: 't', F: 'y', B: 'u' });
+    expect(moveForKey('Q', custom)).toBe("U'");
+    expect(moveForKey('q', custom)).toBe('U');
+    expect(moveForKey('E', custom)).toBe("D'");
+    expect(moveForKey('y', custom, true)).toBe("F'");
+    expect(moveForKey('w', custom)).toBeNull();
+  });
+
+  it("' / 2 / space / Đ / Enter / chuỗi rỗng → null", () => {
+    for (const key of ["'", '2', ' ', 'Đ', 'Enter', '']) {
       expect(moveForKey(key)).toBeNull();
     }
+  });
+
+  it('parseKeyMap từ chối dữ liệu hỏng hoặc trùng phím', () => {
+    expect(parseKeyMap(null)).toBeNull();
+    expect(parseKeyMap({ U: 'w', D: 'x', L: 's', R: 'f', F: 'a', B: 'd' })).toEqual(DEFAULT_KEYMAP);
+    expect(parseKeyMap({ U: 'w', D: 'w', L: 's', R: 'f', F: 'a', B: 'd' })).toBeNull();
+    expect(parseKeyMap({ U: 'W!', D: 'x', L: 's', R: 'f', F: 'a', B: 'd' })).toBeNull();
   });
 });
 
@@ -151,12 +182,12 @@ describe('FacePad render', () => {
     const elements = collect(FacePad({ onFaceMove: vi.fn() }));
     const hints = elements.filter((el) => el.type === 'kbd').map((el) => textOf(el.props.children));
     expect(hints).toEqual([
-      'U', 'Shift+U',
-      'D', 'Shift+D',
-      'L', 'Shift+L',
-      'R', 'Shift+R',
+      'W', 'Shift+W',
+      'X', 'Shift+X',
+      'S', 'Shift+S',
       'F', 'Shift+F',
-      'B', 'Shift+B',
+      'A', 'Shift+A',
+      'D', 'Shift+D',
     ]);
 
     const hiddenHints = collect(FacePad({ onFaceMove: vi.fn(), showKeyboardHints: false })).filter(
@@ -167,8 +198,25 @@ describe('FacePad render', () => {
     const html = renderToStaticMarkup(createElement(FacePad, { onFaceMove: vi.fn() }));
     expect(html).toContain('keyboard-help');
     expect(html).toContain('⌨️ Phím tắt bàn phím');
-    expect(html).toContain('Bấm R hai lần = R2');
+    expect(html).toContain('W X S F A D');
+    expect(html).toContain('giữ Shift + phím');
     expect(html).toContain('Trên điện thoại, bấm các nút mặt');
+  });
+});
+
+describe('KeyMapEditor render', () => {
+  it('có 6 hàng tên mặt tiếng Việt, nút phím hiện tại và nút đặt lại mặc định', () => {
+    const html = renderToStaticMarkup(
+      createElement(KeyMapEditor, { keymap: DEFAULT_KEYMAP, onChange: vi.fn() }),
+    );
+    for (const label of ['U Mặt trên', 'D Mặt dưới', 'L Trái', 'R Phải', 'F Trước', 'B Sau']) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('Đặt lại mặc định');
+    expect(html).toContain('>W</button>');
+    expect(html).toContain('>X</button>');
+    expect(html).toContain('>F</button>');
+    expect((html.match(/<button/g) ?? []).length).toBe(7);
   });
 });
 

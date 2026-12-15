@@ -306,23 +306,23 @@ test('home face pad F tile changes cube state', async ({ page }) => {
   await expect(tileF).toBeEnabled()
 })
 
-test('home keyboard r then R returns to uniform solved, Shift+R turns again', async ({ page }) => {
+test('home keyboard f then Shift+F returns to uniform solved, Shift+F turns again', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(true)
 
-  // r thường = R' (ngược chiều), R hoa = R (thuận): cặp này triệt tiêu nhau.
-  await page.keyboard.press('r')
+  // Phím mặc định WASDFX: f = R (thuận), Shift+F = R' (ngược): cặp này triệt tiêu nhau.
+  await page.keyboard.press('f')
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
   await expect(faceTile(page, 'R')).toBeEnabled()
 
-  await page.keyboard.press('R')
+  await page.keyboard.down('Shift')
+  await page.keyboard.press('F')
+  await page.keyboard.up('Shift')
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(true)
   await expect(faceTile(page, 'R')).toBeEnabled()
 
-  await page.keyboard.down('Shift')
-  await page.keyboard.press('R')
-  await page.keyboard.up('Shift')
+  await page.keyboard.press('f')
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
 })
 
