@@ -123,13 +123,9 @@ describe('C — hint cho mọi step', () => {
 });
 
 describe('D — quiz explanation nhắc đáp án đúng', () => {
-  it('semantic: mọi explanation dẫn ra đáp án đúng (khách quan: literal / caseless / marker "Đáp án đúng:")', () => {
+  it('mọi explanation chứa NGUYÊN VĂN options[correctIndex] sau marker "Đáp án đúng:" (32/32)', () => {
     const bad: string[] = [];
-    let literal = 0; // chuỗi đáp án đúng xuất hiện nguyên văn
-    let caseless = 0; // khớp khi bỏ qua hoa/thường
-    let markerOnly = 0; // paraphrase nhưng có mẫu "Đáp án đúng:"
-    const caselessIds: string[] = [];
-    const markerIds: string[] = [];
+    let literal = 0; // explanation chứa nguyên văn chuỗi đáp án đúng
     LESSONS.forEach((lesson) => {
       lesson.quiz.forEach((quiz: QuizQuestion) => {
         if (
@@ -141,25 +137,19 @@ describe('D — quiz explanation nhắc đáp án đúng', () => {
           return;
         }
         const correctText = quiz.options[quiz.correctIndex];
-        if (quiz.explanation.includes(correctText)) {
+        if (!/^Đáp án đúng:/.test(quiz.explanation)) {
+          bad.push(`${lesson.id}/${quiz.id}: explanation không mở đầu bằng "Đáp án đúng:"`);
+        } else if (quiz.explanation.includes(correctText)) {
           literal += 1;
-        } else if (quiz.explanation.toLowerCase().includes(correctText.toLowerCase())) {
-          caseless += 1;
-          caselessIds.push(`${lesson.id}/${quiz.id}`);
-        } else if (/Đáp án đúng/i.test(quiz.explanation)) {
-          markerOnly += 1;
-          markerIds.push(`${lesson.id}/${quiz.id}`);
         } else {
-          bad.push(`${lesson.id}/${quiz.id}: explanation không dẫn ra đáp án đúng "${correctText}"`);
+          bad.push(
+            `${lesson.id}/${quiz.id}: thiếu nguyên văn "${correctText}" trong explanation`,
+          );
         }
       });
     });
-    console.log(
-      `D tiers: literal=${literal}/32, caseless-only=${caseless}, marker-only=${markerOnly}, ` +
-        `total=${literal + caseless + markerOnly}`,
-    );
-    console.log(`D caseless ids: ${caselessIds.join(', ')}`);
-    console.log(`D marker-only ids: ${markerIds.join(', ')}`);
+    console.log(`D literal=${literal}/32`);
+    expect(literal, `literal=${literal}/32`).toBe(32);
     expect(bad, bad.join('\n')).toEqual([]);
   });
 });
