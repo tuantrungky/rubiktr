@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Sexy Move — R U R' U'</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'NotoSans';
+        src: url('fonts/NotoSans-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: 'NotoSans';
+        src: url('fonts/NotoSans-Bold.ttf') format('truetype');
+        font-weight: 700;
+        font-style: normal;
+      }
+      :root {
+        --bg0: #0b0e14;
+        --bg1: #161d2b;
+        --ink: #f3f4f6;
+        --chip: rgba(8, 10, 16, 0.82);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg0);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(1100px 760px at 50% 40%, var(--bg1), var(--bg0) 78%);
+        font-family: 'NotoSans', sans-serif;
+        color: var(--ink);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      #cube-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      /* ---------- intro ---------- */
+      #intro-inner {
+        position: absolute;
+        inset: 0;
+        text-align: center;
+      }
+      #intro-title {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 30px;
+        font-size: 68px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: var(--ink);
+        text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+      }
+      #intro-formula {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 124px;
+        font-size: 42px;
+        font-weight: 700;
+        letter-spacing: 6px;
+      }
+      #intro-formula .fr {
+        color: #f87171;
+      }
+      #intro-formula .fu {
+        color: #fde047;
+      }
+      /* ---------- beats ---------- */
+      .beat-inner {
+        position: absolute;
+        inset: 0;
+      }
+      .token {
+        position: absolute;
+        right: 46px;
+        bottom: 40px;
+        font-size: 96px;
+        font-weight: 700;
+        line-height: 1;
+        padding: 10px 30px 14px;
+        border-radius: 22px;
+        background: var(--chip);
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        text-shadow: 0 0 26px rgba(255, 255, 255, 0.25);
+      }
+      .token.tok-r {
+        color: #f87171;
+      }
+      .token.tok-u {
+        color: #fde047;
+      }
+      .caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 46px;
+        text-align: center;
+      }
+      .caption span {
+        display: inline-block;
+        font-size: 31px;
+        font-weight: 400;
+        color: var(--ink);
+        background: rgba(8, 10, 16, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        padding: 12px 34px;
+      }
+      /* ---------- finale ---------- */
+      #finale-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+      #finale-text {
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--ink);
+        background: rgba(8, 10, 16, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        padding: 12px 36px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="sexy-move"
+      data-start="0"
+      data-width="1280"
+      data-height="720"
+      data-duration="8"
+      data-fps="30"
+    >
+      <!-- 0.0 - 8.0 : nen + khoi Rubik (Three.js WebGL, depth buffer that) -->
+      <section id="scene" class="clip" data-start="0" data-duration="8" data-track-index="0">
+        <canvas id="cube-canvas" width="1280" height="720"></canvas>
+      </section>
+
+      <!-- 0.0 - 1.0 : mo dau — tieu de + chuoi nuoc, khoi solved -->
+      <section id="intro" class="clip" data-start="0" data-duration="1" data-track-index="1">
+        <div id="intro-inner">
+          <h1 id="intro-title">Sexy Move</h1>
+          <div id="intro-formula">
+            <span class="fr">R</span>&nbsp;&nbsp;<span class="fu">U</span>&nbsp;&nbsp;<span
+              class="fr"
+              >R'</span
+            >&nbsp;&nbsp;<span class="fu">U'</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- beat 1: R  (1.0 - 2.4) -->
+      <section id="beat-r" class="clip" data-start="1" data-duration="1.4" data-track-index="1">
+        <div class="beat-inner">
+          <div class="token tok-r" id="token-r">R</div>
+          <div class="caption" id="cap-r">
+            <span>Xoay mặt phải — cột trước đi lên trên</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- beat 2: U  (2.4 - 3.8) -->
+      <section id="beat-u" class="clip" data-start="2.4" data-duration="1.4" data-track-index="1">
+        <div class="beat-inner">
+          <div class="token tok-u" id="token-u">U</div>
+          <div class="caption" id="cap-u">
+            <span>Xoay mặt trên — hàng trước đi sang trái</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- beat 3: R' (3.8 - 5.2) -->
+      <section id="beat-rp" class="clip" data-start="3.8" data-duration="1.4" data-track-index="1">
+        <div class="beat-inner">
+          <div class="token tok-r" id="token-rp">R'</div>
+          <div class="caption" id="cap-rp">
+            <span>Xoay mặt phải ngược lại — cột trước đi xuống dưới</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- beat 4: U' (5.2 - 6.6) -->
+      <section id="beat-up" class="clip" data-start="5.2" data-duration="1.4" data-track-index="1">
+        <div class="beat-inner">
+          <div class="token tok-u" id="token-up">U'</div>
+          <div class="caption" id="cap-up">
+            <span>Xoay mặt trên ngược lại — hàng trước đi sang phải</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6.6 - 8.0 : ket — trang thai sau "R U R' U'" + dach + -->
+      <section id="finale" class="clip" data-start="6.6" data-duration="1.4" data-track-index="2">
+        <div id="finale-row">
+          <svg id="check-badge" width="78" height="78" viewBox="0 0 78 78">
+            <circle cx="39" cy="39" r="35" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="4" />
+            <path
+              d="M23 40 L35 52 L56 27"
+              fill="none"
+              stroke="#22c55e"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div id="finale-text">Lặp 6 lần sẽ trở lại như ban đầu</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Three.js: import local (khong CDN) -->
+    <script type="module" src="cube3d.js"></script>
+  </body>
+</html>

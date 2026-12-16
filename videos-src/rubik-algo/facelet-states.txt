@@ -1,0 +1,161 @@
+TRANG THAI 54 FACELET — SEXY MOVE "R U R' U'"
+============================================================
+
+Sinh tu dong boi tools/gen-facelet-states.ts (NOT EDIT MANUALLY).
+Nguon su that: shared/cubeEngine.ts (CubeEngine, FACELET_GEOMETRY, AXIS_CONVENTION).
+Doi chung: mo hinh cubie cube-model.js — chinh la mo hinh composition ve.
+
+Thu tu chuoi 54 ky tu (FACE_ORDER): U R F D L B
+  U=0-8  R=9-17  F=18-26  D=27-35  L=36-44  B=45-53
+
+BANG QUY UOC TRUC (AXIS_CONVENTION, shared/cubeEngine.ts:166-199):
+  he toa do TAY PHAI: x=phai(R), y=len(U), z=ve nguoi xem(F)
+  R  : truc x, lop x=1..1, goc -90° (rad -1.5708)
+  U  : truc y, lop y=1..1, goc -90° (rad -1.5708)
+  R' : truc x, lop x=1..1, goc +90° (rad 1.5708)
+  U' : truc y, lop y=1..1, goc +90° (rad 1.5708)
+
+BAC LAP THUA SAT: 6 lan — "R U R' U'" lap lai se quay ve solved.
+
+============================================================
+TRANG THAI SAU TUNG NUOC (engine = ground truth):
+============================================================
+
+0) Ban dau — khoi da giai (solved)   [doi chung: PASS]
+  54-ky tu : UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB
+  U:
+    U U U
+    U U U
+    U U U
+  R:
+    R R R
+    R R R
+    R R R
+  F:
+    F F F
+    F F F
+    F F F
+  D:
+    D D D
+    D D D
+    D D D
+  L:
+    L L L
+    L L L
+    L L L
+  B:
+    B B B
+    B B B
+    B B B
+
+1) Sau R   [doi chung: PASS]
+  54-ky tu : UUFUUFUUFRRRRRRRRRFFDFFDFFDDDBDDBDDBLLLLLLLLLUBBUBBUBB
+  U:
+    U U F
+    U U F
+    U U F
+  R:
+    R R R
+    R R R
+    R R R
+  F:
+    F F D
+    F F D
+    F F D
+  D:
+    D D B
+    D D B
+    D D B
+  L:
+    L L L
+    L L L
+    L L L
+  B:
+    U B B
+    U B B
+    U B B
+
+2) Sau U   [doi chung: PASS]
+  54-ky tu : UUUUUUFFFUBBRRRRRRRRRFFDFFDDDBDDBDDBFFDLLLLLLLLLUBBUBB
+  U:
+    U U U
+    U U U
+    F F F
+  R:
+    U B B
+    R R R
+    R R R
+  F:
+    R R R
+    F F D
+    F F D
+  D:
+    D D B
+    D D B
+    D D B
+  L:
+    F F D
+    L L L
+    L L L
+  B:
+    L L L
+    U B B
+    U B B
+
+3) Sau R'   [doi chung: PASS]
+  54-ky tu : UUUUUUFFLBRRBRRURRRRUFFUFFFDDRDDDDDDFFDLLLLLLBLLBBBBBB
+  U:
+    U U U
+    U U U
+    F F L
+  R:
+    B R R
+    B R R
+    U R R
+  F:
+    R R U
+    F F U
+    F F F
+  D:
+    D D R
+    D D D
+    D D D
+  L:
+    F F D
+    L L L
+    L L L
+  B:
+    B L L
+    B B B
+    B B B
+
+4) Sau U'   [doi chung: PASS]
+  54-ky tu : UULUUFUUFRRUBRRURRFFDFFUFFFDDRDDDDDDBLLLLLLLLBRRBBBBBB
+  U:
+    U U L
+    U U F
+    U U F
+  R:
+    R R U
+    B R R
+    U R R
+  F:
+    F F D
+    F F U
+    F F F
+  D:
+    D D R
+    D D D
+    D D D
+  L:
+    B L L
+    L L L
+    L L L
+  B:
+    B R R
+    B B B
+    B B B
+
+============================================================
+KET LUAN DOI CHUNG: PASS — ca 5 moc deu khop 100% engine
+============================================================

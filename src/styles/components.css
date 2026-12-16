@@ -1395,3 +1395,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Video minh họa thuật toán (lượt a): giữ tỉ lệ 16/9, không vỡ cột phải. */
+.algo-media { margin: 0.75rem 0 0; width: 100%; max-width: 440px; min-width: 0; }
+.algo-media-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #000; }
+.algo-media-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.algo-media figcaption { margin-top: 0.4rem; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.35; overflow-wrap: anywhere; }
+.algo-media-slow { margin-top: 0.5rem; }
+@media (max-width: 640px) { .algo-media { max-width: 100%; } .learn-panel { min-width: 0; } }

@@ -1,0 +1,25 @@
+Hoàn tất PHASE 2. Báo cáo thật:
+
+## Kết quả
+
+**Video: /home/tpine/Documents/13-12-2026/rubik-trainer/videos/sexy-move.mp4**
+- Size: 2.024.292 bytes (~1.9 MB)
+- ffprobe: width=1280, height=720, r_frame_rate=30/1, nb_frames=240, duration=8.000000s ✓
+- Render: 5.1s, `beginframe capture · hardware gpu` (đường nhanh, không screenshot/software GPU)
+
+**4 frame trích xuất (videos-src/rubik-algo/frames/):**
+- frame1.png (1.7s, giữa beat R): U vàng 13.569px + F xanh 29.561px + R đỏ 24.985px trong vùng cube — R đang quay 45° ✓
+- frame2.png (3.1s, giữa beat U)
+- frame3.png (4.5s, giữa beat R')
+- frame4.png (7.6s, finale): xanh dương 3.008px + cam 2.886px — **khớp đúng state 4 `UULUUFUUF…`** trong facelet-states.txt (1 sticker B trên mặt R, 1 sticker L trên mặt U) ✓
+
+**Check:** `npx hyperframes@0.9.32 check` → **PASSED, 0 error**. Còn 6 warning `line_unread` (craft): caption 8–10 từ cần 2.2–3.5s nhưng beat cố định 1.4s theo đặc tả — warning này mâu thuẫn với kịch bản thời gian user chốt nên giữ nguyên, không tắt kiểm tra nào. 12/12 text pass WCAG AA, 0 layout issues, 0 motion errors.
+
+**Đã làm trong phase này:**
+1. `index.html` viết mới hoàn toàn (632 dòng): composition `sexy-move`, 1280×720@30fps, 8s; GSAP paused timeline seekable qua proxy-clock `onUpdate → drawCube(t)` (không Date.now/rAF); 6 clip đúng contract; cube SVG vẽ bằng painter's algorithm từ **code copy nguyên văn cube-model.js** (inline script — tránh lỗi module ở renderer), camera yaw −45°/pitch +30° chỉ thấy U/F/R; mỗi beat quay thật đúng góc engine (±90° trục x/y, smoothstep, p=1 cho đúng state); lớp quay viền phát sáng #fde68a + aura; token R/U/R'/U' + caption tiếng Việt đúng 4 câu spec; finale ✓ SVG + "Lặp 6 lần sẽ trở lại như ban đầu".
+2. Font xác minh xong (còn treo từ phiên trước): parser TTF của tôi trước đó sai 2 bug (thiếu checkSum trong table directory, đọc nhầm version thành numTables của cmap). Sau sửa: cả 2 font **có cmap format 4, phủ đủ dấu tiếng Việt** (ẠạẻỀỐốỖăđơƯữỪ đều True). `@font-face` local, không phụ thuộc CDN.
+3. Model verify lại: 5/5 state PASS (solved, R, U, R', U'), 27 sticker visible sau R U R' U'.
+4. GSAP 3.13.0 vendor vào `assets/gsap.min.js` (offline-safe).
+
+**Không sửa** src/, shared/, curriculum.ts. Không còn lỗi nào blocker. Master-orc có thể dùng `videos/sexy-move.mp4` làm mẫu.
+EXIT:0

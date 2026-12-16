@@ -1,0 +1,18 @@
+Báo cáo kiểm chứng — chạy lại toàn bộ độc lập, không chép số từ manifest:
+
+B1 — Manifest: total=28, pass=28, fail=0. Cộng độc lập từ 28 entry: 219 nước, 373.8s.
+
+B2 — sha256 khớp 28/28, size khớp 28/28. Không có id lệch.
+
+B3 — ffprobe: 28/28 đạt đặc tả h264/1280x720/30 fps/yuv420p; nb_frames và duration khớp manifest từng file.
+
+B4 — curriculum.ts có 127 id ALGORITHMS; 28 id manifest đều nằm trong curriculum (tập con đúng, không thiếu/thừa). Tổng nước độc lập = 219 → khớp.
+
+B5 — verify-pose.mjs: PASS cả 5 mốc (t=0s, 2.4s, 3.8s, 5.2s, 8s) + PASS lặp về solved lần 6, exit 0. Mẫu gốc không bị phá.
+
+B6 — sha256 videos/sexy-move.mp4 = 67cd04...559df5, khớp nguyên văn hash gốc. File không bị ghi đè.
+
+Kết luận: BATCH 28 VIDEO ĐẠT.
+
+Báo cáo đã ghi tại /home/tpine/Documents/13-12-2026/rubik-trainer/logs/saq-batch28-verify.md. Không đụng vào src/, shared/, videos-src/, videos/ — chỉ đọc và chạy lệnh kiểm chứng.
+EXIT:0

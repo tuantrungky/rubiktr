@@ -1,0 +1,36 @@
+Hoàn tất cả 2 việc. Báo cáo:
+
+VIỆC 1 — KIỂM CHỨNG ĐỘC LẬP SOLVER (báo cáo-only, không sửa src/)
+
+File test mới: tests/unit/saq-solver-check.test.ts (không có tsx trong repo nên dùng vitest — đúng phương án được phép). PRNG seeded (20261215) nên failure tái hiện được.
+
+Kết quả từng test (chạy thật, 6/6 pass):
+
+1. 30 scramble ngẫu nhiên (20 nước, CubeEngine.applyMoves) → solveCube → apply lời giải → isSolved:
+   30/30 PASS. Số nước: min=77, avg=140.2, max=194. Không có failure nào → không cần báo cáo scramble lỗi cho master-orc.
+2. Thừa màu (1 màu 10 viên, R=10 do đổi 1 viên U→R): SolveError tiếng Việt "Mỗi màu chỉ có 9 viên — khối chưa đủ màu để giải." — PASS, không crash.
+3. Thiếu màu (D=8, đổi 1 viên D→B): cùng thông báo lỗi trên — PASS.
+4. Tâm trùng màu đối diện — PASS cả 2 đường:
+   (a) scheme suy ra từ tâm (đổi tâm D thành màu U, giữ đủ 9/9): "Màu tâm hai mặt đối diện không được trùng nhau (U/D, F/B, L/R). Bé hãy kiểm tra lại 6 viên tâm nhé."
+   (b) scheme truyền tường minh U==D: cùng thông báo.
+5. Trạng thái không thể có — lật 1 cạnh U-F (hoán vị 2 facelet): "Trạng thái khối không thể giải được: có viên cạnh bị lật sai (tổng hướng cạnh là số lẻ)." — PASS, không treo (0ms).
+6. Sanity: khối đã giải → trả mảng rỗng — PASS.
+
+Kết luận: solver solveCube đúng trên mọi trạng thái hợp lệ kiểm chứng, và từ chối chính xác mọi trạng thái lỗi với thông báo tiếng Việt thân thiện. Không phát hiện lỗi solver.
+
+VIỆC 2 — TÀI LIỆU
+
+File đã sửa: README.md (đã đọc trước, chèn mục mới "## Bàn phím & giải theo màu" giữa "Tính năng" và "Stack", cộng 1 bullet tính năng "Giải theo màu"):
+- Bảng phím mặc định WASDFX: W=U, A=F, S=L, D=B, F=R, X=D; Shift+phím = ngược chiều (prime) — đối chiếu trực tiếp với DEFAULT_KEYMAP trong src/components/FacePad.tsx:43.
+- Cách đổi phím trong KeyMapEditor: bấm nút phím → "nhấn phím..." → chỉ a–z/0–9, trùng phím thì báo lỗi, Escape hủy, nút "Đặt lại mặc định".
+- Tính năng "Giải theo màu": tô 54 ô, ràng buộc tối đa 9 viên/màu (đếm x/9, công cụ Tẩy), 6 viên tâm quy định sơ đồ màu, nút "Giải" và "Áp dụng trạng thái đã tô lên khối 3D" — đối chiếu FaceletEditor.tsx và App.tsx:1099-1145.
+- Lưu ý độ dài lời giải beginner: dùng số đo THỰC TẾ từ việc 1 (avg ~140 nước, min 77 – max 194) thay vì con số ~130 ước lượng, kèm dẫn chứng tới file test.
+
+TEST THỰC ĐÃ CHẠY (kết quả thật):
+- npx vitest run tests/unit/saq-solver-check.test.ts → 6 passed (465ms), output console in đủ stats + thông báo lỗi tiếng Việt như trên.
+- npx vitest run (toàn bộ suite) → 14 files, 88/88 tests pass (710ms) — test mới không phá gì.
+- npx eslint tests/unit/saq-solver-check.test.ts → sạch.
+- npx tsc -p tsconfig.json --noEmit → sạch.
+
+Giới hạn 240s được đảm bảo. src/ và shared/ không đụng tới; thay đổi duy nhất: tests/unit/saq-solver-check.test.ts (mới) + README.md (sửa). Chưa commit.
+EXIT:0

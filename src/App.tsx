@@ -27,6 +27,7 @@ import {
 } from './api'
 import { SPEEDS, type Speed } from './cube3d/constants'
 import type { CubeSceneController } from './cube3d/CubeSceneController'
+import AlgorithmDemoMedia from './components/AlgorithmDemoMedia'
 import AlgorithmScrambleBar from './components/AlgorithmScrambleBar'
 import AxisDemoPanel from './components/AxisDemoPanel'
 import ControlBar from './components/ControlBar'
@@ -1348,6 +1349,17 @@ export default function App() {
                   {currentDemo.algorithm?.fingerTrick && (
                     <p className="muted">🖐️ {currentDemo.algorithm.fingerTrick}</p>
                   )}
+                  {currentDemo.algorithm &&
+                    (!currentStep.moves ||
+                      currentStep.moves.replace(/\s+/g, ' ') ===
+                        currentDemo.algorithm.notation.replace(/\s+/g, ' ')) && (
+                      <AlgorithmDemoMedia
+                        key={currentDemo.algorithm.id}
+                        algorithmId={currentDemo.algorithm.id}
+                        name={currentDemo.algorithm.name}
+                        notation={currentDemo.algorithm.notation}
+                      />
+                    )}
                 </div>
 
                 <div className="button-row">

@@ -1,0 +1,1689 @@
+[0m
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && wc -l src/*.* src/**/*.* shared/*.* 2>/dev/null | tail -40
+258 src/api.ts
+  1531 src/App.tsx
+    13 src/main.tsx
+    32 src/sound.ts
+     1 src/vite-env.d.ts
+    62 src/components/AlgorithmScrambleBar.tsx
+    85 src/components/AxisDemoPanel.tsx
+    46 src/components/ControlBar.tsx
+    91 src/components/CubeViewport.tsx
+   284 src/components/FaceletEditor.tsx
+   197 src/components/FacePad.tsx
+    72 src/components/GlossaryPopover.tsx
+   138 src/components/KeyMapEditor.tsx
+    51 src/components/StepIndicator.tsx
+   273 src/components/TimerDisplay.tsx
+    46 src/cube3d/constants.ts
+   706 src/cube3d/CubeSceneController.ts
+   256 src/pages/HistoryPage.tsx
+   892 src/solver/solve.ts
+  1397 src/styles/components.css
+    75 src/styles/global.css
+   559 src/styles/layout.css
+    25 src/styles/tokens.css
+   623 shared/cubeEngine.ts
+  1681 shared/curriculum.ts
+   364 shared/glossary.ts
+   172 shared/notation.ts
+   186 shared/scramble.ts
+   212 shared/stats.ts
+   435 shared/types.ts
+ 10763 total
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls -la && find src shared -maxdepth 3 -type f | sort && ls logs 2>/dev/null || true
+total 624
+drwxrwxr-x  21 tpine tpine   4096 Dec 16 08:28 .
+drwxrwxr-x   3 tpine tpine   4096 Dec 13 12:46 ..
+drwxrwxr-x   7 tpine tpine   4096 Dec 16 07:33 .git
+-rw-rw-r--   1 tpine tpine    268 Dec 13 15:31 .gitignore
+drwxrwxr-x   6 tpine tpine   4096 Dec 14 18:26 .hermes
+-rw-rw-r--   1 tpine tpine   4207 Dec 13 14:57 .phase2-check.mjs
+-rw-rw-r--   1 tpine tpine   2563 Dec 16 07:17 .saq-verify-sexy-move.md
+drwxrwxr-x   2 tpine tpine   4096 Dec 16 07:06 .verify-independent
+-rw-rw-r--   1 tpine tpine   1147 Dec 13 12:51 DECISIONS.md
+-rw-rw-r--   1 tpine tpine   4466 Dec 13 16:45 HUONG-DAN-SU-DUNG.md
+-rw-rw-r--   1 tpine tpine   3789 Dec 13 12:46 PROMPT_AGY.md
+-rw-rw-r--   1 tpine tpine   4253 Dec 13 12:52 PROMPT_OP_1.md
+-rw-rw-r--   1 tpine tpine   4145 Dec 13 13:04 PROMPT_OP_1F.md
+-rw-rw-r--   1 tpine tpine   4799 Dec 13 12:53 PROMPT_OP_2.md
+-rw-rw-r--   1 tpine tpine   5220 Dec 13 12:53 PROMPT_OP_3A.md
+-rw-rw-r--   1 tpine tpine   3715 Dec 13 12:53 PROMPT_OP_3B.md
+-rw-rw-r--   1 tpine tpine   6590 Dec 15 22:09 README.md
+-rw-r--r--   1 tpine tpine  51775 Dec 13 12:50 SPEC.md
+-rw-rw-r--   1 tpine tpine   2033 Dec 14 19:44 STATUS.md
+-rw-rw-r--   1 tpine tpine   6425 Dec 13 19:44 agent.md
+-rw-rw-r--   1 tpine tpine   3315 Dec 13 12:50 agy_plan.log
+-rw-rw-r--   1 tpine tpine   6494 Dec 14 19:45 checklist.md
+drwxrwxr-x   3 tpine tpine   4096 Dec 15 23:00 dist
+drwxrwxr-x   4 tpine tpine   4096 Dec 15 22:54 docs
+-rw-rw-r--   1 tpine tpine    742 Dec 14 11:48 eslint.config.js
+-rw-rw-r--   1 tpine tpine    662 Dec 13 14:43 index.html
+drwxrwxr-x   4 tpine tpine   4096 Dec 16 08:29 logs
+-rw-rw-r--   1 tpine tpine 217088 Dec 13 12:51 mwg_guidance.txt
+drwxrwxr-x 119 tpine tpine   4096 Dec 14 14:58 node_modules
+-rw-rw-r--   1 tpine tpine  11735 Dec 13 13:02 opencode_1.log
+-rw-rw-r--   1 tpine tpine  26853 Dec 13 13:14 opencode_1f.log
+-rw-rw-r--   1 tpine tpine  91384 Dec 14 14:56 package-lock.json
+-rw-rw-r--   1 tpine tpine   1744 Dec 14 23:52 package.json
+-rw-rw-r--   1 tpine tpine   1115 Dec 13 15:29 playwright.config.ts
+drwxrwxr-x   2 tpine tpine   4096 Dec 14 19:09 prompts
+drwxrwxr-x   2 tpine tpine   4096 Dec 14 23:53 scripts
+drwxrwxr-x   4 tpine tpine   4096 Dec 14 14:57 server
+drwxrwxr-x   2 tpine tpine   4096 Dec 13 13:41 shared
+drwxrwxr-x   9 tpine tpine   4096 Dec 15 21:45 src
+drwxrwxr-x   2 tpine tpine   4096 Dec 15 23:00 test-results
+drwxrwxr-x   5 tpine tpine   4096 Dec 13 18:24 tests
+drwxrwxr-x   2 tpine tpine   4096 Dec 15 21:36 tmp
+drwxrwxr-x   2 tpine tpine   4096 Dec 16 07:26 tools
+-rw-rw-r--   1 tpine tpine    351 Dec 13 18:25 tsconfig.json
+-rw-rw-r--   1 tpine tpine    527 Dec 13 15:05 tsconfig.server.json
+-rw-rw-r--   1 tpine tpine    465 Dec 13 13:07 tsconfig.shared.json
+-rwxrwxr-x   1 tpine tpine    416 Dec 14 12:18 verify.sh
+drwxrwxr-x   2 tpine tpine   4096 Dec 16 07:31 videos
+drwxrwxr-x   2 tpine tpine   4096 Dec 16 08:29 videos-gif
+drwxrwxr-x   4 tpine tpine   4096 Dec 16 07:24 videos-src
+-rw-rw-r--   1 tpine tpine    678 Dec 14 23:38 vite.config.ts
+-rw-rw-r--   1 tpine tpine    197 Dec 13 13:07 vitest.config.ts
+shared/cubeEngine.ts
+shared/curriculum.ts
+shared/glossary.ts
+shared/notation.ts
+shared/scramble.ts
+shared/stats.ts
+shared/types.ts
+src/api.ts
+src/App.tsx
+src/components/AlgorithmScrambleBar.tsx
+src/components/AxisDemoPanel.tsx
+src/components/ControlBar.tsx
+src/components/CubeViewport.tsx
+src/components/FaceletEditor.tsx
+src/components/FacePad.tsx
+src/components/GlossaryPopover.tsx
+src/components/KeyMapEditor.tsx
+src/components/StepIndicator.tsx
+src/components/TimerDisplay.tsx
+src/cube3d/constants.ts
+src/cube3d/CubeSceneController.ts
+src/main.tsx
+src/pages/HistoryPage.tsx
+src/solver/solve.ts
+src/sound.ts
+src/styles/components.css
+src/styles/global.css
+src/styles/layout.css
+src/styles/tokens.css
+src/vite-env.d.ts
+batch-check
+batch-manifest.json
+batch-progress.log
+batch-render
+opencode-batch28.log
+opencode-f1f3f2.log
+opencode-f2rework.log
+opencode-f4content.log
+opencode-f4explain.log
+opencode-layout.log
+opencode-prompt-batch28.md
+opencode-prompt-f1f3f2.md
+opencode-prompt-f2rework.md
+opencode-prompt-f4-content.md
+opencode-prompt-f4-explain.md
+opencode-prompt-layout.md
+opencode-prompt-three-video.md
+opencode-three-video.log
+saq-batch28-verify.log
+saq-batch28-verify.md
+saq-f1f3f2.log
+saq-f4.log
+saq-prompt-batch28-verify.md
+saq-prompt-f4.md
+saq-prompt-layout-review.md
+saq-prompt-three-verify-textonly.md
+saq-prompt-three-verify.md
+saq-prompt-video.md
+saq-prompt-video2.md
+saq-prompt-video3.md
+saq-prompt-video3b.md
+saq-prompt.md
+saq-three-verify-textonly.log
+saq-three-verify.log
+saq-video.log
+saq-video2.log
+saq-video3.log
+saq-video3b.log
+verify-sexy-move-independent.md
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead src/App.tsx [90m[limit=500][0m
+[0m→ [0mRead src/components/CubeViewport.tsx 
+[0m→ [0mRead src/styles/layout.css 
+[0m→ [0mRead src/components/AlgorithmScrambleBar.tsx 
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead src/App.tsx [90m[offset=900, limit=631][0m
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "ALGORITHMS\|algorithm\|Algorithm" src/App.tsx | head -100 && grep -n "cube-viewport\|lesson\|panel\|algorithm\|@media" src/styles/components.css | head -160
+30:import AlgorithmScrambleBar from './components/AlgorithmScrambleBar'
+57:  algorithm: string | null
+710:          algorithm: current.algorithm,
+803:        algorithm: null,
+1267:                <AlgorithmScrambleBar
+1268:                  algorithm={currentDemo.notation}
+1348:                  {currentDemo.algorithm?.fingerTrick && (
+1349:                    <p className="muted">🖐️ {currentDemo.algorithm.fingerTrick}</p>
+110:.cube-viewport-wrap {
+116:.cube-viewport {
+127:.cube-viewport canvas {
+133:.cube-viewport-error {
+187:/* Side panel, fields & text                                                   */
+190:.panel {
+200:.panel h2 {
+204:.panel p {
+237:/* Scramble / algorithm bar                                                    */
+240:.algorithm-scramble-bar {
+247:.algorithm-block {
+271:.algorithm-row {
+550:.lesson-stage-list {
+556:.lesson-stage h3 {
+564:.lesson-grid {
+571:.lesson-card {
+586:.lesson-card:hover {
+590:.lesson-card.active {
+595:.lesson-card-order {
+601:.lesson-card-title {
+607:.lesson-card-meta {
+612:.lesson-detail {
+620:.lesson-step-tabs {
+626:.lesson-step-tab {
+637:.lesson-step-tab:hover {
+641:.lesson-step-tab.active {
+647:.lesson-step-body {
+654:.lesson-step-body h3 {
+659:.lesson-step-body p {
+664:.lesson-step-body .tip-text {
+677:.glossary-panel {
+692:@media (max-width: 640px) {
+693:  .glossary-panel {
+745:.lesson-card:focus-visible,
+746:.lesson-step-tab:focus-visible,
+756:@media (max-width: 640px) {
+757:  .cube-viewport {
+788:  .lesson-grid {
+1037:@media (max-width: 640px) {
+1043:@media (hover: none) {
+1049:@media (prefers-reduced-motion: reduce) {
+1364:.color-solver-panel {
+1393:@media (max-width: 720px) {
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "ALGORITHMS\|export interface Algorithm\|id: '" shared/curriculum.ts | head -80 && ls videos | head -40 && ls videos-gif | head -5 && du -sh videos videos-gif
+57:export const ALGORITHMS: readonly Algorithm[] = [
+59:    id: 'algo-notation-demo',
+74:    id: 'algo-right-hand',
+89:    id: 'algo-left-hand',
+104:    id: 'algo-cross-flip',
+119:    id: 'algo-cross-land',
+134:    id: 'algo-second-layer-right',
+149:    id: 'algo-second-layer-left',
+164:    id: 'algo-yellow-cross',
+179:    id: 'algo-oll-cross-l',
+194:    id: 'algo-oll-cross-dot',
+209:    id: 'algo-sune',
+224:    id: 'algo-antisune',
+239:    id: 'algo-oll-h',
+254:    id: 'algo-oll-pi',
+269:    id: 'algo-oll-u',
+284:    id: 'algo-oll-t',
+299:    id: 'algo-oll-l',
+314:    id: 'algo-niklas',
+329:    id: 'algo-final-corners',
+344:    id: 'algo-f2l-pair-1',
+359:    id: 'algo-f2l-pair-2',
+374:    id: 'algo-f2l-pair-3',
+389:    id: 'algo-t-perm',
+404:    id: 'algo-y-perm',
+419:    id: 'algo-ua-perm',
+434:    id: 'algo-ub-perm',
+449:    id: 'algo-h-perm',
+464:    id: 'algo-z-perm',
+480:export const ALGORITHMS_BY_ID: ReadonlyMap<string, Algorithm> = new Map(
+481:  ALGORITHMS.map((algorithm) => [algorithm.id, algorithm]),
+485:  return ALGORITHMS_BY_ID.get(id);
+494:    id: 'basic-1-notation',
+508:        id: 'basic-1-step-1',
+515:        id: 'basic-1-step-2',
+524:        id: 'basic-1-step-3',
+538:        id: 'basic-1-quiz-1',
+550:        id: 'basic-1-quiz-2',
+561:    id: 'basic-2-white-cross',
+575:        id: 'basic-2-step-1',
+582:        id: 'basic-2-step-2',
+590:        id: 'basic-2-step-3',
+605:        id: 'basic-2-quiz-1',
+617:        id: 'basic-2-quiz-2',
+633:    id: 'basic-3-first-corners',
+647:        id: 'basic-3-step-1',
+653:        id: 'basic-3-step-2',
+661:        id: 'basic-3-step-3',
+675:        id: 'basic-3-quiz-1',
+682:        id: 'basic-3-quiz-2',
+693:    id: 'basic-4-second-edges',
+707:        id: 'basic-4-step-1',
+713:        id: 'basic-4-step-2',
+721:        id: 'basic-4-step-3',
+735:        id: 'basic-4-quiz-1',
+747:        id: 'basic-4-quiz-2',
+763:    id: 'basic-5-yellow-cross',
+777:        id: 'basic-5-step-1',
+783:        id: 'basic-5-step-2',
+791:        id: 'basic-5-step-3',
+804:        id: 'basic-5-quiz-1',
+811:        id: 'basic-5-quiz-2',
+822:    id: 'basic-6-yellow-align',
+836:        id: 'basic-6-step-1',
+844:        id: 'basic-6-step-2',
+852:        id: 'basic-6-step-3',
+865:        id: 'basic-6-quiz-1',
+877:        id: 'basic-6-quiz-2',
+893:    id: 'basic-7-final-solve',
+907:        id: 'basic-7-step-1',
+913:        id: 'basic-7-step-2',
+921:        id: 'basic-7-step-3',
+935:        id: 'basic-7-quiz-1',
+942:        id: 'basic-7-quiz-2',
+953:    id: 'inter-1-finger-tricks',
+967:        id: 'inter-1-step-1',
+973:        id: 'inter-1-step-2',
+981:        id: 'inter-1-step-3',
+995:        id: 'inter-1-quiz-1',
+1002:        id: 'inter-1-quiz-2',
+algo-antisune.mp4
+algo-cross-flip.mp4
+algo-cross-land.mp4
+algo-f2l-pair-1.mp4
+algo-f2l-pair-2.mp4
+algo-f2l-pair-3.mp4
+algo-final-corners.mp4
+algo-h-perm.mp4
+algo-left-hand.mp4
+algo-niklas.mp4
+algo-notation-demo.mp4
+algo-oll-cross-dot.mp4
+algo-oll-cross-l.mp4
+algo-oll-h.mp4
+algo-oll-l.mp4
+algo-oll-pi.mp4
+algo-oll-t.mp4
+algo-oll-u.mp4
+algo-right-hand.mp4
+algo-second-layer-left.mp4
+algo-second-layer-right.mp4
+algo-sune.mp4
+algo-t-perm.mp4
+algo-ua-perm.mp4
+algo-ub-perm.mp4
+algo-y-perm.mp4
+algo-yellow-cross.mp4
+algo-z-perm.mp4
+sexy-move.mp4
+algo-antisune-slow025.gif
+algo-cross-flip-slow025.gif
+algo-cross-land-slow025.gif
+algo-f2l-pair-1-slow025.gif
+algo-f2l-pair-2-slow025.gif
+90M	videos
+112M	videos-gif
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '1,110p' shared/curriculum.ts && grep -n "getStepDemo\|algorithmId\|algorithm:" shared/curriculum.ts | head -100 && sed -n '1630,1681p' shared/curriculum.ts
+/**
+ * shared/curriculum.ts
+ *
+ * Giáo trình 16 bài (7 Cơ bản + 5 Trung cấp + 4 Nâng cao) và thư viện thuật toán
+ * dùng cho Demo 3D, Drill và kiểm chứng tự động.
+ *
+ * Mỗi thuật toán khai báo `setupMoves` + `notation` + `expectedCheck`. Quy ước:
+ *  - Với thuật toán giải một thế cụ thể, `setupMoves` là nghịch đảo của `notation`
+ *    (đưa khối từ solved về đúng thế bài toán), sau đó chạy `notation`.
+ *  - Không gán `solved` cho thuật toán chỉ định hướng/hoán vị tầng cuối; dùng
+ *    `yellowFace`, `preservesOll` hoặc `preservesFirstTwoLayers` đúng bản chất.
+ *  - Mọi entry đều phải pass `runAlgorithmCheck` trong unit test.
+ */
+
+import type {
+  Algorithm,
+  AlgorithmCheck,
+  Lesson,
+  LessonStep,
+  Stage,
+} from './types.js';
+import { invertAlgorithm, parseMoves } from './notation.js';
+
+/**
+ * Step có thêm gợi ý kiểm tra `hint` (field tuỳ chọn, bổ sung — không đổi shape cũ).
+ * Khai báo cục bộ để không phải sửa shared/types.ts dùng chung.
+ */
+export type CurriculumStep = LessonStep & { readonly hint?: string };
+
+/** Lesson với step mang thêm `hint`; vẫn gán được cho `Lesson` ở nơi khác. */
+export type CurriculumLesson = Omit<Lesson, 'steps'> & {
+  readonly steps: readonly CurriculumStep[];
+};
+
+/** setupMoves = nghịch đảo chính xác của notation (thế bài toán chuẩn). */
+function inverseSetup(notation: string): string {
+  return invertAlgorithm(notation);
+}
+
+const check = {
+  solved: { kind: 'solved' } as const,
+  whiteCross: { kind: 'whiteCross' } as const,
+  firstLayer: { kind: 'firstLayer' } as const,
+  firstTwoLayers: { kind: 'firstTwoLayers' } as const,
+  yellowCross: { kind: 'yellowCross' } as const,
+  yellowFace: { kind: 'yellowFace' } as const,
+  preservesFirstTwoLayers: { kind: 'preservesFirstTwoLayers' } as const,
+  preservesOll: { kind: 'preservesOll' } as const,
+  notSolved: { kind: 'notSolved' } as const,
+  order: (value: number): AlgorithmCheck => ({ kind: 'order', value }),
+} satisfies Record<string, AlgorithmCheck | ((value: number) => AlgorithmCheck)>;
+
+/* -------------------------------------------------------------------------- */
+/*                              Thư viện thuật toán                            */
+/* -------------------------------------------------------------------------- */
+
+export const ALGORITHMS: readonly Algorithm[] = [
+  {
+    id: 'algo-notation-demo',
+    name: 'Chuỗi minh hoạ ký hiệu',
+    englishName: 'Notation demo',
+    category: 'demo',
+    notation: "R R' U U' F F' L L' D D' B B' R2",
+    setupMoves: '',
+    expectedCheck: check.order(2),
+    order: 2,
+    fingerTrick: 'Xoay chậm từng mặt, nhìn kỹ chiều mũi tên trước khi xoay.',
+    description: "Minh hoạ từng mặt và cặp bước thuận–ngược triệt tiêu nhau; kết thúc bằng R2 để thấy xoay 180°. Phân rã: 6 cặp bước thuận–ngược (R R', U U', ...) triệt tiêu nhau, kết bằng R2.",
+    lessonIds: ['basic-1-notation'],
+    difficulty: 1,
+    tags: ['notation', 'demo'],
+  },
+  {
+    id: 'algo-right-hand',
+    name: 'Tay phải (Right Trigger)',
+    englishName: 'Right trigger',
+    category: 'trigger',
+    notation: "R U R' U'",
+    setupMoves: '',
+    expectedCheck: check.order(6),
+    order: 6,
+    fingerTrick: 'Ngón trỏ phải đẩy U, cổ tay phải xoay R, rồi đẩy U\' và R\'.',
+    description: "Cụm 4 bước quan trọng nhất của Rubik. Lặp 6 lần sẽ đưa khối về trạng thái ban đầu. Phân rã: R mở đường → U đưa viên → R' hạ → U' trả lại.",
+    lessonIds: ['basic-3-first-corners', 'inter-1-finger-tricks', 'inter-3-lookahead', 'inter-5-common-mistakes'],
+    difficulty: 1,
+    tags: ['trigger', 'finger-trick'],
+  },
+  {
+    id: 'algo-left-hand',
+    name: 'Tay trái (Left Trigger)',
+    englishName: 'Left trigger',
+    category: 'trigger',
+    notation: "L' U' L U",
+    setupMoves: '',
+    expectedCheck: check.order(6),
+    order: 6,
+    fingerTrick: 'Ngón trỏ trái đẩy U\', cổ tay trái xoay L\'.',
+    description: "Bản đối xứng của Tay phải, giúp giải bên trái mà không cần xoay cả khối. Cũng có bậc 6. Phân rã: L' mở đường → U' đưa viên → L hạ → U trả lại.",
+    lessonIds: ['basic-3-first-corners', 'inter-1-finger-tricks', 'inter-4-efficiency'],
+    difficulty: 1,
+    tags: ['trigger', 'finger-trick'],
+  },
+  {
+    id: 'algo-cross-flip',
+    name: 'Lật cạnh trắng xuống chữ thập',
+    englishName: 'Cross edge flip',
+    category: 'cross',
+    notation: "F' U L' U'",
+    setupMoves: inverseSetup("F' U L' U'"),
+    expectedCheck: check.whiteCross,
+520:        algorithmId: 'algo-notation-demo',
+557:    algorithmIds: ['algo-notation-demo'],
+586:        algorithmId: 'algo-cross-flip',
+594:        algorithmId: 'algo-cross-land',
+629:    algorithmIds: ['algo-cross-flip', 'algo-cross-land'],
+657:        algorithmId: 'algo-right-hand',
+665:        algorithmId: 'algo-left-hand',
+689:    algorithmIds: ['algo-right-hand', 'algo-left-hand'],
+717:        algorithmId: 'algo-second-layer-right',
+725:        algorithmId: 'algo-second-layer-left',
+759:    algorithmIds: ['algo-second-layer-right', 'algo-second-layer-left'],
+787:        algorithmId: 'algo-yellow-cross',
+818:    algorithmIds: ['algo-yellow-cross'],
+840:        algorithmId: 'algo-sune',
+848:        algorithmId: 'algo-niklas',
+889:    algorithmIds: ['algo-sune', 'algo-niklas'],
+917:        algorithmId: 'algo-final-corners',
+949:    algorithmIds: ['algo-final-corners'],
+977:        algorithmId: 'algo-right-hand',
+985:        algorithmId: 'algo-left-hand',
+1014:    algorithmIds: ['algo-right-hand', 'algo-left-hand'],
+1042:        algorithmId: 'algo-f2l-pair-1',
+1049:        algorithmId: 'algo-f2l-pair-2',
+1057:        algorithmId: 'algo-f2l-pair-3',
+1091:    algorithmIds: ['algo-f2l-pair-1', 'algo-f2l-pair-2', 'algo-f2l-pair-3'],
+1119:        algorithmId: 'algo-right-hand',
+1160:    algorithmIds: ['algo-right-hand'],
+1188:        algorithmId: 'algo-left-hand',
+1196:        algorithmId: 'algo-right-hand',
+1230:    algorithmIds: ['algo-left-hand', 'algo-right-hand'],
+1252:        algorithmId: 'algo-final-corners',
+1259:        algorithmId: 'algo-right-hand',
+1294:    algorithmIds: ['algo-final-corners', 'algo-right-hand'],
+1316:        algorithmId: 'algo-right-hand',
+1329:        algorithmId: 'algo-sune',
+1359:    algorithmIds: ['algo-right-hand', 'algo-sune'],
+1387:        algorithmId: 'algo-cross-flip',
+1395:        algorithmId: 'algo-cross-land',
+1419:    algorithmIds: ['algo-cross-flip', 'algo-cross-land'],
+1441:        algorithmId: 'algo-yellow-cross',
+1449:        algorithmId: 'algo-oll-cross-l',
+1456:        algorithmId: 'algo-sune',
+1463:        algorithmId: 'algo-oll-cross-dot',
+1488:    algorithmIds: [
+1528:        algorithmId: 'algo-t-perm',
+1536:        algorithmId: 'algo-ua-perm',
+1543:        algorithmId: 'algo-h-perm',
+1578:    algorithmIds: [
+1614:export function lessonsForAlgorithm(algorithmId: string): readonly Lesson[] {
+1615:  return LESSONS.filter((lesson) => lesson.algorithmIds.includes(algorithmId));
+1626:  readonly algorithm: Algorithm | null;
+1630:/** Move tường minh của chính bước: `moves` thắng; không fallback `lesson.algorithmIds[0]`. */
+1633:  return (step.algorithmId ? ALGORITHMS_BY_ID.get(step.algorithmId)?.notation : undefined) ?? '';
+1636:export function getStepDemo(lesson: Lesson, stepIndex: number): StepDemo {
+1638:    return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false };
+1642:  if (!step) return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false };
+1647:      algorithm: step.algorithmId ? (getAlgorithmById(step.algorithmId) ?? null) : null,
+1651:  const algo = step.algorithmId ? getAlgorithmById(step.algorithmId) : undefined;
+1656:      algorithm: algo,
+1660:  return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false }; // TEXT step
+/** Move tường minh của chính bước: `moves` thắng; không fallback `lesson.algorithmIds[0]`. */
+export function stepExplicitMoves(step: LessonStep): string {
+  if (step.moves?.trim()) return step.moves;
+  return (step.algorithmId ? ALGORITHMS_BY_ID.get(step.algorithmId)?.notation : undefined) ?? '';
+}
+
+export function getStepDemo(lesson: Lesson, stepIndex: number): StepDemo {
+  if (lesson.steps.length === 0) {
+    return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false };
+  }
+  const i = Math.max(0, Math.min(Math.trunc(stepIndex) || 0, lesson.steps.length - 1));
+  const step = lesson.steps[i];
+  if (!step) return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false };
+  if (step.moves?.trim()) {
+    return {
+      notation: step.moves,
+      setupMoves: '',
+      algorithm: step.algorithmId ? (getAlgorithmById(step.algorithmId) ?? null) : null,
+      hasExplicitMoves: parseMoves(step.moves).length > 0,
+    };
+  }
+  const algo = step.algorithmId ? getAlgorithmById(step.algorithmId) : undefined;
+  if (algo) {
+    return {
+      notation: algo.notation,
+      setupMoves: algo.setupMoves,
+      algorithm: algo,
+      hasExplicitMoves: parseMoves(algo.notation).length > 0,
+    };
+  }
+  return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false }; // TEXT step
+}
+
+/**
+ * Chỉ số resume: quét ngược từ chỉ số đã lưu (đã clamp), bước tường minh gần nhất thắng.
+ * Không ghi ngược lên server — caller chỉ dùng để hiển thị.
+ */
+export function resolveResumeStepIndex(lesson: Lesson, saved: number): number {
+  if (lesson.steps.length === 0) return 0;
+  const n = Number.isFinite(saved) ? Math.trunc(saved) : 0;
+  const clamped = Math.max(0, Math.min(n, lesson.steps.length - 1));
+  for (let i = clamped; i >= 0; i -= 1) {
+    const step = lesson.steps[i];
+    if (!step) continue;
+    try {
+      if (parseMoves(stepExplicitMoves(step)).length > 0) return i;
+    } catch {
+      // Invalid notation trong dữ liệu coi như bước không-move; test curriculum guard dữ liệu thật.
+    }
+  }
+  return 0;
+}
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '90,210p' src/styles/components.css && sed -n '236,300p' src/styles/components.css && sed -n '540,680p' src/styles/components.css && sed -n '750,810p' src/styles/components.css && sed -n '1,80p' src/styles/tokens.css && sed -n '1,80p' src/styles/global.css
+.button:disabled,
+.control-bar button:disabled,
+.face-move-grid button:disabled,
+.move-chip:disabled,
+.step-dot:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Cube viewport                                                               */
+/* -------------------------------------------------------------------------- */
+
+.cube-viewport-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cube-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 52vh, 540px);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 35%, var(--bg-color) 0%, var(--surface-secondary) 82%);
+  touch-action: none;
+}
+
+.cube-viewport canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cube-viewport-error {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Control bar                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.speed-group {
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-secondary);
+}
+
+.speed-button {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-button:hover:not(:disabled) {
+  background: var(--bg-color);
+}
+
+.speed-button.active {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Side panel, fields & text                                                   */
+/* -------------------------------------------------------------------------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-color);
+}
+
+.panel h2 {
+  font-size: 1.1rem;
+}
+
+.panel p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.field {
+  display: flex;
+/* -------------------------------------------------------------------------- */
+/* Scramble / algorithm bar                                                    */
+/* -------------------------------------------------------------------------- */
+
+.algorithm-scramble-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.scramble-row,
+.algorithm-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.row-label {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.scramble-row code {
+  padding: 0.5rem 0.6rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+}
+
+.algorithm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.move-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  transition: var(--transition-base);
+}
+
+.move-chip:hover:not(:disabled) {
+  border-color: var(--primary-color);
+}
+
+.move-chip.done {
+  border-color: var(--success-text);
+  color: var(--success-text);
+  background: var(--surface-color);
+}
+
+.move-chip.active {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.label-toggle input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--primary-color);
+}
+
+.lesson-stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lesson-stage h3 {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-height: 64px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  text-align: left;
+  transition: var(--transition-base);
+}
+
+.lesson-card:hover {
+  border-color: var(--primary-color);
+}
+
+.lesson-card.active {
+  border-color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--bg-color));
+}
+
+.lesson-card-order {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.lesson-card-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lesson-card-meta {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.lesson-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.lesson-step-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lesson-step-tab {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.lesson-step-tab:hover {
+  border-color: var(--primary-color);
+}
+
+.lesson-step-tab.active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.lesson-step-body {
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+}
+
+.lesson-step-body h3 {
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.lesson-step-body p {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.lesson-step-body .tip-text {
+  margin-top: 0.5rem;
+  color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Glossary popover                                                            */
+/* -------------------------------------------------------------------------- */
+
+.glossary-wrap {
+  position: relative;
+}
+
+.glossary-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.4rem);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 5 — Mobile polish                                                    */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .cube-viewport {
+    height: clamp(240px, 37vh, 300px);
+  }
+
+  .control-bar {
+    gap: 0.4rem;
+  }
+
+  .speed-group {
+    flex: 1;
+  }
+
+  .speed-button {
+    flex: 1;
+    min-width: 44px;
+  }
+
+  .learn-controls .control-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .learn-controls .control-group .button {
+    width: 100%;
+  }
+
+  .learn-tools {
+    align-items: stretch;
+  }
+
+  .lesson-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* FacePad, cube hint, face legend & home cube (Plan 1-4, Owners B/C)         */
+/* -------------------------------------------------------------------------- */
+
+/* Màu mặt khớp WCA_COLORS trong src/cube3d/constants.ts (đặt lại inline từ
+   FacePad cho tile; khai báo ở đây để legend thuần CSS cũng có màu). */
+.face-u {
+  --face-color: #facc15;
+}
+
+.face-d {
+  --face-color: #f8fafc;
+}
+
+.face-l {
+  --face-color: #f97316;
+}
+
+/* Design tokens */
+:root {
+  color-scheme: light dark;
+  --color-u: #FACC15; /* Yellow */
+  --color-d: #F8FAFC; /* White */
+  --color-f: #16A34A; /* Green */
+  --color-b: #2563EB; /* Blue */
+  --color-r: #DC2626; /* Red */
+  --color-l: #F97316; /* Orange */
+}
+
+/* WCA color utilities */
+.color-u { background-color: var(--color-u); }
+.color-d { background-color: var(--color-d); }
+.color-f { background-color: var(--color-f); }
+.color-b { background-color: var(--color-b); }
+.color-r { background-color: var(--color-r); }
+.color-l { background-color: var(--color-l); }
+
+/* Semantic color helpers */
+.color-yellow { background-color: var(--color-u); }
+.color-white { background-color: var(--color-d); }
+.color-green { background-color: var(--color-f); }
+.color-blue { background-color: var(--color-b); }
+.color-red { background-color: var(--color-r); }
+.color-orange { background-color: var(--color-l); }:root {
+  --bg-color: #ffffff;
+  --surface-color: #f3f4f6;
+  --surface-secondary: #e5e7eb;
+  --text-primary: #1f2937;
+  --text-secondary: #4b5563;
+  --text-accent: #dc2626;
+  --primary-color: #dc2626;
+  --primary-hover: #b91c1c;
+  --accent-color: #f97316;
+  --success-color: #10b981;
+  --success-strong: #047857;
+  --success-text: #047857;
+  --warning-color: #f59e0b;
+  --error-color: #dc2626;
+  --border-color: #d1d5db;
+  --focus-ring: #dc2626;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --transition-base: 150ms ease-in-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #111827;
+    --surface-color: #1f2937;
+    --surface-secondary: #374151;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --border-color: #4b5563;
+    --success-text: #10b981;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -n '650,910p' src/App.tsx
+(token: string) => {
+      if (busyRef.current) return
+      if (route === 'timer' && pendingResult) return
+      if (route === 'learn' && !freeCube) {
+        setIsPlaying(false)
+        if (token === learnMoves[moveIndex]?.token) {
+          advanceMove()
+          return
+        }
+        setFreeCube(true)
+        void runMoves([token])
+        return
+      }
+      void runMoves([token])
+    },
+    [advanceMove, freeCube, learnMoves, moveIndex, pendingResult, route, runMoves, timerRunning],
+  )
+
+  // Phím U/D/L/R/F/B (hoa thường) xoay mặt; chỉ chặn phím khi đã chắc chắn xoay được.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+
+      const target = event.target
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || target.isContentEditable) {
+          return
+        }
+      }
+
+      const token = moveForKey(event.key, keymap, event.shiftKey)
+      if (!token) return
+      if (route === 'history') return
+      if (busyRef.current) return
+
+      event.preventDefault()
+      handleFaceMove(token)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleFaceMove, keymap])
+
+  /** Trả true khi POST đã được server xác nhận; false khi lỗi/đang lưu. */
+  const saveSolve = useCallback(
+    async (status: SolveStatus): Promise<boolean> => {
+      const current = pendingResult
+      if (!current) return false
+      if (savingIdRef.current !== null) return false
+
+      savingIdRef.current = current.clientId
+      setSavingSolve(true)
+      setSaveMessage(null)
+      try {
+        await postSolve({
+          timeMs: current.timeMs,
+          status,
+          scramble: current.scramble,
+          algorithm: current.algorithm,
+          clientId: current.clientId,
+        })
+        // Chỉ xóa đúng lượt vừa lưu; nếu bé đã kịp tạo lượt mới thì giữ nguyên.
+        setPendingResult((prev) => (prev?.clientId === current.clientId ? null : prev))
+        setSaveMessage(
+          status === 'plus2'
+            ? 'Đã lưu lượt giải với +2 giây.'
+            : status === 'dnf'
+              ? 'Đã lưu lượt DNF.'
+              : 'Đã lưu lượt giải.',
+        )
+        await refreshStats()
+        return true
+      } catch (cause) {
+        setSaveMessage(cause instanceof Error ? cause.message : 'Không lưu được lượt giải.')
+        return false
+      } finally {
+        savingIdRef.current = null
+        setSavingSolve(false)
+      }
+    },
+    [pendingResult, refreshStats],
+  )
+
+  const discardPendingResult = useCallback(() => {
+    setPendingResult(null)
+    setSaveMessage('Đã bỏ lượt — không lưu vào lịch sử.')
+  }, [])
+
+  const navigate = useCallback(
+    (next: Route) => {
+      if (busyRef.current || next === route) return
+
+      const proceed = () => {
+        setIsPlaying(false)
+        setTimerRunning(false)
+        if (next === 'home') {
+          jobRef.current += 1
+          busyRef.current = false
+          setBusy(false)
+          engineRef.current.reset()
+          controllerRef.current?.reset()
+          setStateString(SOLVED_STATE_STRING)
+          setTimerScramble('')
+          setFreeCube(false)
+          setTimerRunning(false)
+          setSynced(true)
+        }
+        if (next === 'learn') {
+          applyLessonStep(currentLesson, lessonStepIndex)
+        }
+        if (next === 'freeplay') {
+          jobRef.current += 1
+          busyRef.current = false
+          setBusy(false)
+          engineRef.current.reset()
+          controllerRef.current?.reset()
+          setStateString(SOLVED_STATE_STRING)
+          setFreeCube(false)
+          setSynced(true)
+        }
+        setRoute(next)
+      }
+
+      // Rời trang khi còn kết quả chưa lưu: chỉ đi tiếp khi server đã nhận.
+      if (pendingResult) {
+        void saveSolve('ok').then((saved) => {
+          if (saved) proceed()
+        })
+      } else {
+        proceed()
+      }
+    },
+    [applyLessonStep, currentLesson, lessonStepIndex, pendingResult, route, saveSolve],
+  )
+
+  const handleTimerStop = useCallback(
+    (elapsedMs: number) => {
+      setTimerRunning(false)
+      if (soundEnabled) playChime()
+      setSaveMessage(null)
+
+      let scrambleToSave = timerScramble.trim()
+      if (scrambleToSave.split(/\s+/).filter(Boolean).length !== 20) {
+        scrambleToSave = generateScramble()
+        setTimerScramble(scrambleToSave)
+      }
+
+      setPendingResult({
+        clientId: crypto.randomUUID(),
+        timeMs: Math.max(1, Math.round(elapsedMs)),
+        scramble: scrambleToSave,
+        algorithm: null,
+      })
+    },
+    [soundEnabled, timerScramble],
+  )
+
+  /** Chặn lượt mới khi lượt trước chưa lưu; sau đó sinh scramble mới và đánh dấu đang bấm giờ. */
+  const handleTimerStart = useCallback(() => {
+    if (pendingResult) return
+    prepareTimerScramble()
+    setTimerRunning(true)
+  }, [pendingResult, prepareTimerScramble])
+
+  const dismissGuide = useCallback(() => {
+    setGuideDismissed(true)
+    updateAppState('guide_dismissed', true)
+  }, [updateAppState])
+
+  const handleSoundToggle = useCallback(() => {
+    const next = !soundEnabled
+    setSoundEnabled(next)
+    if (next) playChime()
+    updateAppState('sound_enabled', next)
+  }, [soundEnabled, updateAppState])
+
+  const handleSpeedChange = useCallback(
+    (next: Speed) => {
+      setSpeed(next)
+      updateAppState('animation_speed', next)
+    },
+    [updateAppState],
+  )
+
+  const handleFaceLabelsToggle = useCallback(() => {
+    const next = !effectiveFaceLabels
+    setShowFaceLabels(next)
+    setFaceLabelsTouched(true)
+    updateAppState('show_face_labels', next)
+  }, [effectiveFaceLabels, updateAppState])
+
+  const selectLesson = useCallback(
+    (lessonId: string) => {
+      const lesson = LESSONS_BY_ID.get(lessonId)
+      if (!lesson) return
+      loadLesson(
+        lesson,
+        resolveResumeStepIndex(lesson, progressMap[lesson.id]?.stepIndex ?? 0),
+      )
+    },
+    [loadLesson, progressMap],
+  )
+
+  const selectLessonStep = useCallback(
+    (index: number) => {
+      const lesson = currentLesson
+      const clamped = Math.max(0, Math.min(index, lesson.steps.length - 1))
+      applyLessonStep(lesson, clamped)
+
+      const completed = clamped >= lesson.steps.length - 1
+      setProgressMap((prev) => ({
+        ...prev,
+        [lesson.id]: {
+          profileId: prev[lesson.id]?.profileId ?? 1,
+          lessonId: lesson.id,
+          // Server upsert luôn giữ MAX (upsertProgress trong server/db.ts):
+          // local cũng không được tụt, nếu không card bài học sẽ quay về
+          // "Bước 1" sau khi bấm Bước trước hoặc reload.
+          stepIndex: Math.max(clamped, prev[lesson.id]?.stepIndex ?? 0),
+          completed: (prev[lesson.id]?.completed ?? false) || completed,
+          updatedAt: prev[lesson.id]?.updatedAt ?? null,
+        },
+      }))
+      void putProgress({ lessonId: lesson.id, stepIndex: clamped, completed }).catch((cause) =>
+        console.warn('Không lưu được tiến độ:', cause),
+      )
+      void queueStatePut('last_lesson_id', lesson.id)
+    },
+    [applyLessonStep, currentLesson, queueStatePut],
+  )
+
+  const viewport = (
+    <CubeViewport
+      stateString={stateString}
+      speed={speed}
+      reducedMotion={reducedMotion}
+      showFaceLabels={effectiveFaceLabels}
+      controllerRef={controllerRef}
+      label={
+        route === 'learn'
+          ? 'Khối Rubik 3D bài học'
+          : route === 'timer'
+            ? 'Khối Rubik 3D bấm giờ'
+            : route === 'freeplay'
+              ? 'Khối Rubik 3D chơi tự do'
+              : 'Khối Rubik 3D'
+      }
+    />
+  )
+
+  const cubeHint = (
+    <div className="cube-hint">
+      <span className="cube-hint-chip">🖐️ Kéo khối: nhìn quanh</span>
+      <span className="cube-hint-chip">↻ Bấm nút mặt: xoay mặt đó</span>
+      <span className="cube-hint-chip">🎲 Ngẫu nhiên: tráo khối mới</span>
+      <button
+        type="button"
+        className="button cube-hint-reset"
+        aria-label="Nhìn lại khối Rubik"
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -rn "sexy-move\|videos/\|videos-gif\|<video" src shared index.html vite.config.ts package.json 2>/dev/null; find videos-src -maxdepth 2 -type f | head -30; ls -la videos-gif | head -8; du -h videos/*.mp4 | sort -h | tail -5; du -h videos-gif/*.gif | sort -h | tail -5
+videos-src/rubik-algo/AGENTS.md
+videos-src/rubik-algo/cube-model.js
+videos-src/rubik-algo/hyperframes.json
+videos-src/rubik-algo/facelet-states.txt
+videos-src/rubik-algo/meta.json
+videos-src/rubik-algo/CLAUDE.md
+videos-src/rubik-algo/pose-model.js
+videos-src/rubik-algo/cube3d.js
+videos-src/rubik-algo/package.json
+videos-src/rubik-algo/facelet-data.js
+videos-src/rubik-algo/index.html
+total 134824
+drwxrwxr-x  2 tpine tpine     4096 Dec 16 08:29 .
+drwxrwxr-x 21 tpine tpine     4096 Dec 16 08:28 ..
+-rw-rw-r--  1 tpine tpine 14354395 Dec 16 08:28 algo-antisune-slow025.gif
+-rw-rw-r--  1 tpine tpine  8677486 Dec 16 08:29 algo-cross-flip-slow025.gif
+-rw-rw-r--  1 tpine tpine  7710824 Dec 16 08:29 algo-cross-land-slow025.gif
+-rw-rw-r--  1 tpine tpine  6964562 Dec 16 08:29 algo-f2l-pair-1-slow025.gif
+-rw-rw-r--  1 tpine tpine  6939274 Dec 16 08:29 algo-f2l-pair-2-slow025.gif
+4.6M	videos/algo-ua-perm.mp4
+4.6M	videos/algo-ub-perm.mp4
+5.2M	videos/algo-oll-cross-dot.mp4
+5.8M	videos/algo-t-perm.mp4
+7.0M	videos/algo-y-perm.mp4
+12M	videos-gif/algo-h-perm-slow025.gif
+14M	videos-gif/algo-antisune-slow025.gif
+14M	videos-gif/algo-niklas-slow025.gif
+21M	videos-gif/algo-notation-demo-slow025.gif
+24M	videos-gif/algo-oll-cross-dot-slow025.gif
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && cat src/components/AxisDemoPanel.tsx && grep -n "axis-demo\|axisDemo\|learn-workspace\|learn-panel\|details\|collapsible\|media" src/styles/components.css src/styles/layout.css src/App.tsx
+import { useState, type CSSProperties } from 'react'
+import { WCA_COLORS } from '../cube3d/constants'
+import type { FaceMoveToken } from './FacePad'
+
+type AxisFace = 'U' | 'F' | 'L' | 'R' | 'D' | 'B'
+
+interface AxisDemoItem {
+  readonly face: AxisFace
+  /** Tên mặt theo góc nhìn, dùng trong nhãn đọc màn hình. */
+  readonly name: string
+  /** Góc nhìn để xác định chiều kim đồng hồ của mặt đó. */
+  readonly viewpoint: string
+}
+
+/** Đúng thứ tự yêu cầu: U, F, L, R, D, B. */
+const AXIS_DEMO_ITEMS: readonly AxisDemoItem[] = [
+  { face: 'U', name: 'mặt trên', viewpoint: 'nhìn từ trên' },
+  { face: 'F', name: 'mặt trước', viewpoint: 'nhìn từ phía trước' },
+  { face: 'L', name: 'mặt trái', viewpoint: 'nhìn từ bên trái' },
+  { face: 'R', name: 'mặt phải', viewpoint: 'nhìn từ bên phải' },
+  { face: 'D', name: 'mặt dưới', viewpoint: 'nhìn từ dưới' },
+  { face: 'B', name: 'mặt sau', viewpoint: 'nhìn từ phía sau' },
+]
+
+export interface AxisDemoPanelProps {
+  /** Gọi với token move tương ứng ('U', "U'", 'F', ...). */
+  onMove: (token: FaceMoveToken) => void
+  /** Khóa nút khi khối đang animation. */
+  disabled?: boolean
+}
+
+/**
+ * Panel demo trục: 6 nút xoay từng mặt U/F/L/R/D/B kèm tùy chọn đảo chiều.
+ * Chỉ hiển thị và gọi move; quy ước trục vẫn do AXIS_CONVENTION quyết định.
+ */
+export default function AxisDemoPanel({ onMove, disabled = false }: AxisDemoPanelProps) {
+  const [reversed, setReversed] = useState(false)
+
+  return (
+    <div className="axis-demo">
+      <div className="axis-demo-head">
+        <span className="axis-demo-title">Xoay từng trục</span>
+        <label className="axis-demo-reverse">
+          <input
+            type="checkbox"
+            checked={reversed}
+            disabled={disabled}
+            onChange={(event) => setReversed(event.target.checked)}
+          />
+          <span>Xoay ngược ↺</span>
+        </label>
+      </div>
+
+      <div className="axis-demo-grid" role="group" aria-label="Nút xoay từng trục U F L R D B">
+        {AXIS_DEMO_ITEMS.map(({ face, name, viewpoint }) => {
+          const token = (reversed ? `${face}'` : face) as FaceMoveToken
+          const direction = reversed ? 'ngược chiều kim đồng hồ' : 'theo chiều kim đồng hồ'
+          const label = `Xoay ${name} ${face} ${direction} ${viewpoint}`
+          return (
+            <button
+              key={face}
+              type="button"
+              className="axis-demo-button"
+              style={{ '--face-color': WCA_COLORS[face] } as CSSProperties}
+              aria-label={label}
+              disabled={disabled}
+              onClick={() => {
+                if (disabled) return
+                onMove(token)
+              }}
+            >
+              <span className="axis-demo-dot" aria-hidden="true" />
+              <span className="axis-demo-token" aria-hidden="true">
+                {face}
+              </span>
+              <span className="axis-demo-dir" aria-hidden="true">
+                {reversed ? '↺' : '↻'}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+src/styles/components.css:692:@media (max-width: 640px) {
+src/styles/components.css:756:@media (max-width: 640px) {
+src/styles/components.css:941:.axis-demo {
+src/styles/components.css:947:.axis-demo-head {
+src/styles/components.css:955:.axis-demo-title {
+src/styles/components.css:961:.axis-demo-reverse {
+src/styles/components.css:972:.axis-demo-reverse input {
+src/styles/components.css:978:.axis-demo-grid {
+src/styles/components.css:984:.axis-demo-button {
+src/styles/components.css:1000:.axis-demo-button:hover:not(:disabled) {
+src/styles/components.css:1004:.axis-demo-button:disabled {
+src/styles/components.css:1009:.axis-demo-button:focus-visible,
+src/styles/components.css:1010:.axis-demo-reverse input:focus-visible {
+src/styles/components.css:1015:.axis-demo-dot {
+src/styles/components.css:1024:.axis-demo-token {
+src/styles/components.css:1031:.axis-demo-dir {
+src/styles/components.css:1037:@media (max-width: 640px) {
+src/styles/components.css:1038:  .axis-demo-grid {
+src/styles/components.css:1043:@media (hover: none) {
+src/styles/components.css:1049:@media (prefers-reduced-motion: reduce) {
+src/styles/components.css:1393:@media (max-width: 720px) {
+src/styles/layout.css:170:@media (max-width: 980px) {
+src/styles/layout.css:184:@media (max-width: 640px) {
+src/styles/layout.css:406:@media (max-width: 640px) {
+src/styles/layout.css:494:@media (max-width: 767px) {
+src/styles/layout.css:554:@media (max-width: 640px) {
+src/App.tsx:326:    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+src/App.tsx:327:    const update = () => setReducedMotion(media.matches)
+src/App.tsx:329:    media.addEventListener('change', update)
+src/App.tsx:330:    return () => media.removeEventListener('change', update)
+src/App.tsx:930:  const axisDemoPanel = (
+src/App.tsx:1057:                {axisDemoPanel}
+src/App.tsx:1194:          <section className="workspace learn-workspace">
+src/App.tsx:1198:              {axisDemoPanel}
+src/App.tsx:1283:            <aside className="panel learn-panel">
+src/App.tsx:1381:              {axisDemoPanel}
+src/App.tsx:1491:              {axisDemoPanel}
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -rn "video\|gif\|mp4\|poster" README.md STATUS.md logs/opencode-prompt-layout.md logs/opencode-prompt-f4-explain.md 2>/dev/null | head -60
+logs/opencode-prompt-layout.md:1:# TASK: Đề xuất bố trí (layout) video/GIF trong app rubik-trainer — BÀN, KHÔNG CODE
+logs/opencode-prompt-layout.md:5:- videos/<algo-id>.mp4 — 28 video 1280x720, 30fps, h264, 6.6s–26.2s, tổng 373.8s, mỗi file 1.3–7.3MB
+logs/opencode-prompt-layout.md:6:- videos/sexy-move.mp4 — mẫu Sexy Move 1.76MB (hardcode hiện tại trong videos-src/rubik-algo)
+logs/opencode-prompt-layout.md:7:- videos-gif/<algo-id>-slow025.gif — 28 GIF CHẠM 0,25x (tổng ~31.9s cho video 8s), 1280x720, ~8MB/file tuỳ độ dài
+logs/opencode-prompt-layout.md:11:Tuan lo: nhúng video/GIF trực tiếp sẽ VỠ GIAO DIỆN / không phù hợp đa nền tảng, đa màn hình. Cần thiết kế nơi đặt + cách hiển thị.
+logs/opencode-prompt-layout.md:15:3. **Chọn định dạng theo thiết bị**: video mp4 vs GIF chậm — khi nào phát loại nào? (autoplay muted loop cho GIF trên mobile/LAN yếu? video có controls cho desktop?) Nêu rule đơn giản, đo được: vd dung lượng tải trang, hoặc media query. Cân nhắc: GIF 8MB/file ở 1280px trên mobile là quá nặng — có cần bản resize 640px cho mobile không? Đề xuất max-width hiển thị thực tế cho GIF (đừng để trình duyệt tải nguyên 1280 rồi co xuống).
+logs/opencode-prompt-layout.md:16:4. **Hiệu năng**: tải kèm hay lazy? (loading=lazy, preload=none, chỉ tải khi mở panel thuật toán đó). Có cần poster/first-frame không? Nêu cách.
+logs/opencode-prompt-layout.md:17:5. **A11y**: prefers-reduced-motion, nút pause, caption tiếng Việt đã nằm trong video — app có cần mô tả thay thế (aria-label) không?
+logs/opencode-prompt-layout.md:20:- Ghi file JE DESIGN: `logs/layout-opencode.md` gồm: vị trí đặt cụ thể (theo tên component/đoạn layout thật trong App.tsx), CSS snippet đề xuất (aspect-ratio/max-width/object-fit), rule chọn mp4/GIF theo thiết bị, chiến lược tải lazy, 2-3 rủi ro vỡ layout cần tránh. Ngắn, có số cụ thể, không văn hoa.
+logs/opencode-prompt-layout.md:21:- CHỈ đọc mã nguồn + viết file đề xuất đó. KHÔNG sửa src/, shared/, bất kỳ file code nào. KHÔNG render video. KHÔNG gọi vision_analyze.
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && cat videos-src/rubik-algo/meta.json | head -60 && cat vite.config.ts && cat package.json && ls public 2>/dev/null || true
+{
+  "id": "rubik-algo",
+  "name": "rubik-algo",
+  "createdAt": "2026-12-15T16:02:56.577Z"
+}import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  base: process.env.VITE_BASE || '/',
+  build: {
+    outDir: 'dist',
+    rollupOptions: {
+      output: {
+        assetFileNames: 'assets/[name][extname]',
+        chunkFileNames: 'assets/[name].[hash].js',
+        entryFileNames: 'assets/[name].[hash].js',
+      },
+    },
+  },
+  server: {
+    port: 5173,
+    strictPort: false,
+    host: true,
+    proxy: {
+      '/api': {
+        target: 'https://127.0.0.1:8443',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
+  preview: {
+    port: 4173,
+    strictPort: false,
+  },
+}){
+  "name": "rubik-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rubik Trainer - webapp học giải Rubik 3x3 cho trẻ dưới 15 tuổi (tiếng Việt)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node --experimental-strip-types server/index.ts",
+    "cert": "bash scripts/gen-cert.sh",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "typecheck:shared": "tsc -p tsconfig.shared.json --noEmit",
+    "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
+    "lint": "eslint .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.config.ts tests/integration",
+    "test:e2e": "playwright test",
+    "check:storage": "node scripts/check-no-browser-storage.mjs",
+    "verify:p1p2": "node scripts/verify-p1p2.mjs",
+    "verify": "bash verify.sh",
+    "build:pages": "VITE_BASE=/rubik-trainer/ npm run build",
+    "deploy": "gh-pages -d dist"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -n "moves:" shared/curriculum.ts | head -40 && grep -n "stepIndex\|algorithmId" shared/types.ts | head -20 && sed -n '30,90p' shared/types.ts
+519:        moves: "R R' U U' F F' L L' D D' B B' R2",
+528:        moves: "R R'",
+192:  readonly algorithmId?: string;
+219:  readonly algorithmIds: readonly string[];
+284:  readonly algorithmId: string;
+295:  readonly algorithmId: string;
+390:  readonly algorithmId: string;
+  | 'R'
+  | 'F'
+  | 'B'
+  | 'M'
+  | 'E'
+  | 'S'
+  | 'r'
+  | 'l'
+  | 'u'
+  | 'd'
+  | 'f'
+  | 'b'
+  | 'x'
+  | 'y'
+  | 'z';
+
+/** Trục toạ độ. */
+export type Axis = 'x' | 'y' | 'z';
+
+/** Vector 3 chiều bằng số nguyên trong {-1, 0, 1} cho mô hình khối 3x3. */
+export interface Vec3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** Một move đã được parse, ví dụ "R'", "U2", "M", "r". */
+export interface Move {
+  /** Token gốc sau khi chuẩn hoá, ví dụ "R'". */
+  readonly token: string;
+  /** Move cơ bản, ví dụ "R". */
+  readonly base: BaseMove;
+  /** Hậu tố: "", "'" hoặc "2". */
+  readonly suffix: MoveSuffix;
+  /** 1 = thuận, -1 = ngược, 2 = nửa vòng. */
+  readonly amount: 1 | -1 | 2;
+}
+
+/** Mô tả hình học của một sticker (facelet) trên khối đã giải. */
+export interface FaceletGeometry {
+  /** Chỉ số 0..53 trong mảng 54 sticker. */
+  readonly index: number;
+  /** Mặt chứa sticker. */
+  readonly face: Face;
+  /** Hàng 0..2 khi nhìn trực diện mặt đó (0 = trên cùng của lưới net). */
+  readonly row: number;
+  /** Cột 0..2 khi nhìn trực diện mặt đó (0 = trái của lưới net). */
+  readonly col: number;
+  /** Toạ độ tâm sticker trong không gian 3D: x/y/z ∈ {-1, 0, 1}. */
+  readonly position: Vec3;
+  /** Vector pháp tuyến hướng ra ngoài của mặt. */
+  readonly normal: Vec3;
+}
+
+/** Quy ước một move cơ bản dùng cho cả engine và Three.js worker. */
+export interface AxisMoveSpec {
+  readonly base: BaseMove;
+  /** Trục quay (right-handed). */
+  readonly axis: Axis;
+  /** Trục dùng để chọn lớp cubie (thường trùng axis). */
+  readonly layerAxis: Axis;
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -c "algorithmId:" shared/curriculum.ts && grep -n "algorithmId:" shared/curriculum.ts | tail -40
+33
+520:        algorithmId: 'algo-notation-demo',
+586:        algorithmId: 'algo-cross-flip',
+594:        algorithmId: 'algo-cross-land',
+657:        algorithmId: 'algo-right-hand',
+665:        algorithmId: 'algo-left-hand',
+717:        algorithmId: 'algo-second-layer-right',
+725:        algorithmId: 'algo-second-layer-left',
+787:        algorithmId: 'algo-yellow-cross',
+840:        algorithmId: 'algo-sune',
+848:        algorithmId: 'algo-niklas',
+917:        algorithmId: 'algo-final-corners',
+977:        algorithmId: 'algo-right-hand',
+985:        algorithmId: 'algo-left-hand',
+1042:        algorithmId: 'algo-f2l-pair-1',
+1049:        algorithmId: 'algo-f2l-pair-2',
+1057:        algorithmId: 'algo-f2l-pair-3',
+1119:        algorithmId: 'algo-right-hand',
+1188:        algorithmId: 'algo-left-hand',
+1196:        algorithmId: 'algo-right-hand',
+1252:        algorithmId: 'algo-final-corners',
+1259:        algorithmId: 'algo-right-hand',
+1316:        algorithmId: 'algo-right-hand',
+1329:        algorithmId: 'algo-sune',
+1387:        algorithmId: 'algo-cross-flip',
+1395:        algorithmId: 'algo-cross-land',
+1441:        algorithmId: 'algo-yellow-cross',
+1449:        algorithmId: 'algo-oll-cross-l',
+1456:        algorithmId: 'algo-sune',
+1463:        algorithmId: 'algo-oll-cross-dot',
+1528:        algorithmId: 'algo-t-perm',
+1536:        algorithmId: 'algo-ua-perm',
+1543:        algorithmId: 'algo-h-perm',
+1614:export function lessonsForAlgorithm(algorithmId: string): readonly Lesson[] {
+> build · deepseek-v4.1-flash-free
+[0m← [0mWrite logs/layout-opencode.md
+Created file successfully: logs/layout-opencode.md
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && git status --short
+M .hermes/logs/rubik-review.log
+?? .saq-verify-sexy-move.md
+?? .verify-independent/
+?? logs/
+?? tools/
+?? videos-gif/
+?? videos-src/
+?? videos/
+> build · deepseek-v4.1-flash-free
+Đã ghi đề xuất vào `logs/layout-opencode.md` (chỉ đọc mã nguồn, không sửa `src/`, `shared/` hay file code nào).
+
+Tóm tắt chính:
+- **Vị trí**: chèn khối media vào `.lesson-detail` trong `.panel.learn-panel` của màn `learn`, ngay sau `.lesson-step-body`, trước `.button-row`; chỉ hiện khi bước có `currentDemo.algorithm` và không bị `currentStep.moves` ghi đè khác notation.
+- **Kích thước**: wrapper `aspect-ratio: 16/9`, `width: 100%`, `max-width: 440px`; mobile 360px còn ~302×170px, desktop ~436×245px; video `object-fit: contain`.
+- **Định dạng**: MP4 mặc định mọi thiết bị; GIF 1280 (thực tế 6,9–24MB) không tự tải. Chậm 0.25x dùng `video.playbackRate = 0.25`; nếu cần GIF thì tạo bản 640×360 và chỉ tải khi người dùng bấm trên desktop mạng nhanh.
+- **Lazy**: chỉ mount khi mở đúng bước, `preload="none"`, gắn `src` bằng IntersectionObserver, poster WebP 640×360 ~15–30KB.
+- **A11y**: tôn trọng `reducedMotion`, có controls/nút pause khi autoplay, `aria-label` + mô tả text vì caption burn-in không đọc được.
+- **Rủi ro**: tràn cột grid, CLS/méo tỉ lệ, media cũ còn mounted hoặc tải GIF nặng/sai nội dung khi đổi bước.
+EXIT:0

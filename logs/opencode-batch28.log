@@ -1,0 +1,1195 @@
+[0m
+> build · deepseek-v4.1-flash-free
+I'll start by exploring the repo to understand the existing template and data sources.
+[0m→ [0mRead shared/curriculum.ts 
+[0m$ [0mls -la && echo "---" && ls -la videos-src/rubik-algo/ && echo "---" && ls -la videos/ 2>/dev/null | head -20 && echo "---" && ls tools/ 2>/dev/null
+total 616
+drwxrwxr-x  19 tpine tpine   4096 Dec 16 07:16 .
+drwxrwxr-x   3 tpine tpine   4096 Dec 13 12:46 ..
+drwxrwxr-x   7 tpine tpine   4096 Dec 16 07:15 .git
+-rw-rw-r--   1 tpine tpine    268 Dec 13 15:31 .gitignore
+drwxrwxr-x   6 tpine tpine   4096 Dec 14 18:26 .hermes
+-rw-rw-r--   1 tpine tpine   4207 Dec 13 14:57 .phase2-check.mjs
+-rw-rw-r--   1 tpine tpine   2563 Dec 16 07:17 .saq-verify-sexy-move.md
+drwxrwxr-x   2 tpine tpine   4096 Dec 16 07:06 .verify-independent
+-rw-rw-r--   1 tpine tpine   1147 Dec 13 12:51 DECISIONS.md
+-rw-rw-r--   1 tpine tpine   4466 Dec 13 16:45 HUONG-DAN-SU-DUNG.md
+-rw-rw-r--   1 tpine tpine   3789 Dec 13 12:46 PROMPT_AGY.md
+-rw-rw-r--   1 tpine tpine   4253 Dec 13 12:52 PROMPT_OP_1.md
+-rw-rw-r--   1 tpine tpine   4145 Dec 13 13:04 PROMPT_OP_1F.md
+-rw-rw-r--   1 tpine tpine   4799 Dec 13 12:53 PROMPT_OP_2.md
+-rw-rw-r--   1 tpine tpine   5220 Dec 13 12:53 PROMPT_OP_3A.md
+-rw-rw-r--   1 tpine tpine   3715 Dec 13 12:53 PROMPT_OP_3B.md
+-rw-rw-r--   1 tpine tpine   6590 Dec 15 22:09 README.md
+-rw-r--r--   1 tpine tpine  51775 Dec 13 12:50 SPEC.md
+-rw-rw-r--   1 tpine tpine   2033 Dec 14 19:44 STATUS.md
+-rw-rw-r--   1 tpine tpine   6425 Dec 13 19:44 agent.md
+-rw-rw-r--   1 tpine tpine   3315 Dec 13 12:50 agy_plan.log
+-rw-rw-r--   1 tpine tpine   6494 Dec 14 19:45 checklist.md
+drwxrwxr-x   3 tpine tpine   4096 Dec 15 23:00 dist
+drwxrwxr-x   4 tpine tpine   4096 Dec 15 22:54 docs
+-rw-rw-r--   1 tpine tpine    742 Dec 14 11:48 eslint.config.js
+-rw-rw-r--   1 tpine tpine    662 Dec 13 14:43 index.html
+drwxrwxr-x   2 tpine tpine   4096 Dec 16 07:22 logs
+-rw-rw-r--   1 tpine tpine 217088 Dec 13 12:51 mwg_guidance.txt
+drwxrwxr-x 119 tpine tpine   4096 Dec 14 14:58 node_modules
+-rw-rw-r--   1 tpine tpine  11735 Dec 13 13:02 opencode_1.log
+-rw-rw-r--   1 tpine tpine  26853 Dec 13 13:14 opencode_1f.log
+-rw-rw-r--   1 tpine tpine  91384 Dec 14 14:56 package-lock.json
+-rw-rw-r--   1 tpine tpine   1744 Dec 14 23:52 package.json
+-rw-rw-r--   1 tpine tpine   1115 Dec 13 15:29 playwright.config.ts
+drwxrwxr-x   2 tpine tpine   4096 Dec 14 19:09 prompts
+drwxrwxr-x   2 tpine tpine   4096 Dec 14 23:53 scripts
+drwxrwxr-x   4 tpine tpine   4096 Dec 14 14:57 server
+drwxrwxr-x   2 tpine tpine   4096 Dec 13 13:41 shared
+drwxrwxr-x   9 tpine tpine   4096 Dec 15 21:45 src
+drwxrwxr-x   2 tpine tpine   4096 Dec 15 23:00 test-results
+drwxrwxr-x   5 tpine tpine   4096 Dec 13 18:24 tests
+drwxrwxr-x   2 tpine tpine   4096 Dec 15 21:36 tmp
+-rw-rw-r--   1 tpine tpine    351 Dec 13 18:25 tsconfig.json
+-rw-rw-r--   1 tpine tpine    527 Dec 13 15:05 tsconfig.server.json
+-rw-rw-r--   1 tpine tpine    465 Dec 13 13:07 tsconfig.shared.json
+-rwxrwxr-x   1 tpine tpine    416 Dec 14 12:18 verify.sh
+drwxrwxr-x   2 tpine tpine   4096 Dec 16 06:36 videos
+drwxrwxr-x   3 tpine tpine   4096 Dec 15 23:02 videos-src
+-rw-rw-r--   1 tpine tpine    678 Dec 14 23:38 vite.config.ts
+-rw-rw-r--   1 tpine tpine    197 Dec 13 13:07 vitest.config.ts
+---
+total 108
+drwxrwxr-x 7 tpine tpine  4096 Dec 16 06:30 .
+drwxrwxr-x 3 tpine tpine  4096 Dec 15 23:02 ..
+drwxrwxr-x 5 tpine tpine  4096 Dec 16 06:40 .hyperframes
+-rw-rw-r-- 1 tpine tpine  7895 Dec 15 23:02 AGENTS.md
+-rw-rw-r-- 1 tpine tpine  7895 Dec 15 23:02 CLAUDE.md
+drwxrwxr-x 2 tpine tpine  4096 Dec 16 06:31 assets
+-rw-rw-r-- 1 tpine tpine  5716 Dec 15 23:12 cube-model.js
+-rw-rw-r-- 1 tpine tpine 14870 Dec 16 06:36 cube3d.js
+-rw-rw-r-- 1 tpine tpine  4310 Dec 15 23:14 facelet-data.js
+-rw-rw-r-- 1 tpine tpine  2762 Dec 15 23:14 facelet-states.txt
+drwxrwxr-x 2 tpine tpine  4096 Dec 15 23:11 fonts
+drwxrwxr-x 2 tpine tpine  4096 Dec 15 23:27 frames
+-rw-rw-r-- 1 tpine tpine   318 Dec 15 23:02 hyperframes.json
+-rw-rw-r-- 1 tpine tpine  7232 Dec 16 06:30 index.html
+-rw-rw-r-- 1 tpine tpine    91 Dec 15 23:02 meta.json
+-rw-rw-r-- 1 tpine tpine   295 Dec 15 23:02 package.json
+-rw-rw-r-- 1 tpine tpine  5540 Dec 16 06:29 pose-model.js
+drwxrwxr-x 2 tpine tpine  4096 Dec 16 06:28 tools
+---
+total 1732
+drwxrwxr-x  2 tpine tpine    4096 Dec 16 06:36 .
+drwxrwxr-x 19 tpine tpine    4096 Dec 16 07:16 ..
+-rw-rw-r--  1 tpine tpine 1764632 Dec 16 06:36 sexy-move.mp4
+---
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead videos-src/rubik-algo/cube3d.js 
+[0m→ [0mRead videos-src/rubik-algo/index.html 
+[0m→ [0mRead videos-src/rubik-algo/pose-model.js 
+> build · deepseek-v4.1-flash-free
+[0m✱ [0mGrep "AXIS_CONVENTION" [90min shared/cubeEngine.ts · 2 matches[0m
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls videos-src/rubik-algo/tools && echo "---logs" && ls logs && echo "---hfjson" && cat videos-src/rubik-algo/hyperframes.json && cat videos-src/rubik-algo/package.json && echo "---node/tsx" && node -v && ls node_modules/.bin | head -40 && echo "---shared" && ls shared
+gen-facelet-states.ts
+verify-pose.mjs
+---logs
+opencode-batch28.log
+opencode-f1f3f2.log
+opencode-f2rework.log
+opencode-f4content.log
+opencode-f4explain.log
+opencode-prompt-batch28.md
+opencode-prompt-f1f3f2.md
+opencode-prompt-f2rework.md
+opencode-prompt-f4-content.md
+opencode-prompt-f4-explain.md
+opencode-prompt-three-video.md
+opencode-three-video.log
+saq-f1f3f2.log
+saq-f4.log
+saq-prompt-f4.md
+saq-prompt-three-verify-textonly.md
+saq-prompt-three-verify.md
+saq-prompt-video.md
+saq-prompt-video2.md
+saq-prompt-video3.md
+saq-prompt-video3b.md
+saq-prompt.md
+saq-three-verify-textonly.log
+saq-three-verify.log
+saq-video.log
+saq-video2.log
+saq-video3.log
+saq-video3b.log
+verify-sexy-move-independent.md
+---hfjson
+{
+  "$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
+  "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
+  "paths": {
+    "blocks": "compositions",
+    "components": "compositions/components",
+    "assets": "assets"
+  },
+  "media": {
+    "autoProxy": true
+  }
+}
+{
+  "name": "rubik-algo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.32 preview",
+    "check": "npx --yes hyperframes@0.9.32 check",
+    "render": "npx --yes hyperframes@0.9.32 render",
+    "publish": "npx --yes hyperframes@0.9.32 publish"
+  }
+}
+---node/tsx
+v26.8.2
+acorn
+eslint
+nanoid
+node-which
+playwright
+playwright-core
+rolldown
+semver
+tsc
+tsserver
+vite
+vitest
+why-is-node-running
+---shared
+cubeEngine.ts
+curriculum.ts
+glossary.ts
+notation.ts
+scramble.ts
+stats.ts
+types.ts
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/notation.ts 
+[0m→ [0mRead shared/cubeEngine.ts [90m[offset=120, limit=220][0m
+[0m→ [0mRead videos-src/rubik-algo/tools/verify-pose.mjs 
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead videos-src/rubik-algo/cube-model.js 
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && ls node_modules | grep -iE "esbuild|typescript|tsx" ; echo "---"; cat .saq-verify-sexy-move.md; echo "--- logs/batch"; tail -40 logs/opencode-batch28.log; echo "--- hf dir"; ls -R videos-src/rubik-algo/.hyperframes | head -40
+@typescript-eslint
+typescript
+typescript-eslint
+---
+# Independent verification log — videos/sexy-move.mp4 (SAQ, 2026-12-16)
+# NO image viewing, terminal-only. Budget 180s.
+
+## B1: ffprobe + sha256sum videos/sexy-move.mp4
+codec_name=h264
+width=1280
+height=720
+r_frame_rate=30/1
+nb_frames=240
+duration=8.000000
+size=1764632
+sha256=67cd04ab452941130e44ab9fb38403ad842ea16b1cf008ade934205770559df5
+=> MATCH master-orc on all fields (codec, res, fps, frames, duration, size, sha256)
+## B2: node tools/verify-pose.mjs (videos-src/rubik-algo)
+PASS t=0s, t=2.4s, t=3.8s, t=5.2s, t=8s — engine == model facelets at every mark
+PASS: loop "R U R' U'" returns to solved at repeat 6 (expected 6)
+KET LUAN: PASS — pose 3D khop 100% facelet-states.txt (exit=0)
+
+## B3: doc lap toan quay + tinh thuan
+(a) Pose thuan: grep Date.now|Math.random|requestAnimationFrame|performance.now|setInterval
+    => 0 ket qua (chi con trong comment). clock.t driven by GSAP seek. OK
+(b) rotMat('x') = [1,0,0;0,c,-s;0,s,c] == rotateVecAroundAxis case x (cubeEngine.ts:224);
+    rotMat('y') == case y (:226). Goc: R=-pi/2/x, U=-pi/2/y, R'=+pi/2/x, U'=+pi/2/y
+    == AXIS_CONVENTION.moves (R: x,-HALF_PI @:185; U: y,-HALF_PI @:182). OK
+    pivot: CubeSceneController.ts:538 rotation[axis]=spec.angleRad*amount;
+    cube3d.js:335 rotation[axis]=angle*eased — cung pattern. OK
+    inLayer min/max theo layerAxis giong engine (:241-244). OK
+(c) Khong con SVG painter trong cube3d.js: sticker PlaneGeometry+MeshBasicMaterial unlit,
+    mui ten CatmullRomCurve3 -> TubeGeometry + ConeGeometry, camera OrthographicCamera
+    co dinh. Pivot + TubeGeometry dung dac ta.
+    NOTE (khong chan): comment dong 7 ghi "122 px/unit" nhung hang so PX_PER_UNIT=86 (dong 29)
+    va comment dong 28 ghi 86 — comment cu, khong anh huong function.
+
+## B4: assets + SVG chet + hyperframes check
+- assets/: gsap.min.js (72K), three.module.js (659K), three.core.js (1.47M).
+  three.module.js co 2 chan dung den three.core.js -> link OK, file ton tai.
+- index.html: chi 1 SVG = #check-badge finale (UI co y, dong 226-236), khong con
+  SVG painter cube chet. Canvas #cube-canvas 1280x720 @ index.html:167 duoc cube3d.js:37 dung.
+- npx hyperframes check: 0 errors, 6 warnings (line_unread craft: text hold time < floor),
+  1 info (audio_none). "Check passed", exit=0.
+
+## Ket luan doc lap
+DAT ve ky thuat (video integrity + pose 5/5 + toan hop engine + check 0 error).
+6 warning line_unread la advisory craft (thoi gian giu chu < 1.27-3.5s floor), khong pha
+dung thuat toan/video; can Tuan quyet dinh truoc khi batch 28 video (giu chu lau hon
+hay chap nhan warning).
+--- logs/batch
+{
+  "name": "rubik-algo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.32 preview",
+    "check": "npx --yes hyperframes@0.9.32 check",
+    "render": "npx --yes hyperframes@0.9.32 render",
+    "publish": "npx --yes hyperframes@0.9.32 publish"
+  }
+}
+---node/tsx
+v26.8.2
+acorn
+eslint
+nanoid
+node-which
+playwright
+playwright-core
+rolldown
+semver
+tsc
+tsserver
+vite
+vitest
+why-is-node-running
+---shared
+cubeEngine.ts
+curriculum.ts
+glossary.ts
+notation.ts
+scramble.ts
+stats.ts
+types.ts
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/notation.ts 
+[0m→ [0mRead shared/cubeEngine.ts [90m[offset=120, limit=220][0m
+[0m→ [0mRead videos-src/rubik-algo/tools/verify-pose.mjs 
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead videos-src/rubik-algo/cube-model.js 
+--- hf dir
+videos-src/rubik-algo/.hyperframes:
+artifacts
+cache
+history-id
+history-turns.json
+video-state-lock
+video-state.json
+
+videos-src/rubik-algo/.hyperframes/artifacts:
+checks
+
+videos-src/rubik-algo/.hyperframes/artifacts/checks:
+3ffb6424-4a3a-423d-88b1-2c2dca353f0c.json
+5d5b5b9a-331e-4273-ad94-32a66230753d.json
+79e6a501-96a0-4c8b-b3ca-881c5097b758.json
+c6ae22b3-eeda-48fa-b07a-04f72d84f907.json
+
+videos-src/rubik-algo/.hyperframes/cache:
+check.json
+
+videos-src/rubik-algo/.hyperframes/video-state-lock:
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && node -e "import('./shared/notation.ts').then(m=>console.log('OK',JSON.stringify(m.parseMoves('R U2 M2 r\'').map(x=>x.token)))).catch(e=>console.log('ERR',e.message))"; echo "---cubeEngine"; node -e "import('./shared/cubeEngine.ts').then(m=>console.log('OK',new m.CubeEngine().applyMoves('R').getStateString())).catch(e=>console.log('ERR',e.message))"; echo "---curriculum"; node -e "import('./shared/curriculum.ts').then(m=>console.log('OK',m.ALGORITHMS.length)).catch(e=>console.log('ERR',e.message))"
+OK ["R","U2","M2","r'"]
+---cubeEngine
+ERR Cannot find module '/home/tpine/Documents/13-12-2026/rubik-trainer/shared/notation.js' imported from /home/tpine/Documents/13-12-2026/rubik-trainer/shared/cubeEngine.ts
+---curriculum
+ERR Cannot find module '/home/tpine/Documents/13-12-2026/rubik-trainer/shared/notation.js' imported from /home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && which ffprobe ffmpeg; echo "---"; git status --short | head; echo "---"; cat .gitignore; echo "--- hf"; cd videos-src/rubik-algo && timeout 60 npx --no-install hyperframes --version 2>&1 | tail -3
+/usr/bin/ffprobe
+/usr/bin/ffmpeg
+---
+ M .hermes/logs/rubik-review.log
+?? .saq-verify-sexy-move.md
+?? .verify-independent/
+?? logs/
+?? videos-src/
+?? videos/
+---
+# Dependencies & build output
+node_modules/
+dist/
+
+# HTTPS certs nội bộ (KHÔNG commit khóa bí mật)
+server/certs/
+certs/
+
+# SQLite data
+server/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Playwright
+test-results/
+playwright-report/
+--- hf
+0.9.32
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && mkdir -p /tmp/opencode/engine-test && node -e "
+const ts=require('typescript');const fs=require('fs');
+for(const f of ['types','notation','cubeEngine','curriculum']){
+  const src=fs.readFileSync('shared/'+f+'.ts','utf8');
+  const out=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,verbatimModuleSyntax:false}}).outputText;
+  fs.writeFileSync('/tmp/opencode/engine-test/'+f+'.js',out);
+}
+console.log('written');
+" && node -e "import('/tmp/opencode/engine-test/curriculum.js').then(m=>console.log('algo',m.ALGORITHMS.length,'total moves',m.ALGORITHMS.reduce((s,a)=>s+a.notation.split(/\s+/).length,0))).catch(e=>console.log('ERR',e))"
+written
+algo 28 total moves 219
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /tmp/opencode/engine-test && node -e "
+import('./curriculum.js').then(async m=>{
+  const ce=await import('./cubeEngine.js');
+  for(const a of m.ALGORITHMS){
+    const st=new ce.CubeEngine().applyMoves(a.notation).getStateString();
+    console.log([a.id, JSON.stringify(a.notation), a.notation.split(/\s+/).length, JSON.stringify(a.expectedCheck), st.slice(0,9)].join(' | '));
+  }
+  console.log('solved?', new ce.CubeEngine().applyMoves(\"R U R' U'\").getStateString()===ce.SOLVED_STATE_STRING);
+}).catch(e=>console.log('ERR',e))"
+algo-notation-demo | "R R' U U' F F' L L' D D' B B' R2" | 13 | {"kind":"order","value":2} | UUDUUDUUD
+algo-right-hand | "R U R' U'" | 4 | {"kind":"order","value":6} | UULUUFUUF
+algo-left-hand | "L' U' L U" | 4 | {"kind":"order","value":6} | RUUFUUFUU
+algo-cross-flip | "F' U L' U'" | 4 | {"kind":"whiteCross"} | UUUUUUDFF
+algo-cross-land | "F2 R2 B2 L2" | 4 | {"kind":"whiteCross"} | UDDDUDUDD
+algo-second-layer-right | "U R U' R' U' F' U F" | 8 | {"kind":"firstTwoLayers"} | FFURUURUU
+algo-second-layer-left | "U' L' U L U F U' F'" | 8 | {"kind":"firstTwoLayers"} | UFFUULUUL
+algo-yellow-cross | "F R U R' U' F'" | 6 | {"kind":"yellowCross"} | UULUUFUBL
+algo-oll-cross-l | "f R U R' U' f'" | 6 | {"kind":"yellowCross"} | ULLUUUUBL
+algo-oll-cross-dot | "F R U R' U' F' f R U R' U' f'" | 12 | {"kind":"yellowCross"} | LLBBUFLRF
+algo-sune | "R U R' U R U2 R'" | 7 | {"kind":"yellowFace"} | FUUUUURUB
+algo-antisune | "R U2 R' U' R U' R'" | 7 | {"kind":"yellowFace"} | RUFUUUUUL
+algo-oll-h | "R U2 R' U' R U R' U' R U' R'" | 11 | {"kind":"yellowFace"} | BUBUUUFUF
+algo-oll-pi | "R U2 R2 U' R2 U' R2 U2 R" | 9 | {"kind":"yellowFace"} | FULUUUBUL
+algo-oll-u | "R2 D R' U2 R D' R' U2 R'" | 9 | {"kind":"yellowFace"} | UUFUUUFUU
+algo-oll-t | "r U R' U' r' F R F'" | 8 | {"kind":"yellowFace"} | UUFUUUBUU
+algo-oll-l | "F' r U R' U' r' F R" | 8 | {"kind":"yellowFace"} | UUFUUUUUL
+algo-niklas | "U R U' L' U R' U' L" | 8 | {"kind":"preservesFirstTwoLayers"} | RULUUUBUU
+algo-final-corners | "R' D' R D" | 4 | {"kind":"order","value":6} | UUUUUUUUR
+algo-f2l-pair-1 | "R U' R'" | 3 | {"kind":"firstTwoLayers"} | FFUUUUUUR
+algo-f2l-pair-2 | "R U R'" | 3 | {"kind":"firstTwoLayers"} | UUUUUUFFL
+algo-f2l-pair-3 | "F' U' F" | 3 | {"kind":"firstTwoLayers"} | UURUURUUB
+algo-t-perm | "R U R' U' R' F R2 U' R' U' R U R' F'" | 14 | {"kind":"preservesOll"} | UUUUUUUUU
+algo-y-perm | "F R U' R' U' R U R' F' R U R' U' R' F R F'" | 17 | {"kind":"preservesOll"} | UUUUUUUUU
+algo-ua-perm | "R U' R U R U R U' R' U' R2" | 11 | {"kind":"preservesOll"} | UUUUUUUUU
+algo-ub-perm | "R2 U R U R' U' R' U' R' U R'" | 11 | {"kind":"preservesOll"} | UUUUUUUUU
+algo-h-perm | "M2 U M2 U2 M2 U M2" | 7 | {"kind":"preservesOll"} | UUUUUUUUU
+algo-z-perm | "M2 U M2 U M' U2 M2 U2 M' U2" | 10 | {"kind":"preservesOll"} | UUUUUUUUU
+solved? false
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-algo && npx --no-install hyperframes render --help 2>&1 | head -40; echo "---checkhelp"; npx --no-install hyperframes check --help 2>&1 | head -20; echo "---faceletdata"; head -30 facelet-data.js
+Render a composition to MP4, WebM, MOV, GIF, HLS, or a PNG sequence (hyperframes render v0.9.32)
+
+USAGE hyperframes render [OPTIONS] [DIR]
+
+ARGUMENTS
+
+  DIR    Project directory
+
+OPTIONS
+
+                    -c, --composition=<composition>    Render a specific composition file instead of index.html (e.g. compositions/intro.html). Sub-compositions using <template> wrappers must be referenced from index.html via data-composition-src. Pass `.` (or omit the flag) to render the project's index.html.                                                                                                                                                                                                                                                                                                                                                              
+                              -o, --output=<output>    Output path (default: renders/<project>_<YYYY-MM-DD>_<HH-MM-SS>.<ext>)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+                                    -f, --fps=<fps>    Frame rate. Accepts integer (24, 25, 30, 50, 60, 120, 240) or ffmpeg-style rational (30000/1001 for NTSC 29.97, 24000/1001 for 23.976, 60000/1001 for 59.94). Range 1-240. Defaults to the composition's root data-fps, else 30.                                                                                                                                                                                                                                                                                                                                                                                              
+                            -q, --quality=<quality>    Quality: draft, looks, delivery, or standard/high. looks is the default (CRF 16). delivery is high. MOV uses ProRes 4444 with alpha unless --prores-profile picks a 422 profile. (Default: looks)                                                                                                                                                                                                                                                                                                                                                                                                                   
+                                    --skill=<skill>    Authoring skill that initiated this render (e.g. hyperframes). Recorded on render telemetry for per-skill usage breakdowns; ignored unless it is a slug.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+                                  --format=<format>    Output format: mp4, webm, mov, gif, png-sequence, hls (MOV/WebM render with transparency; png-sequence writes RGBA frames to a directory for AE/Nuke/Fusion ingest; gif is best at 15fps for PRs/docs; hls writes a VOD playlist directory — H.264/AAC, SDR only, no GPU encoding) (Default: mp4)                                                                                                                                                                                                                                                                                                                   
+                              --gif-loop=<gif_loop>    GIF loop count, 0 = infinite. Range: 0-65535. Only used with --format gif.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+        --hls-segment-seconds=<hls_segment_seconds>    HLS target segment length in whole seconds (default: 4). Range: 1-60. Also fixes the encoder GOP at segment x fps frames so every segment starts on a keyframe. Only used with --format hls.                                                                                                                                                                                                                                                                                                                                                                                                                                  
+          --video-frame-format=<video_frame_format>    Source video frame extraction format: auto, jpg, png (default: auto). Use png for UI recordings, screen captures, and color-sensitive source videos; alpha-capable sources always extract as PNG. (Default: auto)                                                                                                                                                                                                                                                                                                                                                                                                   
+              --page-motion-blur=<page_motion_blur>    Set off to disable authored page motion blur. Omit to keep the composition's setting.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+                            -w, --workers=<workers>    Parallel render workers (number or 'auto'). Default: auto. Each worker launches a separate Chrome process (~256 MB RAM).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+                                           --docker    Use Docker for deterministic render (Default: false)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+                                              --hdr    Force HDR output even if no HDR sources are detected (Default: false)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+                                              --sdr    Force SDR output even if HDR sources are detected (Default: false)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+                                        --crf=<crf>    Override MP4/WebM encoder CRF. Mutually exclusive with --video-bitrate; unsupported for MOV.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+                                    --start=<start>    Render from this second of the film (MP4). The clip starts at 0 and carries the audio of the span.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+                                        --end=<end>    Render up to this second of the film (default: the end). Needs MP4, a whole frame rate of 24, 25, 30 or 60, and SDR.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+                    --video-bitrate=<video_bitrate>    Target MP4/WebM video bitrate such as 10M. Mutually exclusive with --crf; unsupported for MOV.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+            --keyframe-interval=<keyframe_interval>    MP4 keyframe interval in seconds, such as 2 (a keyframe at least this often; default: encoder's choice).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+                        --max-bitrate=<max_bitrate>    MP4 peak video bitrate cap, such as 8M, kept alongside the quality target (default: uncapped).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+                        --buffer-size=<buffer_size>    Buffer for --max-bitrate, such as 16M (default: twice --max-bitrate).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+                  --prores-profile=<prores_profile>    MOV ProRes profile: 4444, hq, 422, lt, proxy (default 4444, keeps alpha; the others drop it).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+                      --vp9-cpu-used=<vp9_cpu_used>    libvpx-vp9 -cpu-used value for WebM encodes (-8 to 8). Higher is faster with a larger quality/size tradeoff. Env: PRODUCER_VP9_CPU_USED.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+          --chroma-subsampling=<chroma_subsampling>    MP4 chroma: 420 (default) or 444. 444 keeps full-resolution colour for thin coloured text and UI (yuv444p, lossless PNG capture, slower). Software encoder and SDR MP4 only; many players cannot decode 4:4:4. (Default: 420)                                                                                                                                                                                                                                                                                                                                                                                       
+                                              --gpu    Use GPU encoding (Default: false)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+                                      --browser-gpu    Force host GPU acceleration for Chrome/WebGL capture. Default: auto (probe on first launch; fall back to software if no GPU). Use --no-browser-gpu to force software (SwiftShader).                                                                                                                                                                                                                                                                                                                                                                                                                                           
+                                            --quiet    Suppress verbose output (Default: false)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+                                     --lint-verbose    Show full lint findings instead of the summary line (Default: false)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+                                            --debug    Write full render diagnostics and keep intermediate artifacts under the producer .debug directory. (Default: false)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+                                      --best-effort    Allow output with structured capture-readiness warnings (default). Use --no-best-effort to fail on missing or unready media. (Default: true)                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+---checkhelp
+Run lint, runtime, layout, motion, and WCAG contrast verification in one browser session (hyperframes check v0.9.32)
+
+USAGE hyperframes check [OPTIONS] [DIR]
+
+ARGUMENTS
+
+  DIR    Project directory
+
+OPTIONS
+
+                                             --json    Output agent-readable JSON (Default: false)                                                                                                                         
+                                     --lint-verbose    Accepted as render's spelling; check always prints every lint finding (Default: false)                                                                              
+                                --samples=<samples>    Number of midpoint samples across the duration (default: 9) (Default: 9)                                                                                            
+                                    --range=<range>    Runtime sample interval in global seconds: start,end. Static lint remains project-wide.                                                                                       
+                          --components=<components>    CSS selector list: filter findings involving these components or descendants; preserve full-check status.                                                                     
+                                          --at=<at>    Comma-separated timestamps in seconds (e.g., --at 1.5,4,7.25)                                                                                                                 
+                                   --at-transitions    Also sample at every tween start/end boundary (plus segment midpoints) to catch transient overlaps at transition seams (Default: false)                             
+  --max-transition-samples=<max_transition_samples>    Optional cap on transition-derived samples; when it truncates, the omitted count is reported (default: unlimited)                                                             
+                          --max-issues=<max_issues>    Maximum issues to print or return after static collapse (default: 80) (Default: 80)                                                                                 
+                                  --collapse-static    Collapse repeated static issues across samples (default: true) (Default: true)                                                                                      
+---faceletdata
+// Sinh tu dong boi tools/gen-facelet-states.ts tu shared/cubeEngine.ts — KHONG SUA TAY.
+export const FACELET_GEOMETRY = [{"index":0,"face":"U","row":0,"col":0,"position":[-1,1,-1],"normal":[0,1,0]},{"index":1,"face":"U","row":0,"col":1,"position":[0,1,-1],"normal":[0,1,0]},{"index":2,"face":"U","row":0,"col":2,"position":[1,1,-1],"normal":[0,1,0]},{"index":3,"face":"U","row":1,"col":0,"position":[-1,1,0],"normal":[0,1,0]},{"index":4,"face":"U","row":1,"col":1,"position":[0,1,0],"normal":[0,1,0]},{"index":5,"face":"U","row":1,"col":2,"position":[1,1,0],"normal":[0,1,0]},{"index":6,"face":"U","row":2,"col":0,"position":[-1,1,1],"normal":[0,1,0]},{"index":7,"face":"U","row":2,"col":1,"position":[0,1,1],"normal":[0,1,0]},{"index":8,"face":"U","row":2,"col":2,"position":[1,1,1],"normal":[0,1,0]},{"index":9,"face":"R","row":0,"col":0,"position":[1,1,1],"normal":[1,0,0]},{"index":10,"face":"R","row":0,"col":1,"position":[1,1,0],"normal":[1,0,0]},{"index":11,"face":"R","row":0,"col":2,"position":[1,1,-1],"normal":[1,0,0]},{"index":12,"face":"R","row":1,"col":0,"position":[1,0,1],"normal":[1,0,0]},{"index":13,"face":"R","row":1,"col":1,"position":[1,0,0],"normal":[1,0,0]},{"index":14,"face":"R","row":1,"col":2,"position":[1,0,-1],"normal":[1,0,0]},{"index":15,"face":"R","row":2,"col":0,"position":[1,-1,1],"normal":[1,0,0]},{"index":16,"face":"R","row":2,"col":1,"position":[1,-1,0],"normal":[1,0,0]},{"index":17,"face":"R","row":2,"col":2,"position":[1,-1,-1],"normal":[1,0,0]},{"index":18,"face":"F","row":0,"col":0,"position":[-1,1,1],"normal":[0,0,1]},{"index":19,"face":"F","row":0,"col":1,"position":[0,1,1],"normal":[0,0,1]},{"index":20,"face":"F","row":0,"col":2,"position":[1,1,1],"normal":[0,0,1]},{"index":21,"face":"F","row":1,"col":0,"position":[-1,0,1],"normal":[0,0,1]},{"index":22,"face":"F","row":1,"col":1,"position":[0,0,1],"normal":[0,0,1]},{"index":23,"face":"F","row":1,"col":2,"position":[1,0,1],"normal":[0,0,1]},{"index":24,"face":"F","row":2,"col":0,"position":[-1,-1,1],"normal":[0,0,1]},{"index":25,"face":"F","row":2,"col":1,"position":[0,-1,1],"normal":[0,0,1]},{"index":26,"face":"F","row":2,"col":2,"position":[1,-1,1],"normal":[0,0,1]},{"index":27,"face":"D","row":0,"col":0,"position":[-1,-1,1],"normal":[0,-1,0]},{"index":28,"face":"D","row":0,"col":1,"position":[0,-1,1],"normal":[0,-1,0]},{"index":29,"face":"D","row":0,"col":2,"position":[1,-1,1],"normal":[0,-1,0]},{"index":30,"face":"D","row":1,"col":0,"position":[-1,-1,0],"normal":[0,-1,0]},{"index":31,"face":"D","row":1,"col":1,"position":[0,-1,0],"normal":[0,-1,0]},{"index":32,"face":"D","row":1,"col":2,"position":[1,-1,0],"normal":[0,-1,0]},{"index":33,"face":"D","row":2,"col":0,"position":[-1,-1,-1],"normal":[0,-1,0]},{"index":34,"face":"D","row":2,"col":1,"position":[0,-1,-1],"normal":[0,-1,0]},{"index":35,"face":"D","row":2,"col":2,"position":[1,-1,-1],"normal":[0,-1,0]},{"index":36,"face":"L","row":0,"col":0,"position":[-1,1,-1],"normal":[-1,0,0]},{"index":37,"face":"L","row":0,"col":1,"position":[-1,1,0],"normal":[-1,0,0]},{"index":38,"face":"L","row":0,"col":2,"position":[-1,1,1],"normal":[-1,0,0]},{"index":39,"face":"L","row":1,"col":0,"position":[-1,0,-1],"normal":[-1,0,0]},{"index":40,"face":"L","row":1,"col":1,"position":[-1,0,0],"normal":[-1,0,0]},{"index":41,"face":"L","row":1,"col":2,"position":[-1,0,1],"normal":[-1,0,0]},{"index":42,"face":"L","row":2,"col":0,"position":[-1,-1,-1],"normal":[-1,0,0]},{"index":43,"face":"L","row":2,"col":1,"position":[-1,-1,0],"normal":[-1,0,0]},{"index":44,"face":"L","row":2,"col":2,"position":[-1,-1,1],"normal":[-1,0,0]},{"index":45,"face":"B","row":0,"col":0,"position":[1,1,-1],"normal":[0,0,-1]},{"index":46,"face":"B","row":0,"col":1,"position":[0,1,-1],"normal":[0,0,-1]},{"index":47,"face":"B","row":0,"col":2,"position":[-1,1,-1],"normal":[0,0,-1]},{"index":48,"face":"B","row":1,"col":0,"position":[1,0,-1],"normal":[0,0,-1]},{"index":49,"face":"B","row":1,"col":1,"position":[0,0,-1],"normal":[0,0,-1]},{"index":50,"face":"B","row":1,"col":2,"position":[-1,0,-1],"normal":[0,0,-1]},{"index":51,"face":"B","row":2,"col":0,"position":[1,-1,-1],"normal":[0,0,-1]},{"index":52,"face":"B","row":2,"col":1,"position":[0,-1,-1],"normal":[0,0,-1]},{"index":53,"face":"B","row":2,"col":2,"position":[-1,-1,-1],"normal":[0,0,-1]}];
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/cubeEngine.ts [90m[limit=120][0m
+> build · deepseek-v4.1-flash-free
+Now I'll build the generic template. First the generalized pose model:
+[0m← [0mWrite videos-src/rubik-batch/_template/pose-model.js
+Created file successfully: videos-src/rubik-batch/_template/pose-model.js
+> build · deepseek-v4.1-flash-free
+[0m← [0mWrite videos-src/rubik-batch/_template/cube3d.js
+Created file successfully: videos-src/rubik-batch/_template/cube3d.js
+> build · deepseek-v4.1-flash-free
+[0m← [0mWrite videos-src/rubik-batch/_template/index.template.html
+Created file successfully: videos-src/rubik-batch/_template/index.template.html
+> build · deepseek-v4.1-flash-free
+[0m$ [0mwhich hyperframes; ls -la $(which hyperframes) 2>/dev/null; echo "---"; cd /home/tpine/Documents/13-12-2026/rubik-trainer && grep -rn "hyperframes render" logs/*.md logs/*.log 2>/dev/null | head -10; echo "---meta"; cat videos-src/rubik-algo/meta.json
+/home/tpine/.local/bin/hyperframes
+lrwxrwxrwx 1 tpine tpine 51 Nov 11 10:55 /home/tpine/.local/bin/hyperframes -> ../lib/node_modules/hyperframes/bin/hyperframes.mjs
+---
+logs/opencode-prompt-batch28.md:25:   - render: `npx hyperframes render --quality looks -o <repo>/videos/<algo-id>.mp4` trong thư mục composition đó (hoặc lệnh tương đương đã chạy thành công cho sexy-move)
+logs/opencode-prompt-three-video.md:11:- `npx hyperframes check` và `npx hyperframes render --quality looks` chạy được (đã verify exit 0 nhiều lần). Node v26.8.2, hyperframes ở /home/tpine/.local/bin/hyperframes.
+logs/opencode-prompt-three-video.md:42:- M4: Render: `npx hyperframes render --quality looks --output ../../videos/sexy-move.mp4`. Gặp lỗi thì sửa trong phạm vi, tối đa 2 lần thử cùng một nguyên nhân; kẹt >180s không tiến triển thì DỪNG, ghi nguyên văn lỗi.
+logs/saq-prompt-video.md:11:- Đọc template sinh ra + `npx hyperframes --help` và `npx hyperframes render --help` để dùng đúng lệnh render của bản 0.9.32. Đọc SKILL hyperframes trong máy nếu có (skill_view name='hyperframes' và các skill con hyperframes-core) — làm theo composition contract: timing bằng data-*, seekable theo thời gian t, KHÔNG dùng Date.now/Math.random/requestAnimationFrame không-đồng-bộ.
+logs/opencode-batch28.log:382:[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-algo && npx --no-install hyperframes render --help 2>&1 | head -40; echo "---checkhelp"; npx --no-install hyperframes check --help 2>&1 | head -20; echo "---faceletdata"; head -30 facelet-data.js
+logs/opencode-batch28.log:383:Render a composition to MP4, WebM, MOV, GIF, HLS, or a PNG sequence (hyperframes render v0.9.32)
+logs/opencode-batch28.log:385:USAGE hyperframes render [OPTIONS] [DIR]
+logs/opencode-three-video.log:84:Render compositions to MP4 with npx hyperframes render.
+logs/opencode-three-video.log:960:[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-algo && npx hyperframes render --quality looks --output ../../videos/sexy-move.mp4 2>&1 | tail -40; echo "EXIT=${PIPESTATUS[0]}"
+logs/opencode-three-video.log:1055:[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-algo && node --check cube3d.js && npx hyperframes check 2>&1 | grep -E "Check (passed|failed)|✗" | head; echo "CHECK_EXIT=${PIPESTATUS[0]}" && npx hyperframes render --quality looks --output ../../videos/sexy-move.mp4 2>&1 | tail -6; echo "RENDER_EXIT=${PIPESTATUS[0]}"
+---meta
+{
+  "id": "rubik-algo",
+  "name": "rubik-algo",
+  "createdAt": "2026-12-15T16:02:56.577Z"
+}
+> build · deepseek-v4.1-flash-free
+Now the generator:
+[0m← [0mWrite tools/batch-videos.mjs
+Created file successfully: tools/batch-videos.mjs
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && cp -r videos-src/rubik-algo/assets videos-src/rubik-batch/_template/assets && cp -r videos-src/rubik-algo/fonts videos-src/rubik-batch/_template/fonts && cp videos-src/rubik-algo/hyperframes.json videos-src/rubik-algo/package.json videos-src/rubik-batch/_template/ && ls -la videos-src/rubik-batch/_template && node tools/batch-videos.mjs --prepare 2>&1 | tail -45
+total 60
+drwxrwxr-x 4 tpine tpine  4096 Dec 16 07:25 .
+drwxrwxr-x 3 tpine tpine  4096 Dec 16 07:24 ..
+drwxrwxr-x 2 tpine tpine  4096 Dec 16 07:25 assets
+-rw-rw-r-- 1 tpine tpine 16043 Dec 16 07:24 cube3d.js
+drwxrwxr-x 2 tpine tpine  4096 Dec 16 07:25 fonts
+-rw-rw-r-- 1 tpine tpine   318 Dec 16 07:25 hyperframes.json
+-rw-rw-r-- 1 tpine tpine  6670 Dec 16 07:25 index.template.html
+-rw-rw-r-- 1 tpine tpine   295 Dec 16 07:25 package.json
+-rw-rw-r-- 1 tpine tpine 11172 Dec 16 07:24 pose-model.js
+    at main (file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:599:25)
+[2026-12-16T00:25:51.677Z] algo-ua-perm: LỖI TypeError: engine.parseMoves is not a function
+    at file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:243:27
+    at Array.map (<anonymous>)
+    at generateComposition (file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:242:27)
+    at main (file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:599:25)
+[2026-12-16T00:25:51.678Z] algo-ub-perm: LỖI TypeError: engine.parseMoves is not a function
+    at file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:243:27
+    at Array.map (<anonymous>)
+    at generateComposition (file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:242:27)
+    at main (file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:599:25)
+[2026-12-16T00:25:51.680Z] algo-z-perm: LỖI TypeError: engine.parseMoves is not a function
+    at file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:243:27
+    at Array.map (<anonymous>)
+    at generateComposition (file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:242:27)
+    at main (file:///home/tpine/Documents/13-12-2026/rubik-trainer/tools/batch-videos.mjs:599:25)
+[2026-12-16T00:25:51.680Z] KẾT THÚC: 0 PASS / 28 FAIL trên 28 video. Manifest: /home/tpine/Documents/13-12-2026/rubik-trainer/logs/batch-manifest.json
+[2026-12-16T00:25:51.680Z]   FAIL algo-right-hand (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-f2l-pair-1 (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-h-perm (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-notation-demo (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-left-hand (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-cross-flip (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-cross-land (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-second-layer-right (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-second-layer-left (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-yellow-cross (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-oll-cross-l (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-oll-cross-dot (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-sune (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-antisune (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-oll-h (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-oll-pi (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-oll-u (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-oll-t (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-oll-l (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-niklas (error)
+[2026-12-16T00:25:51.680Z]   FAIL algo-final-corners (error)
+[2026-12-16T00:25:51.681Z]   FAIL algo-f2l-pair-2 (error)
+[2026-12-16T00:25:51.681Z]   FAIL algo-f2l-pair-3 (error)
+[2026-12-16T00:25:51.681Z]   FAIL algo-t-perm (error)
+[2026-12-16T00:25:51.681Z]   FAIL algo-y-perm (error)
+[2026-12-16T00:25:51.681Z]   FAIL algo-ua-perm (error)
+[2026-12-16T00:25:51.681Z]   FAIL algo-ub-perm (error)
+[2026-12-16T00:25:51.681Z]   FAIL algo-z-perm (error)
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit tools/batch-videos.mjs
+Index: tools/batch-videos.mjs
+===================================================================
+--- tools/batch-videos.mjs
++++ tools/batch-videos.mjs
+@@ -89,8 +89,9 @@
+   }
+   return {
+     curriculum: pathToFileURL(path.join(ENGINE_DIR, 'curriculum.js')).href,
+     cubeEngine: pathToFileURL(path.join(ENGINE_DIR, 'cubeEngine.js')).href,
++    notation: pathToFileURL(path.join(ENGINE_DIR, 'notation.js')).href,
+   };
+ }
+ 
+ /* -------------------------------------------------------------------------- */
+
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit tools/batch-videos.mjs
+Index: tools/batch-videos.mjs
+===================================================================
+--- tools/batch-videos.mjs
++++ tools/batch-videos.mjs
+@@ -542,13 +542,15 @@
+ 
+   const engineUrls = buildEngine();
+   const { ALGORITHMS } = await import(engineUrls.curriculum);
+   const cubeEngine = await import(engineUrls.cubeEngine);
++  const notation = await import(engineUrls.notation);
+   const faceletData = await import(pathToFileURL(path.join(REF_DIR, 'facelet-data.js')).href);
+   const cubeModel = await import(pathToFileURL(path.join(REF_DIR, 'cube-model.js')).href);
+ 
+   const engine = {
+     ...cubeEngine,
++    ...notation,
+     FACELET_GEOMETRY: faceletData.FACELET_GEOMETRY,
+     modelStateString: cubeModel.modelStateString,
+   };
+ 
+
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead tools/batch-videos.mjs [90m[limit=30, offset=588][0m
+> build · deepseek-v4.1-flash-free
+[0m✱ [0mGrep "await import\(" [90min tools/batch-videos.mjs · 6 matches[0m
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead tools/batch-videos.mjs [90m[limit=18, offset=543][0m
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead tools/batch-videos.mjs [90m[limit=80, offset=220][0m
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit tools/batch-videos.mjs
+Index: tools/batch-videos.mjs
+===================================================================
+--- tools/batch-videos.mjs
++++ tools/batch-videos.mjs
+@@ -226,9 +226,9 @@
+     .replace(/>/g, '&gt;')
+     .replace(/"/g, '&quot;');
+ }
+ 
+-function generateComposition(algo, engine, template) {
++function generateComposition(algo, engine, tpl) {
+   const tokens = algo.notation.trim().split(/\s+/);
+   const n = tokens.length;
+   const introDur = 1.0;
+   const beatDur = 1.4;
+
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead tools/batch-videos.mjs [90m[limit=40, offset=294][0m
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit tools/batch-videos.mjs
+Index: tools/batch-videos.mjs
+===================================================================
+--- tools/batch-videos.mjs
++++ tools/batch-videos.mjs
+@@ -292,9 +292,9 @@
+   }));
+ 
+   const formulaSize = formulaFontSize(tokens);
+   const titleSize = algo.name.length <= 20 ? 68 : algo.name.length <= 30 ? 56 : 46;
+-  const html = template
++  const html = tpl.html
+     .replaceAll('{{ID}}', algo.id)
+     .replaceAll('{{TITLE}}', escapeHtml(algo.name))
+     .replaceAll('{{TITLE_SIZE}}', String(titleSize))
+     .replaceAll('{{NAME}}', escapeHtml(algo.name))
+
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit tools/batch-videos.mjs
+Index: tools/batch-videos.mjs
+===================================================================
+--- tools/batch-videos.mjs
++++ tools/batch-videos.mjs
+@@ -309,12 +309,12 @@
+     .replaceAll('{{BEATS}}', renderBeats(beats));
+ 
+   writeIfChanged(path.join(dir, 'index.html'), html);
+   writeIfChanged(path.join(dir, 'algo-config.js'), config);
+-  writeIfChanged(path.join(dir, 'pose-model.js'), template.poseModel);
+-  writeIfChanged(path.join(dir, 'cube3d.js'), template.cube3d);
+-  writeIfChanged(path.join(dir, 'hyperframes.json'), template.hyperframesJson);
+-  writeIfChanged(path.join(dir, 'package.json'), template.packageJson);
++  writeIfChanged(path.join(dir, 'pose-model.js'), tpl.poseModel);
++  writeIfChanged(path.join(dir, 'cube3d.js'), tpl.cube3d);
++  writeIfChanged(path.join(dir, 'hyperframes.json'), tpl.hyperframesJson);
++  writeIfChanged(path.join(dir, 'package.json'), tpl.packageJson);
+   writeIfChanged(
+     path.join(dir, 'meta.json'),
+     `${JSON.stringify({ id: algo.id, name: algo.id, createdAt: '2026-12-16T00:00:00.000Z' }, null, 2)}\n`,
+   );
+
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && rm -f logs/batch-manifest.json logs/batch-progress.log && node tools/batch-videos.mjs --prepare 2>&1 | tail -35
+[2026-12-16T00:26:15.273Z] algo-oll-h: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=UURUUUFFULLURRBRRURRBFFDFFDDDBDDBDDLBFDLLLLLLFRRUBBFBB engine=FUUFUUUURFRRRRBRRULLUFFDFFDDDBDDBDDLRRBLLLLLLBFDUBBFBB
+[2026-12-16T00:26:15.275Z] algo-oll-pi: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=BBUUUUFFULLLRRRUBURRBFFDFFRDDBDDUDDFDFDLLLLLLFRRUBBRBB engine=UUUBUFBUFRRBRRRUBUDFDFFDFFRDDBDDUDDFFRRLLLLLLLLLUBBRBB
+[2026-12-16T00:26:15.278Z] algo-oll-u: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=FUBFUDRUDRRLRRLFFLUBBFFBLLLDDDDDDUUFRRBLLLFBBUFDUBBURR engine=FUBFUDRUDRRLRRLURRUBBFFBFFLDDFDDUDDURRBLLLLLLUFDUBBFBB
+[2026-12-16T00:26:15.280Z] algo-oll-t: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=UUBUUBURBURRRRRRUUFULFFFFFFDDDDDFDDFBLLLLLLLLDBRDBBRBB engine=UUBUUBLLLURRRRRBUUFFFFFUFFLRRUDDFDDFBLDLLDLLDDBRDBBRBB
+[2026-12-16T00:26:15.283Z] algo-oll-l: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=UULUFFRFFDDURRRRRRFLLFDFFDFLBDDBDDBDBLULLULLUBRRBUBBUB engine=UUBUUBRRBURRDRRDRRFULFFFFFFLLLDDFDDFBLULLULLUDBRDBBDBB
+[2026-12-16T00:26:15.285Z] algo-niklas: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=FFFUUFUUFRRURRBRRBRRDDFDDFDBDBBDBBDLDFFLLLULLLLLUBUUBR engine=FFUUUUUULUBBRRRRRRRRFDFFDFFBDDBDDBDDDFFLLLULLLLLBBUBBR
+[2026-12-16T00:26:15.287Z] algo-final-corners: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UUUUUUUURDRRBRRRRDFFFFFDFFUDDFDDFDDLLLLLLLBLLBBBBBBBRR
+[2026-12-16T00:26:15.289Z] algo-f2l-pair-2: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=UUUUUUFFLBRRBRRURRRRUFFUFFFDDRDDDDDDFFDLLLLLLBLLBBBBBB
+[2026-12-16T00:26:15.291Z] algo-f2l-pair-3: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=UURUURUUBUFFURRRRRFFLFFLFFUDDFDDDDDDBBLLLLLLLDRRBBBBBB
+[2026-12-16T00:26:15.293Z] algo-t-perm: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=UUBUUBUUBURRRRRRBUFFLFFFFFFDDDDDUDDFBLLLLLLLLDRRDBBRBB engine=UUBUUBLLLURRURRBBUFFFFFFFFLRRUDDUDDFBLDLLDLLDDRRDBBRBB
+[2026-12-16T00:26:15.295Z] algo-y-perm: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=UUUFUUFUULLFFRRFRRLBBFFLFFLRRDDDDDDDBUULLDLLDRRRBBBBBB engine=UUBFULFULFFLRRLRRFLBDFFDFFDRRBDDBDDRBUULLDLLDURRUBBUBB
+[2026-12-16T00:26:15.298Z] algo-ua-perm: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=UUFUUBDDBRRURRRDFRRRUFFUFFRDDFDDUDDULLBLLLLLLLBBFBBFBB engine=DUUDUUBBFLBBRRRDFRRRUFFUFFRDDFDDUDDURRULLLLLLLLBFBBFBB
+[2026-12-16T00:26:15.301Z] algo-ub-perm: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=DUUDUUBBFLBBLRRDRRRRUFFUFFRDDFDDUDDURRULLLLLLLFBFBBFBB engine=UUFUUBDDBRRULRRDRRRRUFFUFFRDDFDDUDDULFBLLLLLLLBBFBBFBB
+[2026-12-16T00:26:15.303Z] algo-z-perm: VERIFY FAIL: facelet lệch sau move 6 (t=9.399999999999999): model=UFUUFUULULBLRRRRRRBUBFDFFUFDRDDBDDBDRFRLLLLLLFDFBUBBDB engine=ULUUFUUFURFRRRRRRRFDFFDFFUFDRDDBDDBDLBLLLLLLLBUBBUBBDB
+[2026-12-16T00:26:15.303Z] KẾT THÚC: 8 PASS / 20 FAIL trên 28 video. Manifest: /home/tpine/Documents/13-12-2026/rubik-trainer/logs/batch-manifest.json
+[2026-12-16T00:26:15.303Z]   FAIL algo-h-perm (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-notation-demo (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-second-layer-right (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-second-layer-left (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-yellow-cross (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-oll-cross-l (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-oll-cross-dot (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-sune (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-antisune (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-oll-h (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-oll-pi (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-oll-u (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-oll-t (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-oll-l (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-niklas (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-t-perm (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-y-perm (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-ua-perm (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-ub-perm (verify)
+[2026-12-16T00:26:15.303Z]   FAIL algo-z-perm (verify)
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit videos-src/rubik-batch/_template/pose-model.js
+Index: videos-src/rubik-batch/_template/pose-model.js
+===================================================================
+--- videos-src/rubik-batch/_template/pose-model.js
++++ videos-src/rubik-batch/_template/pose-model.js
+@@ -303,9 +303,10 @@
+   const cubies = createCubies();
+   let active = null;
+   for (let i = 0; i < MOVES.length; i += 1) {
+     const m = MOVES[i];
+-    if (t >= m.start + BEAT_DUR) {
++    // EPS: 1.0 + 6*1.4 không bằng 1.0 + 5*1.4 + 1.4 trong số thực nhị phân.
++    if (t >= m.start + BEAT_DUR - 1e-6) {
+       applyLayerRotation(cubies, m, m.angle);
+     } else if (t >= m.start) {
+       const progress = (t - m.start) / BEAT_DUR;
+       active = { index: i, move: m, progress, eased: smoothstep(progress) };
+
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && rm -f logs/batch-manifest.json logs/batch-progress.log && node tools/batch-videos.mjs --prepare 2>&1 | grep -E "VERIFY (FAIL|PASS)" | sed 's/\[.*\] //' | head -32
+algo-right-hand: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UULUUFUUFRRUBRRURRFFDFFUFFFDDRDDDDDDBLLLLLLLLBRRBBBBBB
+algo-f2l-pair-1: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=FFUUUUUURDRRFRRFRRLLFFFUFFUDDLDDDDDDUBBLLLLLLBRRBBBBBB
+algo-h-perm: VERIFY PASS 7 nước, 7/7 mốc khớp CubeEngine, cuối=UUUUUUUUURLRRRRRRRFBFFFFFFFDDDDDDDDDLRLLLLLLLBFBBBBBBB
+algo-notation-demo: VERIFY PASS 13 nước, 13/13 mốc khớp CubeEngine, cuối=UUDUUDUUDRRRRRRRRRFFBFFBFFBDDUDDUDDULLLLLLLLLFBBFBBFBB
+algo-left-hand: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=RUUFUUFUURRBRRRRRRDFFUFFFFFLDDDDDDDDULLLLBLLULLBBBBBBB
+algo-cross-flip: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UUUUUUDFFLRRDRRDRRFUUDFFDFFBLLBDDUDDLLRFLLFLLBBBBBRBBR
+algo-cross-land: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UDDDUDUDDRRLRRLRRLFFBFFBFFBDUUUDUDUURLLRLLRLLBBFBBFBBF
+algo-second-layer-right: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=FFURUURUURBBURRRRRULFFFFFFFDDDDDDDDDLUBLLLLLLLRUBBBBBB
+algo-second-layer-left: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=UFFUULUULBURRRRRRRFRUFFFFFFDDDDDDDDDBBLLLULLLULRBBBBBB
+algo-yellow-cross: VERIFY PASS 6 nước, 6/6 mốc khớp CubeEngine, cuối=UULUUFUBLUUURRRRRRRUFFFFFFFDDDDDDDDDBLFLLLLLLBRRBBBBBB
+algo-oll-cross-l: VERIFY PASS 6 nước, 6/6 mốc khớp CubeEngine, cuối=ULLUUUUBLURURRRRRRRUFFFFFFFDDDDDDDDDBFFLLLLLLBURBBBBBB
+algo-oll-cross-dot: VERIFY PASS 12 nước, 12/12 mốc khớp CubeEngine, cuối=LLBBUFLRFUUURRRRRRUURFFFFFFDDDDDDDDDBUFLLLLLLRUUBBBBBB
+algo-sune: VERIFY PASS 7 nước, 7/7 mốc khớp CubeEngine, cuối=FUUUUURUBULLRRRRRRUFLFFFFFFDDDDDDDDDUBBLLLLLLFRRBBBBBB
+algo-antisune: VERIFY PASS 7 nước, 7/7 mốc khớp CubeEngine, cuối=RUFUUUUULBBURRRRRRBFUFFFFFFDDDDDDDDDFRRLLLLLLLLUBBBBBB
+algo-oll-h: VERIFY PASS 11 nước, 11/11 mốc khớp CubeEngine, cuối=BUBUUUFUFULURRRRRRLFRFFFFFFDDDDDDDDDUBULLLLLLRRLBBBBBB
+algo-oll-pi: VERIFY PASS 9 nước, 9/9 mốc khớp CubeEngine, cuối=FULUUUBULBRFRRRRRRRLUFFFFFFDDDDDDDDDUBULLLLLLUFRBBBBBB
+algo-oll-u: VERIFY PASS 9 nước, 9/9 mốc khớp CubeEngine, cuối=UUFUUUFUUBRURRRRRRUFRFFFFFFDDDDDDDDDLLRLLLLLLLBBBBBBBB
+algo-oll-t: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=UUFUUUBUURRURRRRRRUFFFFFFFFDDDDDDDDDBLLLLLLLLLBRBBBBBB
+algo-oll-l: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=UUFUUUUULBRRRRRRRRFFUFFFFFFDDDDDDDDDBLLLLLLLLUBRBBBBBB
+algo-niklas: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=RULUUUBUURRFRRRRRRUFFFFFFFFDDDDDDDDDULLLLLLLLUBBBBBBBB
+algo-final-corners: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UUUUUUUURDRRBRRRRDFFFFFDFFUDDFDDFDDLLLLLLLBLLBBBBBBBRR
+algo-f2l-pair-2: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=UUUUUUFFLBRRBRRURRRRUFFUFFFDDRDDDDDDFFDLLLLLLBLLBBBBBB
+algo-f2l-pair-3: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=UURUURUUBUFFURRRRRFFLFFLFFUDDFDDDDDDBBLLLLLLLDRRBBBBBB
+algo-t-perm: VERIFY PASS 14 nước, 14/14 mốc khớp CubeEngine, cuối=UUUUUUUUUBLFRRRRRRFFRFFFFFFDDDDDDDDDLRLLLLLLLRBBBBBBBB
+algo-y-perm: VERIFY PASS 17 nước, 17/17 mốc khớp CubeEngine, cuối=UUUUUUUUULRRRRRRRRFFBFFFFFFDDDDDDDDDRBLLLLLLLBLFBBBBBB
+algo-ua-perm: VERIFY PASS 11 nước, 11/11 mốc khớp CubeEngine, cuối=UUUUUUUUURFRRRRRRRFLFFFFFFFDDDDDDDDDLRLLLLLLLBBBBBBBBB
+algo-ub-perm: VERIFY PASS 11 nước, 11/11 mốc khớp CubeEngine, cuối=UUUUUUUUURLRRRRRRRFRFFFFFFFDDDDDDDDDLFLLLLLLLBBBBBBBBB
+algo-z-perm: VERIFY PASS 10 nước, 10/10 mốc khớp CubeEngine, cuối=UUUUUUUUURFRRRRRRRFRFFFFFFFDDDDDDDDDLBLLLLLLLBLBBBBBBB
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch && cat algo-h-perm/algo-config.js && echo "=====" && cat algo-oll-cross-l/algo-config.js | head -40 && echo "=====" && cat algo-perm 2>/dev/null; sed -n '150,230p' algo-h-perm/index.html
+/**
+ * algo-config.js — SINH TỰ ĐỘNG bởi tools/batch-videos.mjs. KHÔNG SỬA TAY.
+ * Nguồn: shared/curriculum.ts (ALGORITHMS) + shared/cubeEngine.ts (AXIS_CONVENTION).
+ */
+export const ALGO = {
+  "id": "algo-h-perm",
+  "name": "H-Perm",
+  "englishName": "H permutation",
+  "notation": "M2 U M2 U2 M2 U M2",
+  "check": {
+    "kind": "preservesOll"
+  },
+  "order": 2,
+  "moves": 7,
+  "tEnd": 12.2,
+  "tip": "M2 bằng ngón giữa phải; giữ khối chắc vì có xoay lát giữa.",
+  "captions": [
+    "Lát giữa xoay 180° — cột trước lật nửa vòng",
+    "Mặt trên xoay thuận — hàng trước sang trái",
+    "Lát giữa xoay 180° — cột trước lật nửa vòng",
+    "Mặt trên xoay 180° — hàng trước lật nửa vòng",
+    "Lát giữa xoay 180° — cột trước lật nửa vòng",
+    "Mặt trên xoay thuận — hàng trước sang trái",
+    "Lát giữa xoay 180° — cột trước lật nửa vòng"
+  ]
+};
+=====
+/**
+ * algo-config.js — SINH TỰ ĐỘNG bởi tools/batch-videos.mjs. KHÔNG SỬA TAY.
+ * Nguồn: shared/curriculum.ts (ALGORITHMS) + shared/cubeEngine.ts (AXIS_CONVENTION).
+ */
+export const ALGO = {
+  "id": "algo-oll-cross-l",
+  "name": "Chữ thập vàng — thế chữ L",
+  "englishName": "OLL cross L case",
+  "notation": "f R U R' U' f'",
+  "check": {
+    "kind": "yellowCross"
+  },
+  "order": 6,
+  "moves": 6,
+  "tEnd": 10.799999999999999,
+  "tip": "Xoay rộng f bằng cả hai lớp, đặt chữ L ở góc 9 giờ.",
+  "captions": [
+    "2 lớp trước xoay thuận — hàng trên sang phải",
+    "Mặt phải xoay thuận — cột trước đi lên",
+    "Mặt trên xoay thuận — hàng trước sang trái",
+    "Mặt phải xoay ngược — cột trước đi xuống",
+    "Mặt trên xoay ngược — hàng trước sang phải",
+    "2 lớp trước xoay ngược — hàng trên sang trái"
+  ]
+};
+=====
+        font-size: 26px;
+        font-weight: 400;
+        line-height: 1.25;
+        color: #d7deea;
+        background: rgba(8, 10, 16, 0.62);
+        border-radius: 999px;
+        padding: 8px 28px;
+      }
+      .tip b {
+        color: #fde047;
+        font-weight: 700;
+      }
+      /* ---------- finale ---------- */
+      #finale-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 0 40px;
+      }
+      #finale-text {
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+        background: rgba(8, 10, 16, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        padding: 12px 36px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="algo-h-perm"
+      data-start="0"
+      data-width="1280"
+      data-height="720"
+      data-duration="12.2"
+      data-fps="30"
+    >
+      <!-- 0.0 - 12.2 : nền + khối Rubik (Three.js WebGL, depth buffer thật) -->
+      <section id="scene" class="clip" data-start="0" data-duration="12.2" data-track-index="0">
+        <canvas id="cube-canvas" width="1280" height="720"></canvas>
+      </section>
+
+      <!-- 0.0 - 1.0 : mở đầu — tên tiếng Việt + chuỗi ký hiệu, khối solved -->
+      <section id="intro" class="clip" data-start="0" data-duration="1" data-track-index="1">
+        <div id="intro-inner">
+          <h1 id="intro-title">H-Perm</h1>
+          <div id="intro-formula"><span style="color: #cbd5e1">M2</span>
+            <span style="color: #fde047">U</span>
+            <span style="color: #cbd5e1">M2</span>
+            <span style="color: #fde047">U2</span>
+            <span style="color: #cbd5e1">M2</span>
+            <span style="color: #fde047">U</span>
+            <span style="color: #cbd5e1">M2</span></div>
+        </div>
+      </section>
+
+      <!-- tên thuật toán, hiện suốt phần thân -->
+      <section id="nameplate" class="clip" data-start="1" data-duration="11.2" data-track-index="1">
+        <div id="algo-name">H-Perm</div>
+      </section>
+
+      <!-- beat 1: M2  (1 - 2.4) -->
+      <section id="beat-0" class="clip" data-start="1" data-duration="1.4" data-track-index="1">
+        <div class="beat-inner">
+          <div class="token" id="token-0" style="color: #cbd5e1">M2</div>
+          <div class="caption" id="cap-0">
+            <span>Lát giữa xoay 180° — cột trước lật nửa vòng</span>
+          </div>
+          <div class="tip" id="tip-0"><span><b>Mẹo:</b> M2 bằng ngón giữa phải; giữ khối chắc vì có xoay lát giữa.</span></div>
+        </div>
+      </section>
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -i 's/const tEnd = introDur + n \* beatDur + finaleDur;/const tEnd = Number((introDur + n * beatDur + finaleDur).toFixed(3));/' tools/batch-videos.mjs && grep -n "const tEnd" tools/batch-videos.mjs | head -3 && node tools/batch-videos.mjs --prepare 2>&1 | grep -c "VERIFY PASS"
+236:  const tEnd = Number((introDur + n * beatDur + finaleDur).toFixed(3));
+28
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-right-hand && time hyperframes check 2>&1 | tail -30; echo "EXIT=${PIPESTATUS[0]}"
+index.html #cap-0 t=1.234s
+  ⚠ line_unread: "Mẹo: Ngón trỏ phải đẩy U, cổ tay phải xoay R, rồi đẩy U' ..." (16 words) is on screen 1.04 s (±0.01 s), under its 3.97 s floor: hold it about 0.5 s + 0.3 s a word (5.30 s here) before it leaves or changes; see references/motion.md.
+    index.html #tip-0 t=1.367s
+  ⚠ line_unread: "Mẹo: Ngón trỏ phải đẩy U, cổ tay phải xoay R, rồi đẩy U' ..." (16 words) is on screen 1.40 s (±0.01 s), under its 3.97 s floor: hold it about 0.5 s + 0.3 s a word (5.30 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-1 > div:nth-of-type(1) > div:nth-of-type(3) t=2.406s
+  ⚠ line_unread: "Mặt trên xoay thuận — hàng trước sang trái" (8 words) is on screen 1.16 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-1 t=2.641s
+  ⚠ line_unread: "Mẹo: Ngón trỏ phải đẩy U, cổ tay phải xoay R, rồi đẩy U' ..." (16 words) is on screen 1.40 s (±0.01 s), under its 3.97 s floor: hold it about 0.5 s + 0.3 s a word (5.30 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-2 > div:nth-of-type(1) > div:nth-of-type(3) t=3.805s
+  ⚠ line_unread: "Mặt phải xoay ngược — cột trước đi xuống" (8 words) is on screen 1.16 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-2 t=4.039s
+  ⚠ line_unread: "Mẹo: Ngón trỏ phải đẩy U, cổ tay phải xoay R, rồi đẩy U' ..." (16 words) is on screen 1.40 s (±0.01 s), under its 3.97 s floor: hold it about 0.5 s + 0.3 s a word (5.30 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-3 > div:nth-of-type(1) > div:nth-of-type(3) t=5.203s
+  ⚠ line_unread: "Mặt trên xoay ngược — hàng trước sang phải" (8 words) is on screen 1.16 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-3 t=5.438s
+  ⚠ line_unread: The film's last line "Lặp 6 lần sẽ trở lại như ban đầu" (9 words) is on screen 1.04 s (±0.01 s), under the 2.40 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.
+    index.html #finale-text t=6.969s
+  0 error(s), 10 warning(s), 0 info(s)
+
+Audio
+  ℹ audio_none: The film has no sound: no clip in it plays audio.
+    index.html [data-composition-id] t=0s
+  0 error(s), 0 warning(s), 1 info(s)
+
+Snapshots
+  ◇ disabled
+
+◇  Check passed
+Report: /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-right-hand/.hyperframes/artifacts/checks/33d203ed-2076-4705-899a-92bf5c41ddda.json
+Revision: none (unversioned)
+
+real	0m2.613s
+user	0m2.084s
+sys	0m0.434s
+EXIT=0
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-right-hand && time hyperframes render --quality looks -o /home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-right-hand.mp4 2>&1 | tail -15; echo "EXIT=${PIPESTATUS[0]}"
+[INFO] [Render:trace] {"renderJobId":"1bffc9d6-1497-49bc-b691-1c38180a4db1","phase":"capture_streaming","status":"end","elapsedMs":5400,"durationMs":3732,"stagePhase":"capturing","workerCount":6,"forceScreenshot":false,"totalFrames":240,"framesCompleted":240,"captureMode":"beginframe","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"1bffc9d6-1497-49bc-b691-1c38180a4db1","phase":"assemble","status":"start","elapsedMs":5401,"stagePhase":"capturing","hasAudio":false,"workerCount":6,"forceScreenshot":false,"totalFrames":240,"framesCompleted":240,"captureMode":"beginframe","captureOperation":"encode"}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":8,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":8,"total":8,"pct":99}
+[INFO] [Render:trace] {"renderJobId":"1bffc9d6-1497-49bc-b691-1c38180a4db1","phase":"assemble","status":"end","elapsedMs":5602,"durationMs":201,"stagePhase":"capturing","hasAudio":false,"workerCount":6,"forceScreenshot":false,"totalFrames":240,"framesCompleted":240,"captureMode":"beginframe","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"1bffc9d6-1497-49bc-b691-1c38180a4db1","phase":"pipeline","status":"checkpoint","elapsedMs":5630,"message":"artifact validated","totalElapsedMs":5630}
+  █████████████████████████  100%  Render complete
+
+◇  /home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-right-hand.mp4
+   1.7 MB · 8.0s video · rendered in 5.6s
+   beginframe capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 1.6s · capture 3.7s · encode (during capture) 3.7s · assemble 0.2s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=linux&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unsupported_non_solid"}}
+
+real	0m6.443s
+user	0m11.368s
+sys	0m3.250s
+EXIT=0
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && rm -f logs/batch-manifest.json && node tools/batch-videos.mjs --test3 2>&1 | grep -E "VERIFY|check exit|render exit|KẾT THÚC|FAIL " | sed 's/\[.*\] //'
+algo-right-hand: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UULUUFUUFRRUBRRURRFFDFFUFFFDDRDDDDDDBLLLLLLLLBRRBBBBBB
+algo-right-hand: check exit=0
+algo-right-hand: render exit=0 PASS frames=240/240 1280x720 30/1 size=1794806B sha=ef8578190709 (6s)
+algo-f2l-pair-1: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=FFUUUUUURDRRFRRFRRLLFFFUFFUDDLDDDDDDUBBLLLLLLBRRBBBBBB
+algo-f2l-pair-1: check exit=0
+algo-f2l-pair-1: render exit=0 PASS frames=198/198 1280x720 30/1 size=1428604B sha=6868467dd1cf (7s)
+algo-h-perm: VERIFY PASS 7 nước, 7/7 mốc khớp CubeEngine, cuối=UUUUUUUUURLRRRRRRRFBFFFFFFFDDDDDDDDDLRLLLLLLLBFBBBBBBB
+algo-h-perm: check exit=0
+algo-h-perm: render exit=0 PASS frames=366/366 1280x720 30/1 size=2309417B sha=a253b3c0fffb (8s)
+KẾT THÚC: 3 PASS / 0 FAIL trên 3 video. Manifest: /home/tpine/Documents/13-12-2026/rubik-trainer/logs/batch-manifest.json
+> build · deepseek-v4.1-flash-free
+All 3 test videos pass. Now rendering the remaining 25:
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && node tools/batch-videos.mjs --rest 2>&1 | grep -E "VERIFY|check exit|render exit|KẾT THÚC|FAIL " | sed 's/\[.*\] //'
+algo-notation-demo: VERIFY PASS 13 nước, 13/13 mốc khớp CubeEngine, cuối=UUDUUDUUDRRRRRRRRRFFBFFBFFBDDUDDUDDULLLLLLLLLFBBFBBFBB
+algo-notation-demo: check exit=0
+algo-notation-demo: render exit=0 PASS frames=618/618 1280x720 30/1 size=4373898B sha=19ed803540b8 (10s)
+algo-left-hand: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=RUUFUUFUURRBRRRRRRDFFUFFFFFLDDDDDDDDULLLLBLLULLBBBBBBB
+algo-left-hand: check exit=0
+algo-left-hand: render exit=0 PASS frames=240/240 1280x720 30/1 size=1335148B sha=f4a87e6fa212 (7s)
+algo-cross-flip: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UUUUUUDFFLRRDRRDRRFUUDFFDFFBLLBDDUDDLLRFLLFLLBBBBBRBBR
+algo-cross-flip: check exit=0
+algo-cross-flip: render exit=0 PASS frames=240/240 1280x720 30/1 size=1611275B sha=57cdd39f0d07 (7s)
+algo-cross-land: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UDDDUDUDDRRLRRLRRLFFBFFBFFBDUUUDUDUURLLRLLRLLBBFBBFBBF
+algo-cross-land: check exit=0
+algo-cross-land: render exit=0 PASS frames=240/240 1280x720 30/1 size=1685918B sha=91736b4e4c9f (7s)
+algo-second-layer-right: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=FFURUURUURBBURRRRRULFFFFFFFDDDDDDDDDLUBLLLLLLLRUBBBBBB
+algo-second-layer-right: check exit=0
+algo-second-layer-right: render exit=0 PASS frames=408/408 1280x720 30/1 size=3423788B sha=7359ee7c5b8d (8s)
+algo-second-layer-left: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=UFFUULUULBURRRRRRRFRUFFFFFFDDDDDDDDDBBLLLULLLULRBBBBBB
+algo-second-layer-left: check exit=0
+algo-second-layer-left: render exit=0 PASS frames=408/408 1280x720 30/1 size=2940022B sha=9dbbc2a84b2d (10s)
+algo-yellow-cross: VERIFY PASS 6 nước, 6/6 mốc khớp CubeEngine, cuối=UULUUFUBLUUURRRRRRRUFFFFFFFDDDDDDDDDBLFLLLLLLBRRBBBBBB
+algo-yellow-cross: check exit=0
+algo-yellow-cross: render exit=0 PASS frames=324/324 1280x720 30/1 size=2724351B sha=eef6a143636a (8s)
+algo-oll-cross-l: VERIFY PASS 6 nước, 6/6 mốc khớp CubeEngine, cuối=ULLUUUUBLURURRRRRRRUFFFFFFFDDDDDDDDDBFFLLLLLLBURBBBBBB
+algo-oll-cross-l: check exit=0
+algo-oll-cross-l: render exit=0 PASS frames=324/324 1280x720 30/1 size=2946535B sha=9ffdbfff54af (8s)
+algo-oll-cross-dot: VERIFY PASS 12 nước, 12/12 mốc khớp CubeEngine, cuối=LLBBUFLRFUUURRRRRRUURFFFFFFDDDDDDDDDBUFLLLLLLRUUBBBBBB
+algo-oll-cross-dot: check exit=0
+algo-oll-cross-dot: render exit=0 PASS frames=576/576 1280x720 30/1 size=5382255B sha=713a95b38d75 (9s)
+algo-sune: VERIFY PASS 7 nước, 7/7 mốc khớp CubeEngine, cuối=FUUUUURUBULLRRRRRRUFLFFFFFFDDDDDDDDDUBBLLLLLLFRRBBBBBB
+algo-sune: check exit=0
+algo-sune: render exit=0 PASS frames=366/366 1280x720 30/1 size=3121442B sha=03f3f8c90c96 (8s)
+algo-antisune: VERIFY PASS 7 nước, 7/7 mốc khớp CubeEngine, cuối=RUFUUUUULBBURRRRRRBFUFFFFFFDDDDDDDDDFRRLLLLLLLLUBBBBBB
+algo-antisune: check exit=0
+algo-antisune: render exit=0 PASS frames=366/366 1280x720 30/1 size=3115115B sha=9905489a3211 (8s)
+algo-oll-h: VERIFY PASS 11 nước, 11/11 mốc khớp CubeEngine, cuối=BUBUUUFUFULURRRRRRLFRFFFFFFDDDDDDDDDUBULLLLLLRRLBBBBBB
+algo-oll-h: check exit=0
+algo-oll-h: render exit=0 PASS frames=534/534 1280x720 30/1 size=4720283B sha=b834a4a1eb1a (10s)
+algo-oll-pi: VERIFY PASS 9 nước, 9/9 mốc khớp CubeEngine, cuối=FULUUUBULBRFRRRRRRRLUFFFFFFDDDDDDDDDUBULLLLLLUFRBBBBBB
+algo-oll-pi: check exit=0
+algo-oll-pi: render exit=0 PASS frames=450/450 1280x720 30/1 size=4174086B sha=cd40d1658221 (9s)
+algo-oll-u: VERIFY PASS 9 nước, 9/9 mốc khớp CubeEngine, cuối=UUFUUUFUUBRURRRRRRUFRFFFFFFDDDDDDDDDLLRLLLLLLLBBBBBBBB
+algo-oll-u: check exit=0
+algo-oll-u: render exit=0 PASS frames=450/450 1280x720 30/1 size=3652261B sha=c18fa5e94e4e (9s)
+algo-oll-t: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=UUFUUUBUURRURRRRRRUFFFFFFFFDDDDDDDDDBLLLLLLLLLBRBBBBBB
+algo-oll-t: check exit=0
+algo-oll-t: render exit=0 PASS frames=408/408 1280x720 30/1 size=3774400B sha=9d018adf7104 (9s)
+algo-oll-l: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=UUFUUUUULBRRRRRRRRFFUFFFFFFDDDDDDDDDBLLLLLLLLUBRBBBBBB
+algo-oll-l: check exit=0
+algo-oll-l: render exit=0 PASS frames=408/408 1280x720 30/1 size=3775966B sha=aae44554692d (8s)
+algo-niklas: VERIFY PASS 8 nước, 8/8 mốc khớp CubeEngine, cuối=RULUUUBUURRFRRRRRRUFFFFFFFFDDDDDDDDDULLLLLLLLUBBBBBBBB
+algo-niklas: check exit=0
+algo-niklas: render exit=0 PASS frames=408/408 1280x720 30/1 size=2989700B sha=97599fd2eb21 (8s)
+algo-final-corners: VERIFY PASS 4 nước, 4/4 mốc khớp CubeEngine, cuối=UUUUUUUURDRRBRRRRDFFFFFDFFUDDFDDFDDLLLLLLLBLLBBBBBBBRR
+algo-final-corners: check exit=0
+algo-final-corners: render exit=0 PASS frames=240/240 1280x720 30/1 size=1443781B sha=ab86db858783 (7s)
+algo-f2l-pair-2: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=UUUUUUFFLBRRBRRURRRRUFFUFFFDDRDDDDDDFFDLLLLLLBLLBBBBBB
+algo-f2l-pair-2: check exit=0
+algo-f2l-pair-2: render exit=0 PASS frames=198/198 1280x720 30/1 size=1447991B sha=bb30f78e2c83 (7s)
+algo-f2l-pair-3: VERIFY PASS 3 nước, 3/3 mốc khớp CubeEngine, cuối=UURUURUUBUFFURRRRRFFLFFLFFUDDFDDDDDDBBLLLLLLLDRRBBBBBB
+algo-f2l-pair-3: check exit=0
+algo-f2l-pair-3: render exit=0 PASS frames=198/198 1280x720 30/1 size=1427495B sha=c2102fc35bd2 (8s)
+algo-t-perm: VERIFY PASS 14 nước, 14/14 mốc khớp CubeEngine, cuối=UUUUUUUUUBLFRRRRRRFFRFFFFFFDDDDDDDDDLRLLLLLLLRBBBBBBBB
+algo-t-perm: check exit=0
+algo-t-perm: render exit=0 PASS frames=660/660 1280x720 30/1 size=5993164B sha=88b98e202422 (10s)
+algo-y-perm: VERIFY PASS 17 nước, 17/17 mốc khớp CubeEngine, cuối=UUUUUUUUULRRRRRRRRFFBFFFFFFDDDDDDDDDRBLLLLLLLBLFBBBBBB
+algo-y-perm: check exit=0
+algo-y-perm: render exit=0 PASS frames=786/786 1280x720 30/1 size=7304303B sha=eb6d94ba4b74 (11s)
+algo-ua-perm: VERIFY PASS 11 nước, 11/11 mốc khớp CubeEngine, cuối=UUUUUUUUURFRRRRRRRFLFFFFFFFDDDDDDDDDLRLLLLLLLBBBBBBBBB
+algo-ua-perm: check exit=0
+algo-ua-perm: render exit=0 PASS frames=534/534 1280x720 30/1 size=4766365B sha=6fcbd000494a (9s)
+algo-ub-perm: VERIFY PASS 11 nước, 11/11 mốc khớp CubeEngine, cuối=UUUUUUUUURLRRRRRRRFRFFFFFFFDDDDDDDDDLFLLLLLLLBBBBBBBBB
+algo-ub-perm: check exit=0
+algo-ub-perm: render exit=0 PASS frames=534/534 1280x720 30/1 size=4774315B sha=d3ddcd306778 (9s)
+algo-z-perm: VERIFY PASS 10 nước, 10/10 mốc khớp CubeEngine, cuối=UUUUUUUUURFRRRRRRRFRFFFFFFFDDDDDDDDDLBLLLLLLLBLBBBBBBB
+algo-z-perm: check exit=0
+algo-z-perm: render exit=0 PASS frames=492/492 1280x720 30/1 size=3302409B sha=e598a2389519 (9s)
+KẾT THÚC: 25 PASS / 0 FAIL trên 25 video. Manifest: /home/tpine/Documents/13-12-2026/rubik-trainer/logs/batch-manifest.json
+> build · deepseek-v4.1-flash-free
+All 28 rendered. Now the independent checks:
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && node -e "
+const m=JSON.parse(require('fs').readFileSync('logs/batch-manifest.json','utf8'));
+console.log('total',m.total,'pass',m.pass,'fail',m.fail);
+const bad=m.entries.filter(e=>!(e.verify_final_pass&&e.render_exit===0&&e.ffprobe.spec_ok&&e.ffprobe.frames_ok));
+console.log('entries failing any gate:',bad.length);
+console.log('all ids:',m.entries.map(e=>e.id).length, 'unique', new Set(m.entries.map(e=>e.id)).size);
+console.log('sample:',JSON.stringify(m.entries[0],null,2));
+"
+total 28 pass 28 fail 0
+entries failing any gate: 0
+all ids: 28 unique 28
+sample: {
+  "id": "algo-right-hand",
+  "name": "Tay phải (Right Trigger)",
+  "notation": "R U R' U'",
+  "moves_count": 4,
+  "duration_s": 8,
+  "path": "videos/algo-right-hand.mp4",
+  "size_bytes": 1794806,
+  "sha256": "ef8578190709110d7b2f88ea351a4708e75ac58839c6f544f6eae1a9042db43b",
+  "verify_final_pass": true,
+  "render_exit": 0,
+  "check_exit": 0,
+  "expected_frames": 240,
+  "ffprobe": {
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "r_frame_rate": "30/1",
+    "nb_frames": 240,
+    "duration_s": 8,
+    "pix_fmt": "yuv420p",
+    "frames_ok": true,
+    "spec_ok": true
+  },
+  "elapsed_s": 6
+}
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-algo && node tools/verify-pose.mjs; echo "VERIFY_POSE_EXIT=$?"; cd /home/tpine/Documents/13-12-2026/rubik-trainer && sha256sum videos/sexy-move.mp4 && stat -c '%s' videos/sexy-move.mp4
+PASS  t=0s
+  engine: UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB
+  model : UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB
+PASS  t=2.4s
+  engine: UUFUUFUUFRRRRRRRRRFFDFFDFFDDDBDDBDDBLLLLLLLLLUBBUBBUBB
+  model : UUFUUFUUFRRRRRRRRRFFDFFDFFDDDBDDBDDBLLLLLLLLLUBBUBBUBB
+PASS  t=3.8s
+  engine: UUUUUUFFFUBBRRRRRRRRRFFDFFDDDBDDBDDBFFDLLLLLLLLLUBBUBB
+  model : UUUUUUFFFUBBRRRRRRRRRFFDFFDDDBDDBDDBFFDLLLLLLLLLUBBUBB
+PASS  t=5.2s
+  engine: UUUUUUFFLBRRBRRURRRRUFFUFFFDDRDDDDDDFFDLLLLLLBLLBBBBBB
+  model : UUUUUUFFLBRRBRRURRRRUFFUFFFDDRDDDDDDFFDLLLLLLBLLBBBBBB
+PASS  t=8s
+  engine: UULUUFUUFRRUBRRURRFFDFFUFFFDDRDDDDDDBLLLLLLLLBRRBBBBBB
+  model : UULUUFUUFRRUBRRURRFFDFFUFFFDDRDDDDDDBLLLLLLLLBRRBBBBBB
+PASS  lặp "R U R' U'" trở về solved ở lần thứ 6 (kỳ vọng 6)
+KET LUAN: PASS — pose 3D khớp 100% facelet-states.txt
+VERIFY_POSE_EXIT=0
+67cd04ab452941130e44ab9fb38403ad842ea16b1cf008ade934205770559df5  videos/sexy-move.mp4
+1764632
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch && echo "--- hardcode còn sót?"; grep -rn "ARROW_CFG\|sexy-move\|BEATS = \|r@1.0" --include=*.js --include=*.html . | head; echo "--- clock/random"; grep -rn "Date.now\|Math.random\|requestAnimationFrame\|performance.now\|setInterval" --include=*.js --include=*.html . | grep -v "\.engine-build" | grep -v "min.js\|three.module" | head; echo "--- arrows generated?"; grep -n "MOVES.map\|arrowPoints\|window.__timelines" algo-right-hand/cube3d.js | head
+--- hardcode còn sót?
+./algo-ub-perm/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-cross-flip/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-sune/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-ua-perm/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-z-perm/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-oll-pi/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-oll-t/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-niklas/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-f2l-pair-2/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+./algo-final-corners/cube3d.js:11: *   (axis + độ rộng lớp + dấu góc), không còn bảng ARROW_CFG thủ công.
+--- clock/random
+./algo-ub-perm/pose-model.js:16: * Không Date.now / Math.random / RAF / đồng hồ nội bộ.
+./algo-ub-perm/cube3d.js:13: * - Không Date.now / Math.random / RAF / đồng hồ nội bộ.
+./algo-ub-perm/assets/three.core.js:2084: * Uses scheduler.yield() when available (Chrome 115+), falls back to requestAnimationFrame.
+./algo-ub-perm/assets/three.core.js:2098:		requestAnimationFrame( resolve );
+./algo-ub-perm/assets/three.core.js:2313:	const d0 = Math.random() * 0xffffffff | 0;
+./algo-ub-perm/assets/three.core.js:2314:	const d1 = Math.random() * 0xffffffff | 0;
+./algo-ub-perm/assets/three.core.js:2315:	const d2 = Math.random() * 0xffffffff | 0;
+./algo-ub-perm/assets/three.core.js:2316:	const d3 = Math.random() * 0xffffffff | 0;
+./algo-ub-perm/assets/three.core.js:2499:	return low + Math.floor( Math.random() * ( high - low + 1 ) );
+./algo-ub-perm/assets/three.core.js:2512:	return low + Math.random() * ( high - low );
+--- arrows generated?
+214:function arrowPoints(move) {
+302:const arrowGroups = MOVES.map((move) => {
+303:  const group = createArrow(arrowPoints(move));
+457:window.__timelines = window.__timelines || {};
+458:window.__timelines[ALGO.id] = tl;
+[0m$ [0mcat > /tmp/opencode/arrowcheck.mjs <<'EOF'
+import { spawnSync } from 'node:child_process';
+const ROOT = '/home/tpine/Documents/13-12-2026/rubik-trainer';
+const W = 1280, H = 720;
+// Vùng khối Rubik (bỏ vùng chữ intro/token/caption): x 430..850, y 220..530
+const X0 = 430, X1 = 850, Y0 = 220, Y1 = 530;
+function frame(file, t) {
+  const r = spawnSync('ffmpeg', ['-v','error','-ss',String(t),'-i',file,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'], { maxBuffer: 64*1024*1024 });
+  if (r.status !== 0) throw new Error(r.stderr.toString());
+  return r.stdout;
+}
+function whiteCount(buf) {
+  let n = 0;
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+    const i = (y*W + x)*3;
+    if (buf[i] >= 235 && buf[i+1] >= 235 && buf[i+2] >= 235) n++;
+  }
+  return n;
+}
+const cases = [
+  ['algo-right-hand','R (1 lớp, trục x)'],
+  ['algo-h-perm','M2 (lát giữa, 180°)'],
+  ['algo-oll-cross-l','f (rộng 2 lớp, trục z)'],
+  ['algo-cross-land','F2 (180°, trục z)'],
+  ['algo-second-layer-right','U (trục y)'],
+];
+for (const [id, label] of cases) {
+  const file = `${ROOT}/videos/${id}.mp4`;
+  const before = whiteCount(frame(file, 0.5));   // intro, chưa có mũi tên
+  const during = whiteCount(frame(file, 1.7));   // giữa beat 1, mũi tên đang hiện
+  const after = whiteCount(frame(file, 2.35));   // cuối beat, mũi tên mờ dần
+  const ok = during > before + 300;
+  console.log(`${ok?'PASS':'FAIL'}  ${id}  ${label}: white_px intro=${before} mid=${during} end=${after}`);
+}
+EOF
+cd /home/tpine/Documents/13-12-2026/rubik-trainer && node /tmp/opencode/arrowcheck.mjs
+PASS  algo-right-hand  R (1 lớp, trục x): white_px intro=0 mid=1049 end=6793
+PASS  algo-h-perm  M2 (lát giữa, 180°): white_px intro=0 mid=1612 end=7337
+PASS  algo-oll-cross-l  f (rộng 2 lớp, trục z): white_px intro=0 mid=708 end=0
+PASS  algo-cross-land  F2 (180°, trục z): white_px intro=0 mid=1347 end=7319
+PASS  algo-second-layer-right  U (trục y): white_px intro=0 mid=608 end=0
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && sed -i 's/frame(file, 1.7));   \/\/ giữa beat 1, mũi tên đang hiện/frame(file, 1.15));  \/\/ đầu beat 1: khối gần như chưa xoay, mũi tên đã hiện rõ/' /tmp/opencode/arrowcheck.mjs && sed -i "s/const after = whiteCount(frame(file, 2.35));.*/const after = whiteCount(frame(file, 0.98));   \/\/ ngay trước beat 1, chưa có mũi tên/" /tmp/opencode/arrowcheck.mjs && node /tmp/opencode/arrowcheck.mjs
+PASS  algo-right-hand  R (1 lớp, trục x): white_px intro=0 mid=616 end=0
+PASS  algo-h-perm  M2 (lát giữa, 180°): white_px intro=0 mid=1599 end=0
+PASS  algo-oll-cross-l  f (rộng 2 lớp, trục z): white_px intro=0 mid=681 end=0
+PASS  algo-cross-land  F2 (180°, trục z): white_px intro=0 mid=1295 end=0
+PASS  algo-second-layer-right  U (trục y): white_px intro=0 mid=612 end=0
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcd /home/tpine/Documents/13-12-2026/rubik-trainer && node -e "
+const fs=require('fs');const m=JSON.parse(fs.readFileSync('logs/batch-manifest.json','utf8'));
+const moves=m.entries.reduce((s,e)=>s+e.moves_count,0);
+const dur=m.entries.reduce((s,e)=>s+e.duration_s,0);
+console.log('entries',m.entries.length,'moves_total',moves,'duration_total_s',dur.toFixed(1));
+console.log('check_exit set',[...new Set(m.entries.map(e=>e.check_exit))],'render_exit set',[...new Set(m.entries.map(e=>e.render_exit))]);
+console.log('codecs',[...new Set(m.entries.map(e=>e.ffprobe.codec))],'res',[...new Set(m.entries.map(e=>e.ffprobe.width+'x'+e.ffprobe.height))],'fps',[...new Set(m.entries.map(e=>e.ffprobe.r_frame_rate))]);
+const files=fs.readdirSync('videos').filter(f=>f.endsWith('.mp4'));
+console.log('mp4 files',files.length);
+let mismatch=0;
+for(const e of m.entries){const p=e.path;const st=fs.statSync(p);if(st.size!==e.size_bytes)mismatch++;}
+console.log('size mismatches',mismatch);
+"; echo "--- git status"; git status --short | head -20; echo "--- rubik-algo changed?"; git status --short videos-src/rubik-algo shared src | head
+entries 28 moves_total 219 duration_total_s 373.8
+check_exit set [ 0 ] render_exit set [ 0 ]
+codecs [ 'h264' ] res [ '1280x720' ] fps [ '30/1' ]
+mp4 files 29
+size mismatches 0
+--- git status
+ M .hermes/logs/rubik-review.log
+?? .saq-verify-sexy-move.md
+?? .verify-independent/
+?? logs/
+?? tools/
+?? videos-src/
+?? videos/
+--- rubik-algo changed?
+?? videos-src/rubik-algo/
+> build · deepseek-v4.1-flash-free
+[91m[1mError: [0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.
+EXIT:1

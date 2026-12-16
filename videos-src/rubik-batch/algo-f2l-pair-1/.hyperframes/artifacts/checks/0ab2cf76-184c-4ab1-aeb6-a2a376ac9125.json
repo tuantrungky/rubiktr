@@ -1,0 +1,941 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "Track 1 has 5 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene\"> is a timeline element that contains nested <canvas id=\"cube-canvas\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"intro\"> is a timeline element that contains nested <div id=\"intro-inner\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#intro",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"intro\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"nameplate\"> is a timeline element that contains nested <div id=\"algo-name\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#nameplate",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"nameplate\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"beat-0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#beat-0",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"beat-0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"beat-1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#beat-1",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"beat-1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"beat-2\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#beat-2",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"beat-2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"finale\"> is a timeline element that contains nested <div id=\"finale-row\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#finale",
+        "dataAttributes": {},
+        "sourceFile": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-f2l-pair-1/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"finale\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 6.6,
+    "samples": [
+      0.367,
+      1.1,
+      1.833,
+      2.567,
+      3.3,
+      4.033,
+      4.767,
+      5.5,
+      6.233
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.367,
+      1.833,
+      3.3,
+      4.767,
+      6.233
+    ],
+    "checked": 21,
+    "passed": 21
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"F2L — cặp cơ bản 1\" (5 words) is on screen 0.83 s (±0.01 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "F2L — cặp cơ bản 1",
+        "selector": "#intro-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 311.53,
+          "y": 24.86,
+          "width": 656.94,
+          "height": 93
+        },
+        "time": 0.141,
+        "words": 5,
+        "seconds": 0.832,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 0,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.125,
+            "opacity": 0.31,
+            "heightPx": 93
+          },
+          {
+            "time": 0.249,
+            "opacity": 0.86,
+            "heightPx": 93
+          },
+          {
+            "time": 0.374,
+            "opacity": 0.99,
+            "heightPx": 93
+          },
+          {
+            "time": 0.498,
+            "opacity": 1,
+            "heightPx": 93
+          },
+          {
+            "time": 0.623,
+            "opacity": 1,
+            "heightPx": 93
+          },
+          {
+            "time": 0.747,
+            "opacity": 1,
+            "heightPx": 93
+          },
+          {
+            "time": 0.872,
+            "opacity": 0.8,
+            "heightPx": 93
+          },
+          {
+            "time": 0.996,
+            "opacity": 0.34,
+            "heightPx": 93
+          },
+          {
+            "time": 1.121,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.245,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mặt phải xoay thuận — cột trước đi lên\" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mặt phải xoay thuận — cột trước đi lên",
+        "selector": "#cap-0",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 275.45,
+          "y": 558.76,
+          "width": 729.0999999999999,
+          "height": 55
+        },
+        "time": 1.237,
+        "words": 8,
+        "seconds": 1.168,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 0.872,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.996,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.121,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.245,
+            "opacity": 0.57,
+            "heightPx": 55
+          },
+          {
+            "time": 1.37,
+            "opacity": 0.97,
+            "heightPx": 55
+          },
+          {
+            "time": 1.494,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 1.619,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 1.992,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 2.117,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 2.242,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 2.366,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 2.491,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.615,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.74,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mẹo: R rồi U' bằng ngón trỏ, kết thúc R' bằng cổ tay.\" (13 words) is on screen 1.04 s (±0.01 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mẹo: R rồi U' bằng ngón trỏ, kết thúc R' bằng cổ tay.",
+        "selector": "#tip-0",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 322.52,
+          "y": 649.15,
+          "width": 634.95,
+          "height": 36
+        },
+        "time": 1.37,
+        "words": 13,
+        "seconds": 1.035,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 0.996,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.121,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.245,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.37,
+            "opacity": 0.53,
+            "heightPx": 36
+          },
+          {
+            "time": 1.494,
+            "opacity": 0.91,
+            "heightPx": 36
+          },
+          {
+            "time": 1.619,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 1.743,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 1.992,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 2.117,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 2.242,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 2.366,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 2.491,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.615,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.74,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mẹo: R rồi U' bằng ngón trỏ, kết thúc R' bằng cổ tay.\" (13 words) is on screen 1.40 s (±0.01 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mẹo: R rồi U' bằng ngón trỏ, kết thúc R' bằng cổ tay.",
+        "selector": "#beat-1 > div:nth-of-type(1) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 322.52,
+          "y": 643.5,
+          "width": 634.95,
+          "height": 36
+        },
+        "time": 2.405,
+        "words": 13,
+        "seconds": 1.401,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 2.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.242,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.366,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.491,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 2.615,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 2.74,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 2.864,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 3.362,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 3.487,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 3.611,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 3.736,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 3.86,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.985,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.109,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mặt trên xoay ngược — hàng trước sang phải\" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mặt trên xoay ngược — hàng trước sang phải",
+        "selector": "#cap-1",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 213.72,
+          "y": 552.35,
+          "width": 852.56,
+          "height": 55
+        },
+        "time": 2.638,
+        "words": 8,
+        "seconds": 1.167,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 2.366,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.491,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.615,
+            "opacity": 0.35,
+            "heightPx": 55
+          },
+          {
+            "time": 2.74,
+            "opacity": 0.92,
+            "heightPx": 55
+          },
+          {
+            "time": 2.864,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 2.989,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 3.113,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 3.362,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 3.487,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 3.611,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 3.736,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 3.86,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.985,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.109,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mẹo: R rồi U' bằng ngón trỏ, kết thúc R' bằng cổ tay.\" (13 words) is on screen 1.40 s (±0.01 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mẹo: R rồi U' bằng ngón trỏ, kết thúc R' bằng cổ tay.",
+        "selector": "#beat-2 > div:nth-of-type(1) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 322.52,
+          "y": 643.5,
+          "width": 634.95,
+          "height": 36
+        },
+        "time": 3.806,
+        "words": 13,
+        "seconds": 1.401,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 3.487,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.611,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.736,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.86,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 3.985,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 4.109,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 4.234,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 4.732,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 4.857,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 4.981,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 5.106,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 5.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.355,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.479,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mặt phải xoay ngược — cột trước đi xuống\" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mặt phải xoay ngược — cột trước đi xuống",
+        "selector": "#cap-2",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 240.02,
+          "y": 553.73,
+          "width": 799.96,
+          "height": 55
+        },
+        "time": 4.039,
+        "words": 8,
+        "seconds": 1.168,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 3.736,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.86,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.985,
+            "opacity": 0.07,
+            "heightPx": 55
+          },
+          {
+            "time": 4.109,
+            "opacity": 0.85,
+            "heightPx": 55
+          },
+          {
+            "time": 4.234,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 4.358,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 4.483,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 4.732,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 4.857,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 4.981,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 5.106,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 5.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.355,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.479,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Xong! Hai tầng dưới đã khớp màu\" (7 words) is on screen 1.03 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Xong! Hai tầng dưới đã khớp màu",
+        "selector": "#finale-text",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 385.05,
+          "y": 619.15,
+          "width": 607.9000000000001,
+          "height": 49
+        },
+        "time": 5.573,
+        "words": 7,
+        "seconds": 1.031,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 5.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.355,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.479,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.604,
+            "opacity": 0.7,
+            "heightPx": 49
+          },
+          {
+            "time": 5.728,
+            "opacity": 0.94,
+            "heightPx": 49
+          },
+          {
+            "time": 5.853,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 5.977,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 6.102,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 6.226,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 6.351,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 6.475,
+            "opacity": 1,
+            "heightPx": 49
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 53
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

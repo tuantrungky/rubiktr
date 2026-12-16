@@ -1,0 +1,150 @@
+/**
+ * shared/notation.ts
+ *
+ * Parser, validator và các tiện ích cho ký hiệu xoay Rubik 3x3.
+ * Hỗ trợ:
+ *  - Mặt: U D L R F B (kèm ' và 2)
+ *  - Lát giữa: M E S
+ *  - Xoay rộng: r l u d f b (và dạng Rw/Lw/... tương đương)
+ *  - Xoay cả khối: x y z
+ *
+ * Không phụ thuộc DOM hay thư viện ngoài.
+ */
+export class NotationError extends Error {
+    token;
+    position;
+    constructor(message, token = '', position = -1) {
+        super(position >= 0 ? `${message} (token "${token}" tại vị trí ${position})` : message);
+        this.name = 'NotationError';
+        this.token = token;
+        this.position = position;
+    }
+}
+export const BASE_MOVES = [
+    'U',
+    'D',
+    'L',
+    'R',
+    'F',
+    'B',
+    'M',
+    'E',
+    'S',
+    'r',
+    'l',
+    'u',
+    'd',
+    'f',
+    'b',
+    'x',
+    'y',
+    'z',
+];
+const BASE_MOVE_SET = new Set(BASE_MOVES);
+/** Các mặt "quay được" bằng chữ hoa + hậu tố w (Rw, Uw', ...). */
+const WIDE_UPPER = {
+    U: 'u',
+    D: 'd',
+    L: 'l',
+    R: 'r',
+    F: 'f',
+    B: 'b',
+};
+const TOKEN_RE = /^([UDRLFB][w]?|[MES]|[udrlfb]|[xyz])(2|'|2')?$/;
+/** Chuẩn hoá token: Rw -> r, Rw' -> r', Uw2 -> u2. */
+function normalizeToken(token) {
+    const match = TOKEN_RE.exec(token);
+    if (!match) {
+        throw new NotationError('Ký hiệu xoay không hợp lệ', token);
+    }
+    let baseText = match[1];
+    const suffixText = (match[2] ?? '');
+    if (baseText.length === 2 && baseText.endsWith('w')) {
+        baseText = WIDE_UPPER[baseText[0]] ?? baseText;
+    }
+    const suffix = suffixText === "2'" ? '2' : suffixText;
+    return `${baseText}${suffix}`;
+}
+/** Parse toàn bộ chuỗi ký hiệu thành mảng Move. Ném NotationError nếu sai. */
+export function parseMoves(input) {
+    if (typeof input !== 'string' && !Array.isArray(input)) {
+        throw new NotationError('Chuỗi ký hiệu phải là string hoặc mảng string');
+    }
+    const rawTokens = typeof input === 'string' ? input.trim().split(/\s+/).filter(Boolean) : [...input];
+    return rawTokens.map((raw, index) => {
+        if (raw.trim() !== raw || raw.length === 0) {
+            throw new NotationError('Token rỗng hoặc có khoảng trắng thừa', raw, index);
+        }
+        const token = normalizeToken(raw);
+        const base = token[0];
+        if (!BASE_MOVE_SET.has(base)) {
+            throw new NotationError('Move cơ bản không được hỗ trợ', token, index);
+        }
+        const suffix = token.slice(1);
+        return {
+            token,
+            base,
+            suffix,
+            amount: suffix === "'" ? -1 : suffix === '2' ? 2 : 1,
+        };
+    });
+}
+/** Kiểm tra một chuỗi có hợp lệ không (không ném lỗi). */
+export function isValidNotation(input) {
+    try {
+        parseMoves(input);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+/** Chuẩn hoá khoảng trắng + đổi Rw thành r. Ném lỗi nếu chuỗi sai. */
+export function normalizeNotation(input) {
+    return parseMoves(input)
+        .map((move) => move.token)
+        .join(' ');
+}
+/** Đảo ngược một move: R -> R', R' -> R, R2 -> R2. */
+export function invertMove(move) {
+    const suffix = move.suffix === '2' ? '2' : move.suffix === "'" ? '' : "'";
+    return {
+        token: `${move.base}${suffix}`,
+        base: move.base,
+        suffix,
+        amount: suffix === '2' ? 2 : suffix === "'" ? -1 : 1,
+    };
+}
+/** Đảo ngược cả chuỗi: "R U' F2" -> "F2 U R'". */
+export function invertAlgorithm(input) {
+    const moves = parseMoves(input);
+    return moves
+        .slice()
+        .reverse()
+        .map((move) => invertMove(move).token)
+        .join(' ');
+}
+/** Tách move nửa vòng thành hai move 90° cùng chiều. */
+export function expandMove(move) {
+    if (move.amount !== 2)
+        return [move];
+    const quarter = {
+        token: move.base,
+        base: move.base,
+        suffix: '',
+        amount: 1,
+    };
+    return [quarter, quarter];
+}
+/** Chuyển mảng Move thành chuỗi chuẩn. */
+export function movesToString(moves) {
+    return moves.map((move) => move.token).join(' ');
+}
+/** Trả về true nếu move là xoay cả khối. */
+export function isWholeCubeMove(move) {
+    return move.base === 'x' || move.base === 'y' || move.base === 'z';
+}
+/** Chữ cái mặt của move cơ bản (dùng cho hiển thị). */
+export function baseMoveFace(base) {
+    return base.toUpperCase();
+}

@@ -1,0 +1,427 @@
+$ hyperframes check
+[exit 0]
+
+◆  Checking algo-y-perm
+
+Lint
+  ⚠ timeline_track_too_dense: Track 1 has 19 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html [data-composition-id] t=0s
+    Fix: Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate.
+  ⚠ nested_structure_needs_subcomposition: <section id="scene"> is a timeline element that contains nested <canvas id="cube-canvas">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #scene t=0s
+    Fix: Move <section id="scene"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="intro"> is a timeline element that contains nested <div id="intro-inner">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #intro t=0s
+    Fix: Move <section id="intro"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="nameplate"> is a timeline element that contains nested <div id="algo-name">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #nameplate t=0s
+    Fix: Move <section id="nameplate"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-0"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-0 t=0s
+    Fix: Move <section id="beat-0"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-1"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-1 t=0s
+    Fix: Move <section id="beat-1"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-2"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-2 t=0s
+    Fix: Move <section id="beat-2"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-3"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-3 t=0s
+    Fix: Move <section id="beat-3"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-4"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-4 t=0s
+    Fix: Move <section id="beat-4"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-5"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-5 t=0s
+    Fix: Move <section id="beat-5"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-6"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-6 t=0s
+    Fix: Move <section id="beat-6"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-7"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-7 t=0s
+    Fix: Move <section id="beat-7"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-8"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-8 t=0s
+    Fix: Move <section id="beat-8"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-9"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-9 t=0s
+    Fix: Move <section id="beat-9"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-10"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-10 t=0s
+    Fix: Move <section id="beat-10"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-11"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-11 t=0s
+    Fix: Move <section id="beat-11"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-12"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-12 t=0s
+    Fix: Move <section id="beat-12"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-13"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-13 t=0s
+    Fix: Move <section id="beat-13"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-14"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-14 t=0s
+    Fix: Move <section id="beat-14"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-15"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-15 t=0s
+    Fix: Move <section id="beat-15"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="beat-16"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #beat-16 t=0s
+    Fix: Move <section id="beat-16"> and its contents into a sub-composition file and mount it with data-composition-src.
+  ⚠ nested_structure_needs_subcomposition: <section id="finale"> is a timeline element that contains nested <div id="finale-row">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.
+    /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/index.html #finale t=0s
+    Fix: Move <section id="finale"> and its contents into a sub-composition file and mount it with data-composition-src.
+  0 error(s), 22 warning(s), 0 info(s)
+
+Runtime
+  ◇ 0 errors, 0 warnings
+
+Layout
+  ◇ 0 issues across 9 sample(s)
+
+Motion
+  ◇ 0 errors, 0 warnings
+
+Contrast
+  ◇ 25/25 text checks pass WCAG AA
+
+Craft
+  ⚠ film_silent: This 26 s film has no sound source (no <audio>, no <video> with sound): add a music bed and sounds on the visible actions unless the person asked for silence; see references/sound.md.
+    index.html [data-composition-id] t=0s
+  ⚠ line_unread: "Mặt trước xoay thuận — hàng trên sang phải" (8 words) is on screen 1.16 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-0 t=1.24s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.03 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #tip-0 t=1.372s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-1 > div:nth-of-type(1) > div:nth-of-type(3) t=2.401s
+  ⚠ line_unread: "Mặt phải xoay thuận — cột trước đi lên" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-1 t=2.636s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-2 > div:nth-of-type(1) > div:nth-of-type(3) t=3.806s
+  ⚠ line_unread: "Mặt trên xoay ngược — hàng trước sang phải" (8 words) is on screen 1.16 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-2 t=4.039s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-3 > div:nth-of-type(1) > div:nth-of-type(3) t=5.201s
+  ⚠ line_unread: "Mặt phải xoay ngược — cột trước đi xuống" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-3 t=5.435s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-4 > div:nth-of-type(1) > div:nth-of-type(3) t=6.604s
+  ⚠ line_unread: "Mặt trên xoay ngược — hàng trước sang phải" (8 words) is on screen 1.16 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-4 t=6.839s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-5 > div:nth-of-type(1) > div:nth-of-type(3) t=8.001s
+  ⚠ line_unread: "Mặt phải xoay thuận — cột trước đi lên" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-5 t=8.234s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-6 > div:nth-of-type(1) > div:nth-of-type(3) t=9.404s
+  ⚠ line_unread: "Mặt trên xoay thuận — hàng trước sang trái" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-6 t=9.638s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-7 > div:nth-of-type(1) > div:nth-of-type(3) t=10.808s
+  ⚠ line_unread: "Mặt phải xoay ngược — cột trước đi xuống" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-7 t=11.034s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-8 > div:nth-of-type(1) > div:nth-of-type(3) t=12.204s
+  ⚠ line_unread: "Mặt trước xoay ngược — hàng trên sang trái" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-8 t=12.437s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-9 > div:nth-of-type(1) > div:nth-of-type(3) t=13.607s
+  ⚠ line_unread: "Mặt phải xoay thuận — cột trước đi lên" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-9 t=13.833s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-10 > div:nth-of-type(1) > div:nth-of-type(3) t=15.002s
+  ⚠ line_unread: "Mặt trên xoay thuận — hàng trước sang trái" (8 words) is on screen 1.17 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-10 t=15.237s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.40 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-11 > div:nth-of-type(1) > div:nth-of-type(3) t=16.407s
+  ⚠ line_unread: "Mặt phải xoay ngược — cột trước đi xuống" (8 words) is on screen 1.16 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-11 t=16.64s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.37 s (±0.06 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-12 > div:nth-of-type(1) > div:nth-of-type(3) t=17.841s
+  ⚠ line_unread: "Mặt trên xoay ngược — hàng trước sang phải" (8 words) is on screen 1.12 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-12 t=18.09s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.50 s (±0.06 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-13 > div:nth-of-type(1) > div:nth-of-type(3) t=19.213s
+  ⚠ line_unread: "Mặt phải xoay ngược — cột trước đi xuống" (8 words) is on screen 1.25 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-13 t=19.463s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.37 s (±0.06 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-14 > div:nth-of-type(1) > div:nth-of-type(3) t=20.71s
+  ⚠ line_unread: "Mặt trước xoay thuận — hàng trên sang phải" (8 words) is on screen 1.25 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-14 t=20.835s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.37 s (±0.06 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-15 > div:nth-of-type(1) > div:nth-of-type(3) t=22.083s
+  ⚠ line_unread: "Mặt phải xoay thuận — cột trước đi lên" (8 words) is on screen 1.12 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-15 t=22.332s
+  ⚠ line_unread: "Mẹo: Bắt đầu bằng F, giữ nhịp R–U; kiên nhẫn luyện từng cụm." (14 words) is on screen 1.37 s (±0.06 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.
+    index.html #beat-16 > div:nth-of-type(1) > div:nth-of-type(3) t=23.455s
+  ⚠ line_unread: "Mặt trước xoay ngược — hàng trên sang trái" (8 words) is on screen 1.12 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.
+    index.html #cap-16 t=23.705s
+  ⚠ line_unread: The film's last line "Xong! Mặt vàng giữ nguyên, chỉ đổi vị trí" (9 words) is on screen 1.06 s (±0.06 s), under the 2.40 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.
+    index.html #finale-text t=25.202s
+  0 error(s), 36 warning(s), 0 info(s)
+
+Audio
+  ℹ audio_none: The film has no sound: no clip in it plays audio.
+    index.html [data-composition-id] t=0s
+  0 error(s), 0 warning(s), 1 info(s)
+
+Snapshots
+  ◇ disabled
+
+◇  Check passed
+Report: /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/.hyperframes/artifacts/checks/a6fe070d-f584-4d98-b2b3-3fd628222efe.json
+Revision: none (unversioned)
+
+[hyperframes] check: the report is saved to /home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-y-perm/.hyperframes/artifacts/checks/a6fe070d-f584-4d98-b2b3-3fd628222efe.json when the check ends, unless a warning says it could not be saved
+[hyperframes] check: starting Chrome
+[hyperframes] check: loading the page
+[hyperframes] check: waiting for the page to be ready
+[hyperframes] check: checking samples
+[hyperframes] check: samples 1/9
+[hyperframes] check: samples 2/9
+[hyperframes] check: samples 3/9
+[hyperframes] check: samples 4/9
+[hyperframes] check: samples 5/9
+[hyperframes] check: samples 6/9
+[hyperframes] check: samples 7/9
+[hyperframes] check: samples 8/9
+[hyperframes] check: samples 9/9
+[hyperframes] check: running the overlap pass
+[hyperframes] check: craft 1/210
+[hyperframes] check: craft 2/210
+[hyperframes] check: craft 3/210
+[hyperframes] check: craft 4/210
+[hyperframes] check: craft 5/210
+[hyperframes] check: craft 6/210
+[hyperframes] check: craft 7/210
+[hyperframes] check: craft 8/210
+[hyperframes] check: craft 9/210
+[hyperframes] check: craft 10/210
+[hyperframes] check: craft 11/210
+[hyperframes] check: craft 12/210
+[hyperframes] check: craft 13/210
+[hyperframes] check: craft 14/210
+[hyperframes] check: craft 15/210
+[hyperframes] check: craft 16/210
+[hyperframes] check: craft 17/210
+[hyperframes] check: craft 18/210
+[hyperframes] check: craft 19/210
+[hyperframes] check: craft 20/210
+[hyperframes] check: craft 21/210
+[hyperframes] check: craft 22/210
+[hyperframes] check: craft 23/210
+[hyperframes] check: craft 24/210
+[hyperframes] check: craft 25/210
+[hyperframes] check: craft 26/210
+[hyperframes] check: craft 27/210
+[hyperframes] check: craft 28/210
+[hyperframes] check: craft 29/210
+[hyperframes] check: craft 30/210
+[hyperframes] check: craft 31/210
+[hyperframes] check: craft 32/210
+[hyperframes] check: craft 33/210
+[hyperframes] check: craft 34/210
+[hyperframes] check: craft 35/210
+[hyperframes] check: craft 36/210
+[hyperframes] check: craft 37/210
+[hyperframes] check: craft 38/210
+[hyperframes] check: craft 39/210
+[hyperframes] check: craft 40/210
+[hyperframes] check: craft 41/210
+[hyperframes] check: craft 42/210
+[hyperframes] check: craft 43/210
+[hyperframes] check: craft 44/210
+[hyperframes] check: craft 45/210
+[hyperframes] check: craft 46/210
+[hyperframes] check: craft 47/210
+[hyperframes] check: craft 48/210
+[hyperframes] check: craft 49/210
+[hyperframes] check: craft 50/210
+[hyperframes] check: craft 51/210
+[hyperframes] check: craft 52/210
+[hyperframes] check: craft 53/210
+[hyperframes] check: craft 54/210
+[hyperframes] check: craft 55/210
+[hyperframes] check: craft 56/210
+[hyperframes] check: craft 57/210
+[hyperframes] check: craft 58/210
+[hyperframes] check: craft 59/210
+[hyperframes] check: craft 60/210
+[hyperframes] check: craft 61/210
+[hyperframes] check: craft 62/210
+[hyperframes] check: craft 63/210
+[hyperframes] check: craft 64/210
+[hyperframes] check: craft 65/210
+[hyperframes] check: craft 66/210
+[hyperframes] check: craft 67/210
+[hyperframes] check: craft 68/210
+[hyperframes] check: craft 69/210
+[hyperframes] check: craft 70/210
+[hyperframes] check: craft 71/210
+[hyperframes] check: craft 72/210
+[hyperframes] check: craft 73/210
+[hyperframes] check: craft 74/210
+[hyperframes] check: craft 75/210
+[hyperframes] check: craft 76/210
+[hyperframes] check: craft 77/210
+[hyperframes] check: craft 78/210
+[hyperframes] check: craft 79/210
+[hyperframes] check: craft 80/210
+[hyperframes] check: craft 81/210
+[hyperframes] check: craft 82/210
+[hyperframes] check: craft 83/210
+[hyperframes] check: craft 84/210
+[hyperframes] check: craft 85/210
+[hyperframes] check: craft 86/210
+[hyperframes] check: craft 87/210
+[hyperframes] check: craft 88/210
+[hyperframes] check: craft 89/210
+[hyperframes] check: craft 90/210
+[hyperframes] check: craft 91/210
+[hyperframes] check: craft 92/210
+[hyperframes] check: craft 93/210
+[hyperframes] check: craft 94/210
+[hyperframes] check: craft 95/210
+[hyperframes] check: craft 96/210
+[hyperframes] check: craft 97/210
+[hyperframes] check: craft 98/210
+[hyperframes] check: craft 99/210
+[hyperframes] check: craft 100/210
+[hyperframes] check: craft 101/210
+[hyperframes] check: craft 102/210
+[hyperframes] check: craft 103/210
+[hyperframes] check: craft 104/210
+[hyperframes] check: craft 105/210
+[hyperframes] check: craft 106/210
+[hyperframes] check: craft 107/210
+[hyperframes] check: craft 108/210
+[hyperframes] check: craft 109/210
+[hyperframes] check: craft 110/210
+[hyperframes] check: craft 111/210
+[hyperframes] check: craft 112/210
+[hyperframes] check: craft 113/210
+[hyperframes] check: craft 114/210
+[hyperframes] check: craft 115/210
+[hyperframes] check: craft 116/210
+[hyperframes] check: craft 117/210
+[hyperframes] check: craft 118/210
+[hyperframes] check: craft 119/210
+[hyperframes] check: craft 120/210
+[hyperframes] check: craft 121/210
+[hyperframes] check: craft 122/210
+[hyperframes] check: craft 123/210
+[hyperframes] check: craft 124/210
+[hyperframes] check: craft 125/210
+[hyperframes] check: craft 126/210
+[hyperframes] check: craft 127/210
+[hyperframes] check: craft 128/210
+[hyperframes] check: craft 129/210
+[hyperframes] check: craft 130/210
+[hyperframes] check: craft 131/210
+[hyperframes] check: craft 132/210
+[hyperframes] check: craft 133/210
+[hyperframes] check: craft 134/210
+[hyperframes] check: craft 135/210
+[hyperframes] check: craft 136/210
+[hyperframes] check: craft 137/210
+[hyperframes] check: craft 138/210
+[hyperframes] check: craft 139/210
+[hyperframes] check: craft 140/210
+[hyperframes] check: craft 141/210
+[hyperframes] check: craft 142/210
+[hyperframes] check: craft 143/210
+[hyperframes] check: craft 144/210
+[hyperframes] check: craft 145/210
+[hyperframes] check: craft 146/210
+[hyperframes] check: craft 147/210
+[hyperframes] check: craft 148/210
+[hyperframes] check: craft 149/210
+[hyperframes] check: craft 150/210
+[hyperframes] check: craft 151/210
+[hyperframes] check: craft 152/210
+[hyperframes] check: craft 153/210
+[hyperframes] check: craft 154/210
+[hyperframes] check: craft 155/210
+[hyperframes] check: craft 156/210
+[hyperframes] check: craft 157/210
+[hyperframes] check: craft 158/210
+[hyperframes] check: craft 159/210
+[hyperframes] check: craft 160/210
+[hyperframes] check: craft 161/210
+[hyperframes] check: craft 162/210
+[hyperframes] check: craft 163/210
+[hyperframes] check: craft 164/210
+[hyperframes] check: craft 165/210
+[hyperframes] check: craft 166/210
+[hyperframes] check: craft 167/210
+[hyperframes] check: craft 168/210
+[hyperframes] check: craft 169/210
+[hyperframes] check: craft 170/210
+[hyperframes] check: craft 171/210
+[hyperframes] check: craft 172/210
+[hyperframes] check: craft 173/210
+[hyperframes] check: craft 174/210
+[hyperframes] check: craft 175/210
+[hyperframes] check: craft 176/210
+[hyperframes] check: craft 177/210
+[hyperframes] check: craft 178/210
+[hyperframes] check: craft 179/210
+[hyperframes] check: craft 180/210
+[hyperframes] check: craft 181/210
+[hyperframes] check: craft 182/210
+[hyperframes] check: craft 183/210
+[hyperframes] check: craft 184/210
+[hyperframes] check: craft 185/210
+[hyperframes] check: craft 186/210
+[hyperframes] check: craft 187/210
+[hyperframes] check: craft 188/210
+[hyperframes] check: craft 189/210
+[hyperframes] check: craft 190/210
+[hyperframes] check: craft 191/210
+[hyperframes] check: craft 192/210
+[hyperframes] check: craft 193/210
+[hyperframes] check: craft 194/210
+[hyperframes] check: craft 195/210
+[hyperframes] check: craft 196/210
+[hyperframes] check: craft 197/210
+[hyperframes] check: craft 198/210
+[hyperframes] check: craft 199/210
+[hyperframes] check: craft 200/210
+[hyperframes] check: craft 201/210
+[hyperframes] check: craft 202/210
+[hyperframes] check: craft 203/210
+[hyperframes] check: craft 204/210
+[hyperframes] check: craft 205/210
+[hyperframes] check: craft 206/210
+[hyperframes] check: craft 207/210
+[hyperframes] check: craft 208/210
+[hyperframes] check: craft 209/210
+[hyperframes] check: craft 210/210
+[hyperframes] check: overlap 1/23
+[hyperframes] check: overlap 2/23
+[hyperframes] check: overlap 3/23
+[hyperframes] check: overlap 4/23
+[hyperframes] check: overlap 5/23
+[hyperframes] check: overlap 6/23
+[hyperframes] check: overlap 7/23
+[hyperframes] check: overlap 8/23
+[hyperframes] check: overlap 9/23
+[hyperframes] check: overlap 10/23
+[hyperframes] check: overlap 11/23
+[hyperframes] check: overlap 12/23
+[hyperframes] check: overlap 13/23
+[hyperframes] check: overlap 14/23
+[hyperframes] check: overlap 15/23
+[hyperframes] check: overlap 16/23
+[hyperframes] check: overlap 17/23
+[hyperframes] check: overlap 18/23
+[hyperframes] check: overlap 19/23
+[hyperframes] check: overlap 20/23
+[hyperframes] check: overlap 21/23
+[hyperframes] check: overlap 22/23
+[hyperframes] check: overlap 23/23
+[hyperframes] check: checking samples
+[hyperframes] check: analyze 0/3
+[hyperframes] check: analyzing the samples
+[hyperframes] check: analyze 1/3
+[hyperframes] check: analyze 2/3
+

@@ -1,0 +1,212 @@
+$ hyperframes render --quality looks -o /home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-second-layer-right.mp4
+[exit 0]
+
+
+◆  Rendering algo-second-layer-right → /home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-second-layer-right.mp4
+   30fps · standard · auto workers (24 cores detected)
+   GPU: browser GPU (auto-detect)
+
+
+  Lint: 0 error(s), 13 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Measuring capture speed
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (0/6 ready)
+@hf-progress {"code":"start_browsers","done":0,"total":6,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (1/6 ready)
+@hf-progress {"code":"start_browsers","done":1,"total":6,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/408 (6 workers)
+@hf-progress {"code":"capture","done":1,"total":408,"pct":25}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 62/408 (6 workers)
+@hf-progress {"code":"capture","done":62,"total":408,"pct":33}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 137/408 (6 workers)
+@hf-progress {"code":"capture","done":137,"total":408,"pct":43}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 209/408 (6 workers)
+@hf-progress {"code":"capture","done":209,"total":408,"pct":53}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 285/408 (6 workers)
+@hf-progress {"code":"capture","done":285,"total":408,"pct":63}
+  ██████████████████░░░░░░░  73%  Streaming frame 359/408 (6 workers)
+@hf-progress {"code":"capture","done":359,"total":408,"pct":73}
+  ████████████████████░░░░░  80%  Streaming frame 407/408 (6 workers)
+@hf-progress {"code":"capture","done":407,"total":408,"pct":80}
+  ████████████████████░░░░░  80%  Streaming frame 408/408 (6 workers)
+@hf-progress {"code":"capture","done":408,"total":408,"pct":80}
+  ██████████████████████░░░  88%  Encoding frame 342/408
+@hf-progress {"code":"encode","done":342,"total":408,"pct":88}
+  ██████████████████████░░░  90%  Encoding frame 408/408
+@hf-progress {"code":"encode","done":408,"total":408,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":13.6,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":13.6,"total":13.6,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  /home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-second-layer-right.mp4
+   3.3 MB · 13.6s video · rendered in 5.3s
+   beginframe capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 1.6s · capture 3.6s · encode (during capture) 3.6s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=linux&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unsupported_non_solid"}}
+
+Checking browser...
+Browser: cache
+[INFO] [Render] Pipeline started {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","platform":"linux","arch":"x64","nodeVersion":"v26.8.2","fps":{"num":30,"den":1},"format":"mp4","quality":"standard","browserGpuMode":"auto","forceScreenshot":false,"protocolTimeout":300000,"browserTimeout":120000,"pageNavigationTimeout":60000,"playerReadyTimeout":45000}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"pipeline","status":"checkpoint","elapsedMs":2,"message":"started","format":"mp4","quality":"standard","browserGpuMode":"auto","forceScreenshot":false,"protocolTimeoutMs":300000,"pageNavigationTimeoutMs":60000,"playerReadyTimeoutMs":45000,"requestedWorkers":"auto"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"compile","status":"start","elapsedMs":3,"needsAlpha":false}
+[INFO] [Compiler] Embedded local font file: fonts/NotoSans-Regular.ttf (501 KB → data URI)
+[INFO] [Compiler] Embedded local font file: fonts/NotoSans-Bold.ttf (504 KB → data URI)
+[INFO] Compiled composition metadata {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","entryFile":"index.html","staticDuration":13.6,"width":1280,"height":720,"videoCount":0,"audioCount":0,"renderModeHints":{"recommendScreenshot":false,"reasons":[]}}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"compile","status":"end","elapsedMs":70,"durationMs":67,"needsAlpha":false}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"compile","status":"checkpoint","elapsedMs":71,"message":"composition metadata resolved","width":1280,"height":720,"videoCount":0,"audioCount":0,"imageCount":0,"deviceScaleFactor":1,"forceScreenshot":false,"compositionHash":"8b13e638fbad8a82"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"browser_probe","status":"start","elapsedMs":72,"forceScreenshot":false,"stagePhase":"calibrating"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"browser_probe","status":"end","elapsedMs":81,"durationMs":9,"forceScreenshot":false,"stagePhase":"calibrating"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"browser_probe","status":"checkpoint","elapsedMs":81,"message":"duration resolved","durationSeconds":13.6,"totalFrames":408,"compositionHash":"8b13e638fbad8a82","beginFrameStalled":false}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"video_extract","status":"start","elapsedMs":81,"videoCount":0}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"video_extract","status":"end","elapsedMs":82,"durationMs":0,"videoCount":0}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"video_extract","status":"checkpoint","elapsedMs":83,"message":"frames resolved","videoCount":0,"extractedVideoCount":0,"totalFramesExtracted":0,"maxFramesPerVideo":0,"avgFramesPerExtractedVideo":null,"vfrPreflightCount":null,"vfrPreflightMs":null,"cacheHits":null,"cacheMisses":null,"transientRetries":null,"minVideoFrameCoverageRatio":null,"authoredTimedClipCount":13}
+[INFO] [Render] No HDR sources detected, rendering SDR {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"hdr_detection","status":"checkpoint","elapsedMs":84,"message":"resolved","requestedHdrMode":"auto","effectiveHdr":"sdr","nativeHdrVideoCount":0,"nativeHdrImageCount":0}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"audio_process","status":"start","elapsedMs":84,"audioCount":0}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"file_server","status":"start","elapsedMs":84,"reused":false}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"audio_process","status":"end","elapsedMs":85,"durationMs":1,"audioCount":0}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"file_server","status":"end","elapsedMs":86,"durationMs":2}
+[hyperframes] browserGpuMode probe → hardware (WebGL renderer vendor="Google Inc. (NVIDIA Corporation)" renderer="ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)")
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"capture_calibration","status":"start","elapsedMs":658,"stagePhase":"calibrating","forceScreenshot":false,"totalFrames":408,"framesCompleted":0,"captureMode":"beginframe","captureOperation":"beginFrame"}
+[INFO] [Render] Calibration config {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","protocolTimeout":30000,"parentProtocolTimeout":300000,"forceScreenshot":false,"totalFrames":408}
+[INFO] Launching browser for capture calibration... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[BrowserManager] Browser launched (HeadlessChrome/152.0.7977.30, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)
+[INFO] Initializing calibration session... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[initSession:beginframe] warmup loop started (1ms)
+[initSession:beginframe] page.goto start (1ms)
+[initSession:beginframe] page.goto complete (192ms)
+[initSession:beginframe] GSAP proxy flush complete (196ms)
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[initSession:beginframe] pollHfReady complete (517ms)
+[initSession:beginframe] pollSubCompositionTimelines complete (ready) (518ms)
+[initSession:beginframe] applyVideoMetadataHints complete (518ms)
+[initSession:beginframe] media + fonts + tailwind ready (519ms)
+[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (557ms)
+[INFO] Calibration session ready, capturing test frames... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] Calibration: capturing test frame 1/5... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] Calibration: capturing test frame 2/5... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] Calibration: capturing test frame 3/5... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] Calibration: capturing test frame 4/5... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] Calibration: capturing test frame 5/5... {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] Calibration complete, estimated cost: 23ms/frame (p95) {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"capture_calibration","status":"end","elapsedMs":1639,"durationMs":981,"stagePhase":"calibrating","forceScreenshot":false,"totalFrames":408,"framesCompleted":0,"captureMode":"beginframe","captureOperation":"beginFrame"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"capture_calibration","status":"checkpoint","elapsedMs":1639,"message":"resolved","forceScreenshot":false,"multiplier":1,"p95Ms":23,"medianMs":14}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"worker_resolution","status":"checkpoint","elapsedMs":1640,"message":"resolved","workerCount":6}
+[INFO] [Render] Parallel beginframe capture will stream to the encoder (interleaved, 6 workers) instead of the disk path. Set HF_CAPTURE_PARALLEL_STREAM=false to disable. {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"worker_resolution","status":"checkpoint","elapsedMs":1640,"message":"parallel beginframe capture routed to streaming"}
+[INFO] streaming-encode gate {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","enabled":true,"reason":"parallel_forced","configFlag":true,"durationCapEnabled":false,"outputFormat":"mp4","workerCount":6,"durationSeconds":13.6,"maxDurationSeconds":240}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"capture_strategy","status":"checkpoint","elapsedMs":1641,"message":"resolved","workerCount":6,"forceScreenshot":false,"captureBeyondViewport":null,"useStreamingEncode":true,"useLayeredComposite":false,"usePageSideCompositing":false,"hasHdrContent":false,"hasShaderTransitions":false,"isPngSequence":false}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"capture_streaming","status":"start","elapsedMs":1641,"stagePhase":"capturing","workerCount":6,"forceScreenshot":false,"totalFrames":408,"framesCompleted":0,"captureMode":"beginframe","captureOperation":"beginFrame"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":0,"phase":"browser_launch","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":1,"phase":"browser_launch","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":2,"phase":"browser_launch","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":3,"phase":"browser_launch","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":4,"phase":"browser_launch","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":5,"phase":"browser_launch","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[BrowserManager] Browser launched (HeadlessChrome/152.0.7977.30, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)
+[BrowserManager] Browser launched (HeadlessChrome/152.0.7977.30, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)
+[BrowserManager] Browser launched (HeadlessChrome/152.0.7977.30, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)
+[BrowserManager] Browser launched (HeadlessChrome/152.0.7977.30, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)
+[BrowserManager] Browser launched (HeadlessChrome/152.0.7977.30, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)
+[BrowserManager] Browser launched (HeadlessChrome/152.0.7977.30, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":1,"phase":"browser_probe","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":1,"phase":"session_init","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":0,"phase":"browser_probe","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":0,"phase":"session_init","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[initSession:beginframe] warmup loop started (0ms)
+[initSession:beginframe] page.goto start (0ms)
+[initSession:beginframe] warmup loop started (0ms)
+[initSession:beginframe] page.goto start (0ms)
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":5,"phase":"browser_probe","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":5,"phase":"session_init","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":3,"phase":"browser_probe","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":3,"phase":"session_init","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[initSession:beginframe] warmup loop started (0ms)
+[initSession:beginframe] page.goto start (0ms)
+[initSession:beginframe] warmup loop started (0ms)
+[initSession:beginframe] page.goto start (0ms)
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":4,"phase":"browser_probe","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":4,"phase":"session_init","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":2,"phase":"browser_probe","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"unknown","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":2,"phase":"session_init","browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":"unknown","gpuBackend":"unknown"}
+[initSession:beginframe] warmup loop started (0ms)
+[initSession:beginframe] page.goto start (0ms)
+[initSession:beginframe] warmup loop started (0ms)
+[initSession:beginframe] page.goto start (0ms)
+[initSession:beginframe] page.goto complete (650ms)
+[initSession:beginframe] page.goto complete (653ms)
+[initSession:beginframe] GSAP proxy flush complete (654ms)
+[initSession:beginframe] GSAP proxy flush complete (655ms)
+[initSession:beginframe] page.goto complete (696ms)
+[initSession:beginframe] page.goto complete (699ms)
+[initSession:beginframe] page.goto complete (703ms)
+[initSession:beginframe] GSAP proxy flush complete (704ms)
+[initSession:beginframe] GSAP proxy flush complete (707ms)
+[initSession:beginframe] GSAP proxy flush complete (709ms)
+[initSession:beginframe] page.goto complete (708ms)
+[initSession:beginframe] GSAP proxy flush complete (720ms)
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[initSession:beginframe] pollHfReady complete (931ms)
+[initSession:beginframe] pollSubCompositionTimelines complete (ready) (932ms)
+[initSession:beginframe] applyVideoMetadataHints complete (932ms)
+[initSession:beginframe] media + fonts + tailwind ready (932ms)
+[initSession:beginframe] pollHfReady complete (934ms)
+[initSession:beginframe] pollSubCompositionTimelines complete (ready) (935ms)
+[initSession:beginframe] applyVideoMetadataHints complete (935ms)
+[initSession:beginframe] media + fonts + tailwind ready (935ms)
+[initSession:beginframe] pollHfReady complete (951ms)
+[initSession:beginframe] pollHfReady complete (949ms)
+[initSession:beginframe] pollHfReady complete (951ms)
+[initSession:beginframe] pollSubCompositionTimelines complete (ready) (952ms)
+[initSession:beginframe] applyVideoMetadataHints complete (952ms)
+[initSession:beginframe] pollSubCompositionTimelines complete (ready) (950ms)
+[initSession:beginframe] applyVideoMetadataHints complete (950ms)
+[initSession:beginframe] pollSubCompositionTimelines complete (ready) (952ms)
+[initSession:beginframe] applyVideoMetadataHints complete (952ms)
+[initSession:beginframe] media + fonts + tailwind ready (952ms)
+[initSession:beginframe] media + fonts + tailwind ready (950ms)
+[initSession:beginframe] pollHfReady complete (950ms)
+[initSession:beginframe] media + fonts + tailwind ready (952ms)
+[initSession:beginframe] pollSubCompositionTimelines complete (ready) (951ms)
+[initSession:beginframe] applyVideoMetadataHints complete (951ms)
+[initSession:beginframe] media + fonts + tailwind ready (951ms)
+[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (966ms)
+[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (966ms)
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":0,"phase":"frame_capture","frameIndex":0,"browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":false,"gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":1,"phase":"frame_capture","frameIndex":1,"browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":false,"gpuBackend":"unknown"}
+[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (985ms)
+[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (983ms)
+[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (983ms)
+[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (985ms)
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":2,"phase":"frame_capture","frameIndex":2,"browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":false,"gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":3,"phase":"frame_capture","frameIndex":3,"browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":false,"gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":4,"phase":"frame_capture","frameIndex":4,"browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":false,"gpuBackend":"unknown"}
+[INFO] [Render] Parallel capture worker phase {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","workerId":5,"phase":"frame_capture","frameIndex":5,"browserExecutable":"/home/tpine/.cache/hyperframes/chrome/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell","browserVersion":"HeadlessChrome/152.0.7977.30","canvasDrawElement":false,"gpuBackend":"unknown"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"capture_streaming","status":"end","elapsedMs":5284,"durationMs":3643,"stagePhase":"capturing","workerCount":6,"forceScreenshot":false,"totalFrames":408,"framesCompleted":408,"captureMode":"beginframe","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"assemble","status":"start","elapsedMs":5284,"stagePhase":"capturing","hasAudio":false,"workerCount":6,"forceScreenshot":false,"totalFrames":408,"framesCompleted":408,"captureMode":"beginframe","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"assemble","status":"end","elapsedMs":5313,"durationMs":29,"stagePhase":"capturing","hasAudio":false,"workerCount":6,"forceScreenshot":false,"totalFrames":408,"framesCompleted":408,"captureMode":"beginframe","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"1c5b1e23-d2a5-433a-83a6-c8932302380a","phase":"pipeline","status":"checkpoint","elapsedMs":5341,"message":"artifact validated","totalElapsedMs":5341}
+

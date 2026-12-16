@@ -1,0 +1,856 @@
+[0m
+> build · deepseek-v4.1-flash-free
+I'll start by exploring the codebase to understand the structure.
+[0m→ [0mRead shared/cubeEngine.ts [90m[limit=150][0m
+[0m→ [0mRead shared/curriculum.ts [90m[limit=120][0m
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/curriculum.ts [90m[offset=120, limit=400][0m
+[0m✱ [0mGrep "algorithmOrder|export function isSolved|export function applyMoves|class CubeEngine|createSolved" [90min shared/cubeEngine.ts · 8 matches[0m
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/curriculum.ts [90m[limit=600, offset=520][0m
+[0m→ [0mRead shared/cubeEngine.ts [90m[limit=340, offset=300][0m
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/curriculum.ts [90m[limit=700, offset=1120][0m
+[0m✱ [0mGrep "interface LessonStep|interface Lesson|interface Quiz|interface Algorithm|hint|body|tip" [90min shared/types.ts · 8 matches[0m
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/types.ts [90m[limit=80, offset=150][0m
+[0m$ [0mls; ls tests/unit; cat package.json
+DECISIONS.md
+HUONG-DAN-SU-DUNG.md
+PROMPT_AGY.md
+PROMPT_OP_1.md
+PROMPT_OP_1F.md
+PROMPT_OP_2.md
+PROMPT_OP_3A.md
+PROMPT_OP_3B.md
+README.md
+SPEC.md
+STATUS.md
+agent.md
+agy_plan.log
+checklist.md
+dist
+docs
+eslint.config.js
+index.html
+logs
+mwg_guidance.txt
+node_modules
+opencode_1.log
+opencode_1f.log
+package-lock.json
+package.json
+playwright.config.ts
+prompts
+scripts
+server
+shared
+src
+test-results
+tests
+tmp
+tsconfig.json
+tsconfig.server.json
+tsconfig.shared.json
+verify.sh
+vite.config.ts
+vitest.config.ts
+cube-core.test.ts
+curriculum.test.ts
+engine.test.ts
+facelet-editor.test.ts
+facepad.test.ts
+notation.test.ts
+saq-solver-check.test.ts
+scramble.test.ts
+solver.test.ts
+stats-p0.test.ts
+stats.test.ts
+timer-state.test.ts
+{
+  "name": "rubik-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rubik Trainer - webapp học giải Rubik 3x3 cho trẻ dưới 15 tuổi (tiếng Việt)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node --experimental-strip-types server/index.ts",
+    "cert": "bash scripts/gen-cert.sh",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "typecheck:shared": "tsc -p tsconfig.shared.json --noEmit",
+    "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
+    "lint": "eslint .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.config.ts tests/integration",
+    "test:e2e": "playwright test",
+    "check:storage": "node scripts/check-no-browser-storage.mjs",
+    "verify:p1p2": "node scripts/verify-p1p2.mjs",
+    "verify": "bash verify.sh",
+    "build:pages": "VITE_BASE=/rubik-trainer/ npm run build",
+    "deploy": "gh-pages -d dist"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead vitest.config.ts 
+[0m→ [0mRead tests/unit/curriculum.test.ts 
+> build · deepseek-v4.1-flash-free
+Now let me write the audit test first and run it to get real data before rewriting content.
+[0m← [0mWrite tests/unit/curriculum-audit.test.ts
+Created file successfully: tests/unit/curriculum-audit.test.ts
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnpx vitest run tests/unit/curriculum-audit.test.ts 2>&1 | tail -60
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  22:44:48
+   Duration  85ms (transform 53%, import 26%, tests 16%, worker 5%)
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnode --version; cat > /tmp/opencode/audit-orders.mjs <<'EOF'
+import { ALGORITHMS } from '/home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts';
+import { algorithmOrder } from '/home/tpine/Documents/13-12-2026/rubik-trainer/shared/cubeEngine.ts';
+for (const a of ALGORITHMS) {
+  console.log(`${a.id}\t${algorithmOrder(a.notation, 24)}\t${a.order ?? '-'}\t${a.notation}`);
+}
+EOF
+node --experimental-strip-types /tmp/opencode/audit-orders.mjs 2>&1 | tail -40
+v26.8.2
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/tpine/Documents/13-12-2026/rubik-trainer/shared/notation.js' imported from /home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+    at #resolve (node:internal/modules/esm/loader:690:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///home/tpine/Documents/13-12-2026/rubik-trainer/shared/notation.js'
+}
+
+Node.js v26.8.2
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcat > tests/unit/zz-tmp-orders.test.ts <<'EOF'
+import { it } from 'vitest';
+import { ALGORITHMS } from '../../shared/curriculum';
+import { algorithmOrder } from '../../shared/cubeEngine';
+it('print orders', () => {
+  for (const a of ALGORITHMS) {
+    console.log(`${a.id}\t${algorithmOrder(a.notation, 24)}\t${a.order ?? '-'}\t${a.notation}`);
+  }
+});
+EOF
+npx vitest run tests/unit/zz-tmp-orders.test.ts 2>&1 | grep -E 'algo-' ; rm tests/unit/zz-tmp-orders.test.ts
+(no output, exit code 0)
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcat > tests/unit/zz-tmp-orders.test.ts <<'EOF'
+import { it } from 'vitest';
+import { ALGORITHMS } from '../../shared/curriculum';
+import { algorithmOrder } from '../../shared/cubeEngine';
+it('print orders', () => {
+  const lines = ALGORITHMS.map((a) => `${a.id}\t${algorithmOrder(a.notation, 24)}\t${a.order ?? '-'}\t${a.notation}`);
+  throw new Error('\n' + lines.join('\n'));
+});
+EOF
+npx vitest run tests/unit/zz-tmp-orders.test.ts 2>&1 | sed -n '1,80p'; rm tests/unit/zz-tmp-orders.test.ts
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+ ❯ tests/unit/zz-tmp-orders.test.ts (1 test | 1 failed) 3ms
+   × print orders 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/zz-tmp-orders.test.ts > print orders
+Error: 
+algo-notation-demo	2	2	R R' U U' F F' L L' D D' B B' R2
+algo-right-hand	6	6	R U R' U'
+algo-left-hand	6	6	L' U' L U
+algo-cross-flip	10	10	F' U L' U'
+algo-cross-land	6	6	F2 R2 B2 L2
+algo-second-layer-right	15	15	U R U' R' U' F' U F
+algo-second-layer-left	15	15	U' L' U L U F U' F'
+algo-yellow-cross	6	6	F R U R' U' F'
+algo-oll-cross-l	6	6	f R U R' U' f'
+algo-oll-cross-dot	6	6	F R U R' U' F' f R U R' U' f'
+algo-sune	6	6	R U R' U R U2 R'
+algo-antisune	6	6	R U2 R' U' R U' R'
+algo-oll-h	3	3	R U2 R' U' R U R' U' R U' R'
+algo-oll-pi	6	6	R U2 R2 U' R2 U' R2 U2 R
+algo-oll-u	3	3	R2 D R' U2 R D' R' U2 R'
+algo-oll-t	3	3	r U R' U' r' F R F'
+algo-oll-l	3	3	F' r U R' U' r' F R
+algo-niklas	3	3	U R U' L' U R' U' L
+algo-final-corners	6	6	R' D' R D
+algo-f2l-pair-1	4	4	R U' R'
+algo-f2l-pair-2	4	4	R U R'
+algo-f2l-pair-3	4	4	F' U' F
+algo-t-perm	2	2	R U R' U' R' F R2 U' R' U' R U R' F'
+algo-y-perm	2	2	F R U' R' U' R U R' F' R U R' U' R' F R F'
+algo-ua-perm	3	3	R U' R U R U R U' R' U' R2
+algo-ub-perm	3	3	R2 U R U R' U' R' U' R' U R'
+algo-h-perm	2	2	M2 U M2 U2 M2 U M2
+algo-z-perm	2	2	M2 U M2 U M' U2 M2 U2 M' U2
+ ❯ tests/unit/zz-tmp-orders.test.ts:6:9
+      4| it('print orders', () => {
+      5|   const lines = ALGORITHMS.map((a) => `${a.id}\t${algorithmOrder(a.not…
+      6|   throw new Error('\n' + lines.join('\n'));
+       |         ^
+      7| });
+      8|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:44:59
+   Duration  86ms (transform 49%, import 32%, tests 12%, worker 7%)
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcat eslint.config.js; cat tsconfig.json; grep -rn "LESSONS\b" src server tests --include=*.ts --include=*.tsx | head -30
+import js from '@eslint/js'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+
+export default tseslint.config(
+  {
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'server/data/**',
+      'server/certs/**',
+      'certs/**',
+      'test-results/**',
+      'playwright-report/**',
+      '.hermes/**',
+      '.phase2-check.mjs',
+    ],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.node },
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+)
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": ["src/**/*", "shared/**/*", "tests/**/*"]
+}
+src/App.tsx:6:  LESSONS,
+src/App.tsx:11:  TOTAL_LESSONS,
+src/App.tsx:116:  const [selectedLessonId, setSelectedLessonId] = useState(LESSONS[0].id)
+src/App.tsx:160:  const currentLesson = LESSONS_BY_ID.get(selectedLessonId) ?? LESSONS[0]
+src/App.tsx:308:      typeof values.last_lesson_id === 'string' ? values.last_lesson_id : LESSONS[0].id
+src/App.tsx:309:    const lesson = LESSONS_BY_ID.get(lastLessonId) ?? LESSONS[0]
+src/App.tsx:1289:                  Bài {currentLesson.order} / {TOTAL_LESSONS} · {STAGE_LABELS[currentLesson.stage]} ·
+tests/unit/curriculum.test.ts:5:  LESSONS,
+tests/unit/curriculum.test.ts:9:  TOTAL_LESSONS,
+tests/unit/curriculum.test.ts:23:    expect(TOTAL_LESSONS).toBe(16);
+tests/unit/curriculum.test.ts:24:    expect(LESSONS).toHaveLength(16);
+tests/unit/curriculum.test.ts:25:    expect(new Set(LESSONS.map((lesson) => lesson.id)).size).toBe(16);
+tests/unit/curriculum.test.ts:26:    expect(LESSONS.map((lesson) => lesson.order)).toEqual(Array.from({ length: 16 }, (_, index) => index + 1));
+tests/unit/curriculum.test.ts:32:    for (const lesson of LESSONS) {
+tests/unit/curriculum.test.ts:46:    for (const lesson of LESSONS) {
+tests/unit/curriculum.test.ts:57:      expect(LESSONS.some((lesson) => lesson.algorithmIds.includes(algorithm.id))).toBe(true);
+tests/unit/curriculum.test.ts:128:  return { ...LESSONS[0], steps };
+> build · deepseek-v4.1-flash-free
+All 29 algorithms pass with orders matching declared values. Now I'll rewrite the lesson content. First the type support for `hint`:
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -20,8 +20,19 @@
+   Stage,
+ } from './types.js';
+ import { invertAlgorithm, parseMoves } from './notation.js';
+ 
++/**
++ * Step có thêm gợi ý kiểm tra `hint` (field tuỳ chọn, bổ sung — không đổi shape cũ).
++ * Khai báo cục bộ để không phải sửa shared/types.ts dùng chung.
++ */
++export type CurriculumStep = LessonStep & { readonly hint?: string };
++
++/** Lesson với step mang thêm `hint`; vẫn gán được cho `Lesson` ở nơi khác. */
++export type CurriculumLesson = Omit<Lesson, 'steps'> & {
++  readonly steps: readonly CurriculumStep[];
++};
++
+ /** setupMoves = nghịch đảo chính xác của notation (thế bài toán chuẩn). */
+ function inverseSetup(notation: string): string {
+   return invertAlgorithm(notation);
+ }
+
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -509,9 +509,9 @@
+ /* -------------------------------------------------------------------------- */
+ /*                                 16 bài học                                  */
+ /* -------------------------------------------------------------------------- */
+ 
+-export const LESSONS: readonly Lesson[] = [
++export const LESSONS: readonly CurriculumLesson[] = [
+   {
+     id: 'basic-1-notation',
+     stage: 'basic',
+     order: 1,
+
+> build · deepseek-v4.1-flash-free
+[0m← [0mWrite /tmp/opencode/rewrite.mjs
+Created file successfully: /tmp/opencode/rewrite.mjs
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnode /tmp/opencode/rewrite.mjs
+steps rewritten: 51 / 51
+hints added: 51 / 51
+quiz explanations rewritten: 32 / 32
+algorithms descriptions extended: 28
+missing body: []
+missing hint: []
+missing explanation: []
+missing hint key: []
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnpx eslint shared/curriculum.ts tests/unit/curriculum-audit.test.ts 2>&1 | tail -20
+/home/tpine/Documents/13-12-2026/rubik-trainer/shared/curriculum.ts
+  338:95  error  Parsing error: ',' expected
+
+✖ 1 problem (1 error, 0 warnings)
+[0m$ [0mnpx tsc --noEmit 2>&1 | tail -20
+shared/curriculum.ts(338,96): error TS1005: ',' expected.
+shared/curriculum.ts(338,97): error TS1127: Invalid character.
+shared/curriculum.ts(338,184): error TS1005: ':' expected.
+> build · deepseek-v4.1-flash-free
+[0m→ [0mRead shared/curriculum.ts [90m[limit=10, offset=333][0m
+> build · deepseek-v4.1-flash-free
+[0m$ [0mgrep -n "description:.*\\\\" shared/curriculum.ts | head -20
+173:    description: "Công thức cho thế \"thanh ngang\" để tạo chữ thập vàng ở mặt U, giữ nguyên hai tầng dưới. Phân rã: F mở → R U R' U' (trigger phải) đổi hướng cạnh → F' đóng.",
+338:    description: "Lặp R\\ Phân rã: R' D' R D lặp 2 hoặc 4 lần cho một góc, xoay U để đổi góc." D\' R D để lật một góc vàng. Chỉ xoay mặt U để đưa góc kế tiếp vào, không xoay cả khối.',
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -334,9 +334,9 @@
+     setupMoves: '',
+     expectedCheck: check.order(6),
+     order: 6,
+     fingerTrick: 'Chỉ xoay R và D, tuyệt đối không xoay cả khối; U để đổi góc.',
+-    description: "Lặp R\\ Phân rã: R' D' R D lặp 2 hoặc 4 lần cho một góc, xoay U để đổi góc." D\' R D để lật một góc vàng. Chỉ xoay mặt U để đưa góc kế tiếp vào, không xoay cả khối.',
++    description: "Lặp R' D' R D để lật một góc vàng. Chỉ xoay mặt U để đưa góc kế tiếp vào, không xoay cả khối. Phân rã: R' D' R D lặp 2 hoặc 4 lần cho một góc, xoay U để đổi góc.",
+     lessonIds: ['basic-7-final-solve', 'inter-5-common-mistakes'],
+     difficulty: 2,
+     tags: ['corner', 'beginner', 'final'],
+   },
+
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnpx tsc --noEmit 2>&1 | tail -20 && npx eslint shared/curriculum.ts tests/unit/curriculum-audit.test.ts 2>&1 | tail -20
+(no output, exit code 0)
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnpx vitest run tests/unit/curriculum-audit.test.ts 2>&1 | tail -12
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  22:48:11
+   Duration  128ms (transform 66%, import 21%, tests 10%, worker 4%)
+[0m$ [0mnpx vitest run tests/unit 2>&1 | tail -25
+RUN  v5.1.2 /home/tpine/Documents/13-12-2026/rubik-trainer
+
+
+ Test Files  13 passed (13)
+      Tests  111 passed (111)
+   Start at  22:48:11
+   Duration  597ms (tests 67%, import 15%, transform 15%, worker 2%)
+> build · deepseek-v4.1-flash-free
+[0m$ [0mgrep -c "        hint: " shared/curriculum.ts; grep -c "        body: \"Mục tiêu:" shared/curriculum.ts; grep -c "Cách làm:" shared/curriculum.ts; grep -c "Kiểm tra:" shared/curriculum.ts; grep -c "        explanation: " shared/curriculum.ts; grep -n "description:" shared/curriculum.ts | wc -l
+51
+51
+51
+52
+32
+44
+> build · deepseek-v4.1-flash-free
+[0m$ [0msed -n '160,178p;330,342p;520,620p' shared/curriculum.ts
+difficulty: 2,
+    tags: ['second-layer', 'edge'],
+  },
+  {
+    id: 'algo-yellow-cross',
+    name: 'Tạo chữ thập vàng',
+    englishName: 'Yellow cross (line)',
+    category: 'oll-cross',
+    notation: "F R U R' U' F'",
+    setupMoves: inverseSetup("F R U R' U' F'"),
+    expectedCheck: check.yellowCross,
+    order: 6,
+    fingerTrick: 'F bằng ngón trỏ phải, kết thúc F\' bằng ngón cái phải.',
+    description: "Công thức cho thế \"thanh ngang\" để tạo chữ thập vàng ở mặt U, giữ nguyên hai tầng dưới. Phân rã: F mở → R U R' U' (trigger phải) đổi hướng cạnh → F' đóng.",
+    lessonIds: ['basic-5-yellow-cross', 'adv-3-oll-2look'],
+    difficulty: 2,
+    tags: ['oll', 'cross'],
+  },
+  {
+    name: 'Xoay góc cuối R\' D\' R D',
+    englishName: 'Corner twist',
+    category: 'oll-corners',
+    notation: "R' D' R D",
+    setupMoves: '',
+    expectedCheck: check.order(6),
+    order: 6,
+    fingerTrick: 'Chỉ xoay R và D, tuyệt đối không xoay cả khối; U để đổi góc.',
+    description: "Lặp R' D' R D để lật một góc vàng. Chỉ xoay mặt U để đưa góc kế tiếp vào, không xoay cả khối. Phân rã: R' D' R D lặp 2 hoặc 4 lần cho một góc, xoay U để đổi góc.",
+    lessonIds: ['basic-7-final-solve', 'inter-5-common-mistakes'],
+    difficulty: 2,
+    tags: ['corner', 'beginner', 'final'],
+  },
+        algorithmId: 'algo-notation-demo',
+        tip: 'Mỗi cặp thuận–ngược như R rồi R\' sẽ trả khối về như cũ.',
+      },
+      {
+        id: 'basic-1-step-3',
+        title: 'Thử ngay',
+        body: "Mục tiêu: thấy một bước và bước ngược của nó triệt tiêu nhau. Cách làm: 1) Xoay R 90° theo chiều kim đồng hồ khi nhìn vào mặt phải. 2) Xoay R' 90° ngược chiều kim đồng hồ khi nhìn vào mặt phải. 3) Làm lại với U, F, L, D, B. Kiểm tra: khối trở về đúng như lúc đầu, không lệch màu nào.",
+        hint: "Sáu mặt vẫn đồng màu như trước khi thử.",
+        moves: "R R'",
+      },
+    ],
+    tips: [
+      'Nhìn thẳng vào mặt cần xoay để xác định chiều kim đồng hồ.',
+      'Không cần học thuộc lòng; cứ xoay chậm và đọc to ký hiệu.',
+      'Khi mới học, đặt khối trên bàn và xoay từng mặt một.',
+    ],
+    quiz: [
+      {
+        id: 'basic-1-quiz-1',
+        question: 'Ký hiệu R\' nghĩa là gì?',
+        options: [
+          'Xoay mặt phải 90° ngược chiều kim đồng hồ',
+          'Xoay mặt phải 180°',
+          'Xoay mặt trái 90° thuận chiều kim đồng hồ',
+          'Xoay cả khối sang phải',
+        ],
+        correctIndex: 0,
+        explanation: "Đáp án đúng: R là mặt phải, dấu ' đảo chiều nên R' là xoay 90° ngược chiều kim đồng hồ khi nhìn vào mặt phải. Loại 'Xoay mặt phải 180°' vì 180° phải viết là R2. Loại 'Xoay mặt trái 90° thuận chiều' vì mặt trái là L, không phải R. Loại 'Xoay cả khối sang phải' vì xoay cả khối ký hiệu là x, không phải R'.",
+      },
+      {
+        id: 'basic-1-quiz-2',
+        question: 'Viên nào có 3 màu?',
+        options: ['Viên tâm', 'Viên cạnh', 'Viên góc', 'Viên lõi'],
+        correctIndex: 2,
+        explanation: "Đáp án đúng: viên góc nằm ở góc khối nên chạm 3 mặt và có 3 màu. Loại viên tâm vì tâm chỉ có 1 màu. Loại viên cạnh vì cạnh nằm giữa hai tâm, chỉ có 2 màu. Loại 'viên lõi' vì lõi nằm bên trong, không phải viên nhìn thấy trên khối.",
+      },
+    ],
+    algorithmIds: ['algo-notation-demo'],
+    estimatedMinutes: 10,
+  },
+  {
+    id: 'basic-2-white-cross',
+    stage: 'basic',
+    order: 2,
+    title: 'Tạo Chữ thập trắng',
+    subtitle: 'Bông hoa cúc rồi hạ cánh xuống mặt trắng',
+    description:
+      'Bé tạo 4 cánh trắng quanh tâm vàng (Bông hoa cúc), sau đó xoay 180° để hạ xuống mặt trắng thành chữ thập đúng màu.',
+    objectives: [
+      'Tạo được Bông hoa cúc với 4 cạnh trắng quanh tâm vàng.',
+      'Căn màu hông của từng cạnh khớp tâm bên cạnh trước khi hạ xuống.',
+      'Hoàn thành chữ thập trắng ở mặt D với 4 màu hông đúng.',
+    ],
+    steps: [
+      {
+        id: 'basic-2-step-1',
+        title: 'Bông hoa cúc',
+        body: "Mục tiêu: đưa 4 cạnh trắng lên quanh tâm vàng. Cách làm: 1) Giữ mặt vàng ở trên (mặt U). 2) Tìm một cạnh trắng ở bất kỳ đâu. 3) Xoay để mặt trắng của cạnh hướng lên trên và cạnh nằm cạnh tâm vàng. 4) Làm đủ 4 cạnh. Kiểm tra: mặt trên có 4 cánh trắng quanh tâm vàng, giống bông hoa cúc.",
+        hint: "Con đếm được đủ 4 cánh trắng hướng lên.",
+        tip: 'Cứ để tâm vàng ở trên cho dễ nhìn; chưa cần quan tâm màu hông.',
+      },
+      {
+        id: 'basic-2-step-2',
+        title: 'Lật cạnh bị ngược',
+        body: "Mục tiêu: lật một cạnh trắng bị ngược lên đúng hướng. Cách làm: 1) Tìm cạnh trắng nằm ở tầng giữa nhưng mặt trắng hướng ra hông. 2) Đưa cạnh đó về mặt trước (mặt F). 3) Chạy F' U L' U' để lật cạnh lên quanh tâm vàng. Kiểm tra: cạnh trắng đã hướng lên trên và nằm cạnh tâm vàng.",
+        hint: "Mặt trắng của cạnh nhìn thấy rõ ở mặt trên.",
+        algorithmId: 'algo-cross-flip',
+        tip: 'Chậm mà chắc: xoay đúng chiều quan trọng hơn xoay nhanh.',
+      },
+      {
+        id: 'basic-2-step-3',
+        title: 'Hạ cánh',
+        body: "Mục tiêu: đưa 4 cánh trắng xuống mặt dưới thành chữ thập đúng màu. Cách làm: 1) Chọn một cánh trắng trên mặt trên (mặt U). 2) Xoay U cho màu hông của cạnh khớp tâm bên cạnh. 3) Xoay mặt bên đó 180°. 4) Làm đủ 4 cánh. Kiểm tra: mặt dưới (mặt D) có dấu cộng trắng và 4 màu hông khớp tâm.",
+        hint: "Chữ thập trắng ở mặt dưới và 4 màu hông đúng tâm.",
+        algorithmId: 'algo-cross-land',
+        tip: 'Kiểm tra: 4 cạnh trắng trên mặt D phải tạo thành dấu cộng và 4 màu hông đúng tâm.',
+      },
+    ],
+    tips: [
+      'Bông hoa cúc giúp bé nhìn thấy 4 cạnh trắng rõ ràng trước khi hạ xuống.',
+      'Luôn căn màu hông trước khi xoay 180°, nếu không chữ thập sẽ sai màu.',
+      'Nếu một cạnh đã ở mặt D nhưng sai màu, đưa nó lên lại bằng một bước 180°.',
+    ],
+    quiz: [
+      {
+        id: 'basic-2-quiz-1',
+        question: 'Bông hoa cúc là hình gì?',
+        options: [
+          '4 cạnh trắng quanh tâm vàng',
+          '4 góc trắng quanh tâm vàng',
+          '4 cạnh vàng quanh tâm trắng',
+          'Cả mặt trắng đã giải',
+        ],
+        correctIndex: 0,
+        explanation: "Đáp án đúng: Bông hoa cúc là 4 cạnh trắng hướng lên quanh tâm vàng, giống 4 cánh hoa. Loại '4 góc trắng' vì góc có 3 màu, không tạo thành cánh hoa. Loại '4 cạnh vàng quanh tâm trắng' vì bước này đang đưa cạnh trắng lên, tâm vàng ở trên. Loại 'Cả mặt trắng đã giải' vì Bông hoa cúc mới là bước chuẩn bị, chưa hạ cánh.",
+      },
+      {
+        id: 'basic-2-quiz-2',
+        question: 'Trước khi hạ một cánh trắng xuống mặt D, bé cần làm gì?',
+        options: [
+          'Xoay cả khối cho đẹp',
+> build · deepseek-v4.1-flash-free
+[0m$ [0mcat verify.sh
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+step() { printf '\n== %s ==\n' "$1"; }
+
+step typecheck
+npm run typecheck
+
+step lint
+npm run lint
+
+step test:unit
+npm run test:unit
+
+step test:integration
+npm run test:integration
+
+step check:storage
+npm run check:storage
+
+step build
+npm run build
+
+step test:e2e
+npm run test:e2e
+
+step verify:p1p2
+npm run verify:p1p2
+
+printf '\nPASS: gate P0/P1/P2 xanh.\n'
+> build · deepseek-v4.1-flash-free
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -911,9 +911,9 @@
+       },
+       {
+         id: 'basic-7-step-2',
+         title: 'Lật góc',
+-        body: "Mục tiêu: lật góc cho vàng hướng lên. Cách làm: 1) Chạy R' D' R D. 2) Đếm đủ 2 hoặc 4 lần. 3) Dừng ngay khi vàng của góc hướng lên. Kiểm tra: sticker vàng của góc đó hướng lên trên.",
++        body: "Mục tiêu: lật góc cho vàng hướng lên. Cách làm: 1) Chạy R' D' R D. 2) Đếm đủ 2 hoặc 4 lần. 3) Dừng ngay khi vàng của góc hướng lên. Cả chuỗi có bậc 6: lặp 6 lần thì về trạng thái trước khi lật. Kiểm tra: sticker vàng của góc đó hướng lên trên.",
+         hint: "Sticker vàng của góc đã hướng lên, dù hai tầng dưới trông lộn xộn.",
+         algorithmId: 'algo-final-corners',
+         tip: 'Trong lúc lặp, hai tầng dưới có thể trông như bị phá — cứ bình tĩnh làm đủ chu kỳ.',
+       },
+
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -842,9 +842,9 @@
+       },
+       {
+         id: 'basic-6-step-2',
+         title: 'Đưa góc về đúng nhà',
+-        body: "Mục tiêu: đưa 4 góc vàng về đúng nhà. Cách làm: 1) Tìm một góc đã đúng vị trí (3 màu khớp 3 mặt). 2) Đặt góc đó ở sau–phải. 3) Chạy Niklas U R U' L' U R' U' L. 4) Nếu chưa đủ, làm lại một lần. Kiểm tra: 4 góc nằm đúng khe, chưa cần vàng hướng lên.",
++        body: "Mục tiêu: đưa 4 góc vàng về đúng nhà. Cách làm: 1) Tìm một góc đã đúng vị trí (3 màu khớp 3 mặt). 2) Đặt góc đó ở sau–phải. 3) Chạy Niklas U R U' L' U R' U' L — công thức đổi vị trí 3 góc tầng cuối. 4) Nếu chưa đủ, làm lại một lần. Kiểm tra: 4 góc nằm đúng khe, chưa cần vàng hướng lên.",
+         hint: "Mỗi góc đúng khe dù mặt vàng có thể chưa hướng lên.",
+         algorithmId: 'algo-niklas',
+         tip: 'Bước này chỉ cần đúng vị trí, chưa cần mặt vàng hướng lên.',
+       },
+
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -971,9 +971,9 @@
+       },
+       {
+         id: 'inter-1-step-2',
+         title: 'Luyện Tay phải',
+-        body: "Mục tiêu: luyện tay phải đều nhịp. Cách làm: 1) Chạy R U R' U' thật chậm. 2) Đếm 1–2–3–4 thành tiếng. 3) Tăng tốc khi đã đều. Kiểm tra: 20 lần liên tiếp không vấp, không dừng.",
++        body: "Mục tiêu: luyện tay phải đều nhịp và bớt đổi cách cầm khối (regrip). Cách làm: 1) Chạy R U R' U' thật chậm. 2) Đếm 1–2–3–4 thành tiếng. 3) Tăng tốc khi đã đều. Kiểm tra: 20 lần liên tiếp không vấp, không dừng.",
+         hint: "Bốn bước đều nhau như tiếng metronome.",
+         algorithmId: 'algo-right-hand',
+         tip: 'Dùng metronome hoặc đếm 1–2–3–4 để giữ nhịp.',
+       },
+
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -1030,9 +1030,9 @@
+     steps: [
+       {
+         id: 'inter-2-step-1',
+         title: 'Cặp F2L là gì?',
+-        body: "Mục tiêu: hiểu một cặp F2L là gì. Cách làm: 1) Chọn một góc trắng. 2) Tìm cạnh không vàng cùng khe với góc. 3) Hai viên này là một cặp F2L. Kiểm tra: chỉ ra được góc và cạnh của cùng một khe.",
++        body: "Mục tiêu: hiểu một cặp F2L là gì. Cách làm: 1) Chọn một góc trắng. 2) Tìm cạnh không vàng cùng khe với góc. 3) Hai viên này là một cặp F2L. Ghép cặp giúp giải hai tầng đầu cùng lúc thay vì làm tầng 1 rồi tầng 2 riêng. Kiểm tra: chỉ ra được góc và cạnh của cùng một khe.",
+         hint: "Góc và cạnh có chung hai màu, cùng thuộc một khe.",
+       },
+       {
+         id: 'inter-2-step-2',
+
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -1176,9 +1176,9 @@
+     steps: [
+       {
+         id: 'inter-4-step-1',
+         title: 'Đừng xoay khối quá nhiều',
+-        body: "Mục tiêu: bớt xoay cả khối. Cách làm: 1) Trước khi xoay cả khối, thử xoay U. 2) Đưa viên cần dùng ra trước mặt. 3) Chỉ xoay khối khi thật cần. Kiểm tra: một lần giải dùng ít lần xoay khối hơn lần trước.",
++        body: "Mục tiêu: bớt xoay cả khối. Cách làm: 1) Trước khi xoay cả khối, thử xoay U. 2) Đưa viên cần dùng ra trước mặt. 3) Chỉ xoay khối khi thật cần. Xoay cả khối tốn thời gian và dễ mất dấu viên. Kiểm tra: một lần giải dùng ít lần xoay khối hơn lần trước.",
+         hint: "Con đếm được số lần xoay khối giảm xuống.",
+       },
+       {
+         id: 'inter-4-step-2',
+
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -1381,9 +1381,9 @@
+       },
+       {
+         id: 'adv-2-step-2',
+         title: 'Đưa từng cạnh xuống',
+-        body: "Mục tiêu: đưa từng cạnh trắng xuống đúng khe. Cách làm: 1) Chọn cạnh cần ít bước nhất. 2) Dùng bước 90° hoặc 180°. 3) Đưa cạnh xuống mặt dưới (mặt D). 4) Làm tiếp 3 cạnh còn lại. Kiểm tra: mỗi cạnh chỉ mất 1–3 bước.",
++        body: "Mục tiêu: đưa từng cạnh trắng xuống đúng khe. Cách làm: 1) Chọn cạnh cần ít bước nhất. 2) Dùng bước 90° hoặc 180°. 3) Đưa cạnh xuống mặt dưới (mặt D). 4) Làm tiếp 3 cạnh còn lại. Cả Cross lý tưởng dưới 8 bước. Kiểm tra: mỗi cạnh chỉ mất 1–3 bước.",
+         hint: "Cả Cross xong trong tối đa 8 bước.",
+         algorithmId: 'algo-cross-flip',
+         tip: 'Mỗi cạnh chỉ nên mất 1–3 bước; cả Cross lý tưởng dưới 8 bước.',
+       },
+
+[0m← [0mEdit shared/curriculum.ts
+Index: shared/curriculum.ts
+===================================================================
+--- shared/curriculum.ts
++++ shared/curriculum.ts
+@@ -1435,9 +1435,9 @@
+     steps: [
+       {
+         id: 'adv-3-step-1',
+         title: 'Bước 1 — Chữ thập vàng',
+-        body: "Mục tiêu: tạo chữ thập vàng ở bước 1. Cách làm: 1) Thanh ngang: chạy F R U R' U' F'. 2) Chữ L: chạy f R U R' U' f'. 3) Chấm: ghép cả hai công thức. Kiểm tra: 4 cạnh vàng hướng lên mặt trên (mặt U).",
++        body: "Mục tiêu: tạo chữ thập vàng ở bước 1. Cách làm: 1) Thanh ngang: chạy F R U R' U' F'. 2) Chữ L: chạy f R U R' U' f'. 3) Chấm: ghép cả hai công thức. 2-Look OLL có 2 bước: bước 1 tạo chữ thập vàng, bước 2 định hướng góc. Kiểm tra: 4 cạnh vàng hướng lên mặt trên (mặt U).",
+         hint: "Mặt trên có chữ thập vàng, F2L vẫn nguyên.",
+         algorithmId: 'algo-yellow-cross',
+         tip: 'Luôn đặt đúng hướng hình trước khi chạy công thức.',
+       },
+
+> build · deepseek-v4.1-flash-free
+[0m← [0mWrite docs/F4-audit.md
+Created file successfully: docs/F4-audit.md
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnpx tsc --noEmit && npx eslint shared/curriculum.ts tests/unit/curriculum-audit.test.ts && npx vitest run tests/unit 2>&1 | tail -6
+Test Files  13 passed (13)
+      Tests  111 passed (111)
+   Start at  22:48:56
+   Duration  596ms (tests 71%, transform 16%, import 11%, worker 2%)
+> build · deepseek-v4.1-flash-free
+[0m$ [0mnpm run verify 2>&1 | tail -60
+PASS nhãn mặt lưu server
+PASS GlossaryPopover mở
+PASS GlossaryPopover đóng bằng Esc
+PASS PUT /api/progress basic-5 stepIndex=2
+PASS server giữ basic-5 stepIndex=2 :: {"profileId":1,"lessonId":"basic-5-yellow-cross","stepIndex":2,"completed":true,"updatedAt":"2026-12-15 15:49:39"}
+PASS resume basic-5 saved=2 -> Bước 2
+PASS resume basic-5 hiện 6 algorithm chips
+PASS Bấm giờ tự sinh scramble 20 bước :: D' B' R' F2 R2 F' D2 F' R B' R B R2 U' L U R' B2 U R'
+PASS Timer khoá khi còn lượt chưa lưu
+PASS Timer không chạy khi còn lượt chưa lưu
+PASS lượt bấm giờ lưu scramble 20 token :: F2 D L2 F' U2 F' R D' F' U2 F' R' U L2 U' L' F' D' R2 U'
+PASS lượt bấm giờ không lưu công thức :: null
+PASS HistoryPage PATCH +2 cập nhật pill
+PASS server nhận status plus2
+PASS reload lịch sử vẫn +2
+PASS HistoryPage DELETE xóa lượt :: {"items":[],"total":0}
+PASS lượt mới có scramble khác :: F2 D L2 F' U2 F' R D' F' U2 F' R' U L2 U' L' F' D' R2 U' -> R2 D2 B L2 B' U2 B2 L2 F2 U L F' U2 L' D B' U2 R2 F L2
+PASS đã lưu lượt mới :: ["R2 D2 B L2 B' U2 B2 L2 F2 U L F' U2 L' D B' U2 R2 F L2"]
+PASS BroadcastChannel đồng bộ âm thanh 2 tab :: false -> true
+PASS queue PUT /api/state last-write-wins :: true
+PASS UI khớp server sau khi bấm liên tiếp :: false -> true
+PASS PUT 500 hiện banner lỗi tiếng Việt
+PASS UI vẫn phản hồi sau lỗi 500
+PASS PUT timeout báo lỗi trong ~8s :: 8346ms
+PASS UI không treo sau timeout
+PASS home 360x800 khối đầy đủ trong màn trước click :: {"scrollWidth":360,"innerWidth":360,"innerHeight":800,"viewportTop":487.15625,"viewportBottom":767.15625,"viewportHeight":280,"hintTop":783.15625,"shortButtons":[]}
+PASS home 360x800 gợi ý cube-hint đầu trong màn trước click :: {"scrollWidth":360,"innerWidth":360,"innerHeight":800,"viewportTop":487.15625,"viewportBottom":767.15625,"viewportHeight":280,"hintTop":783.15625,"shortButtons":[]}
+PASS home 360x800 không tràn ngang :: {"scrollWidth":360,"innerWidth":360,"innerHeight":800,"viewportTop":487.15625,"viewportBottom":767.15625,"viewportHeight":280,"hintTop":783.15625,"shortButtons":[]}
+PASS home 360x800 nút >=44px :: []
+PASS home 360x800 nút Ngẫu nhiên + gợi ý hiện trước click
+PASS home 375x812 khối đầy đủ trong màn trước click :: {"scrollWidth":375,"innerWidth":375,"innerHeight":812,"viewportTop":487.15625,"viewportBottom":767.15625,"viewportHeight":280,"hintTop":783.15625,"shortButtons":[]}
+PASS home 375x812 gợi ý cube-hint đầu trong màn trước click :: {"scrollWidth":375,"innerWidth":375,"innerHeight":812,"viewportTop":487.15625,"viewportBottom":767.15625,"viewportHeight":280,"hintTop":783.15625,"shortButtons":[]}
+PASS home 375x812 không tràn ngang :: {"scrollWidth":375,"innerWidth":375,"innerHeight":812,"viewportTop":487.15625,"viewportBottom":767.15625,"viewportHeight":280,"hintTop":783.15625,"shortButtons":[]}
+PASS home 375x812 nút >=44px :: []
+PASS home 375x812 nút Ngẫu nhiên + gợi ý hiện trước click
+PASS home 1280x800 khối đầy đủ trong màn trước click :: {"scrollWidth":1280,"innerWidth":1280,"innerHeight":800,"viewportTop":410.046875,"viewportBottom":770.046875,"viewportHeight":360,"hintTop":786.046875,"shortButtons":[]}
+PASS home 1280x800 gợi ý cube-hint đầu trong màn trước click :: {"scrollWidth":1280,"innerWidth":1280,"innerHeight":800,"viewportTop":410.046875,"viewportBottom":770.046875,"viewportHeight":360,"hintTop":786.046875,"shortButtons":[]}
+PASS home 1280x800 không tràn ngang :: {"scrollWidth":1280,"innerWidth":1280,"innerHeight":800,"viewportTop":410.046875,"viewportBottom":770.046875,"viewportHeight":360,"hintTop":786.046875,"shortButtons":[]}
+PASS home 1280x800 nút >=44px :: []
+PASS home 1280x800 nút Ngẫu nhiên + gợi ý hiện trước click
+PASS tạo lượt cho kiểm tra card lịch sử
+PASS 360x800 không tràn ngang :: {"scrollWidth":360,"innerWidth":360,"viewportTop":145.171875,"viewportHeight":296,"navBottom":800,"innerHeight":800,"shortButtons":[]}
+PASS 360x800 nút >=44px :: []
+PASS 360x800 khối 3D trong màn :: {"scrollWidth":360,"innerWidth":360,"viewportTop":145.171875,"viewportHeight":296,"navBottom":800,"innerHeight":800,"shortButtons":[]}
+PASS 360x800 bottom nav sát đáy :: {"scrollWidth":360,"innerWidth":360,"viewportTop":145.171875,"viewportHeight":296,"navBottom":800,"innerHeight":800,"shortButtons":[]}
+PASS 360x800 glossary không tràn :: {"x":16,"y":360,"width":328,"height":352}
+PASS 360x800 lịch sử dạng card :: {"display":"block","width":336,"innerWidth":360,"shortButtons":0,"scrollWidth":360}
+PASS 360x800 nút lịch sử >=44px :: {"display":"block","width":336,"innerWidth":360,"shortButtons":0,"scrollWidth":360}
+PASS 360x800 lịch sử không tràn ngang :: {"display":"block","width":336,"innerWidth":360,"shortButtons":0,"scrollWidth":360}
+PASS 375x812 không tràn ngang :: {"scrollWidth":375,"innerWidth":375,"viewportTop":145.171875,"viewportHeight":300,"navBottom":812,"innerHeight":812,"shortButtons":[]}
+PASS 375x812 nút >=44px :: []
+PASS 375x812 khối 3D trong màn :: {"scrollWidth":375,"innerWidth":375,"viewportTop":145.171875,"viewportHeight":300,"navBottom":812,"innerHeight":812,"shortButtons":[]}
+PASS 375x812 bottom nav sát đáy :: {"scrollWidth":375,"innerWidth":375,"viewportTop":145.171875,"viewportHeight":300,"navBottom":812,"innerHeight":812,"shortButtons":[]}
+PASS 375x812 glossary không tràn :: {"x":16,"y":372,"width":343,"height":352}
+PASS 375x812 lịch sử dạng card :: {"display":"block","width":351,"innerWidth":375,"shortButtons":0,"scrollWidth":375}
+PASS 375x812 nút lịch sử >=44px :: {"display":"block","width":351,"innerWidth":375,"shortButtons":0,"scrollWidth":375}
+PASS 375x812 lịch sử không tràn ngang :: {"display":"block","width":351,"innerWidth":375,"shortButtons":0,"scrollWidth":375}
+PASS không có console error/pageerror
+
+PASS: gate P0/P1/P2 xanh.
+> build · deepseek-v4.1-flash-free
+[0m$ [0mgit status --short; git diff --stat
+M shared/curriculum.ts
+?? docs/F4-audit.md
+?? docs/F4-plan.md
+?? logs/
+?? tests/unit/curriculum-audit.test.ts
+ shared/curriculum.ts | 307 +++++++++++++++++++++++++++++----------------------
+ 1 file changed, 174 insertions(+), 133 deletions(-)
+> build · deepseek-v4.1-flash-free
+F4 giai đoạn 1 hoàn tất. Toàn bộ gate xanh, không phải nới lỏng test nào.
+
+## 1. Audit notation — kết quả THẬT
+
+`tests/unit/curriculum-audit.test.ts` chạy `algorithmOrder(notation, 24)` + apply-order → `isSolved` cho cả 28 thuật toán:
+
+| id | notation | order | pass |
+|---|---|---|---|
+| algo-notation-demo | `R R' U U' F F' L L' D D' B B' R2` | 2 | ✅ |
+| algo-right-hand | `R U R' U'` | 6 | ✅ |
+| algo-left-hand | `L' U' L U` | 6 | ✅ |
+| algo-cross-flip | `F' U L' U'` | 10 | ✅ |
+| algo-cross-land | `F2 R2 B2 L2` | 6 | ✅ |
+| algo-second-layer-right | `U R U' R' U' F' U F` | 15 | ✅ |
+| algo-second-layer-left | `U' L' U L U F U' F'` | 15 | ✅ |
+| algo-yellow-cross | `F R U R' U' F'` | 6 | ✅ |
+| algo-oll-cross-l | `f R U R' U' f'` | 6 | ✅ |
+| algo-oll-cross-dot | `F R U R' U' F' f R U R' U' f'` | 6 | ✅ |
+| algo-sune | `R U R' U R U2 R'` | 6 | ✅ |
+| algo-antisune | `R U2 R' U' R U' R'` | 6 | ✅ |
+| algo-oll-h | `R U2 R' U' R U R' U' R U' R'` | 3 | ✅ |
+| algo-oll-pi | `R U2 R2 U' R2 U' R2 U2 R` | 6 | ✅ |
+| algo-oll-u | `R2 D R' U2 R D' R' U2 R'` | 3 | ✅ |
+| algo-oll-t | `r U R' U' r' F R F'` | 3 | ✅ |
+| algo-oll-l | `F' r U R' U' r' F R` | 3 | ✅ |
+| algo-niklas | `U R U' L' U R' U' L` | 3 | ✅ |
+| algo-final-corners | `R' D' R D` | 6 | ✅ |
+| algo-f2l-pair-1 | `R U' R'` | 4 | ✅ |
+| algo-f2l-pair-2 | `R U R'` | 4 | ✅ |
+| algo-f2l-pair-3 | `F' U' F` | 4 | ✅ |
+| algo-t-perm | `R U R' U' R' F R2 U' R' U' R U R' F'` | 2 | ✅ |
+| algo-y-perm | `F R U' R' U' R U R' F' R U R' U' R' F R F'` | 2 | ✅ |
+| algo-ua-perm | `R U' R U R U R U' R' U' R2` | 3 | ✅ |
+| algo-ub-perm | `R2 U R U R' U' R' U' R' U R'` | 3 | ✅ |
+| algo-h-perm | `M2 U M2 U2 M2 U M2` | 2 | ✅ |
+| algo-z-perm | `M2 U M2 U M' U2 M2 U2 M' U2` | 2 | ✅ |
+
+**Sửa notation: không có.** Không có order nào null/>24; mọi `order` khai báo khớp engine. Không có thuật toán nhận dạng (tất cả có lessonIds, mô tả không nói "nhận dạng") nên cả 28 entry đều được kiểm apply-order về solved. Bảng đầy đủ lưu ở `docs/F4-audit.md`.
+
+## 2. Viết lại hướng dẫn
+
+- **16/16 bài** (7 basic + 5 intermediate + 4 advanced)
+- **51/51 step**: body mới theo mẫu `Mục tiêu → Cách làm (đánh số) → Kiểm tra`, câu ngắn cho 8–12 tuổi, thuật ngữ nhất quán (mặt trên/dưới/trái/phải/trước/sau + "chiều kim đồng hồ khi nhìn vào mặt đó"); thêm **51 field `hint`** (dấu hiệu đã làm đúng). Giữ nguyên `id`, `moves`, `algorithmId`, `tip`.
+- **32/32 quiz**: explanation mới nêu vì sao đáp án đúng + vì sao từng lựa chọn sai chính bị loại; đáp án đều suy ra được từ body step cùng bài. Không đổi `options`/`correctIndex` (không phát hiện đáp án sai kỹ thuật).
+- **28/28 algorithm**: giữ nguyên id/lessonIds/notation, bổ sung câu `Phân rã: …` (setup/trigger) vào `description`.
+
+Vì `LessonStep` dùng chung không có `hint`, tôi khai báo type cục bộ `CurriculumStep`/`CurriculumLesson` trong `shared/curriculum.ts` (không sửa `shared/types.ts`, shape cũ giữ nguyên).
+
+## 3. Kiểm chứng
+
+- `npx tsc --noEmit`: sạch
+- `npx eslint shared/curriculum.ts tests/unit/curriculum-audit.test.ts`: sạch
+- `npx vitest run tests/unit/curriculum-audit.test.ts`: **30/30 pass**
+- `npx vitest run tests/unit`: **111/111 pass** (13 file)
+- `npm run verify`: **PASS toàn bộ** — typecheck, lint, unit, integration, storage, build, E2E, verify:p1p2 đều xanh (không có E2E nào vỡ do text).
+
+File đã sửa/tạo: `shared/curriculum.ts`, `tests/unit/curriculum-audit.test.ts`, `docs/F4-audit.md`. Không đụng `src/`, `shared/cubeEngine.ts`, `tests/` khác.
+EXIT:0
