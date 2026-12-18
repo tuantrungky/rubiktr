@@ -125,7 +125,7 @@ await page.getByRole('button', { name: 'Tạm dừng', exact: true }).click()
 const pausedSummary = await summary()
 await page.waitForTimeout(900)
 check('Pause dừng tiến bước', (await summary()) === pausedSummary, pausedSummary)
-await page.getByRole('button', { name: 'Lùi bước', exact: true }).click()
+await page.getByRole('button', { name: /Lùi/ }).click()
 await page.waitForTimeout(300)
 check('Lùi bước giảm tiến độ', (await summary()) !== pausedSummary, `${pausedSummary} -> ${await summary()}`)
 
