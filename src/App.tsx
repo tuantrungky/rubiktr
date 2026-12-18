@@ -43,6 +43,7 @@ import KeyMapEditor from './components/KeyMapEditor'
 import GlossaryPopover from './components/GlossaryPopover'
 import LessonQuiz from './components/LessonQuiz'
 import StepIndicator from './components/StepIndicator'
+import { StepNotationBar } from './components/StepNotationBar'
 import TimerDisplay from './components/TimerDisplay'
 import FreeSolvePage, { type FreeSolveView } from './pages/FreeSolvePage'
 import HistoryPage from './pages/HistoryPage'
@@ -1130,6 +1131,15 @@ export default function App() {
             <div className="viewport-card">
               {viewport}
               {cubeHint}
+              {!freeCube && (
+                <StepNotationBar
+                  moveIndex={moveIndex}
+                  totalMoves={learnMoves.length}
+                  learnMoves={learnMoves}
+                  onNotationClick={() => console.log('notation clicked')}
+                  freeCube={freeCube}
+                />
+              )}
               <details className="axis-demo-details">
                 <summary>Xem cách xoay từng trục</summary>
                 {axisDemoPanel}
@@ -1198,22 +1208,30 @@ export default function App() {
               {learnFacePad}
 
               <div className="learn-step-controls button-row">
-                <button
-                  type="button"
-                  className="button"
-                  disabled={moveIndex === 0}
-                  onClick={() => seekLearnMove(moveIndex - 1)}
-                >
-                  Lùi bước
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  disabled={busy || freeCube || moveIndex >= learnMoves.length}
-                  onClick={advanceMove}
-                >
-                  Tiến bước
-                </button>
+                <div className="button-group button-group-left">
+                  <button
+                    type="button"
+                    className="button button-nav button-prev"
+                    disabled={moveIndex === 0}
+                    onClick={() => seekLearnMove(moveIndex - 1)}
+                    title="Lùi bước — xem lại thuật toán trước"
+                  >
+                    ← Lùi
+                  </button>
+                </div>
+                <div className="button-group button-group-right">
+                  <button
+                    type="button"
+                    className="button button-nav button-next"
+                    disabled={busy || freeCube || moveIndex >= learnMoves.length}
+                    onClick={advanceMove}
+                    title="Tiến bước — áp dụng thuật toán tiếp theo"
+                  >
+                    Tiến → <span className="next-notation">
+                      {learnMoves[moveIndex]?.token ?? '—'}
+                    </span>
+                  </button>
+                </div>
               </div>
 
               {!freeCube && (

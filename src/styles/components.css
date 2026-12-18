@@ -524,6 +524,112 @@
   gap: 0.75rem;
 }
 
+.learn-step-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.button-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.button-group-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.button-group-right {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+.button-nav {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 1rem;
+  transition: var(--transition-base);
+}
+
+.button-nav:hover:not(:disabled) {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+}
+
+.button-nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.button-prev {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+}
+
+.button-next {
+  background: #1d4ed8;
+  color: #fff;
+  border: none;
+}
+
+.next-notation {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  background: rgb(255 255 255 / 0.25);
+  border-radius: var(--radius-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Step notation bar — visible above cube, never obstructs it */
+.step-notation-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.8rem;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin: 0.4rem 0 0.5rem;
+  min-height: 44px;
+}
+
+.step-notation-bar.hidden {
+  display: none;
+}
+
+.step-notation-token {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  cursor: pointer;
+  user-select: all;
+}
+
+.step-notation-token:hover {
+  text-decoration: underline;
+}
+
+.step-notation-index {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
 .learn-tools {
   display: flex;
   flex-wrap: wrap;
