@@ -23,7 +23,7 @@ import type {
   Penalty,
   SolveRecord,
   StatsSummary,
-} from './types.js';
+} from './types.ts';
 
 const PENALTIES: readonly Penalty[] = ['NONE', 'PLUS2', 'DNF'];
 export const PLUS2_PENALTY_MS = 2000;

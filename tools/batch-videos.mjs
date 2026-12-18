@@ -78,13 +78,15 @@ function buildEngine() {
   ensureDir(ENGINE_DIR);
   for (const name of ['types', 'notation', 'cubeEngine', 'curriculum']) {
     const source = fs.readFileSync(path.join(SHARED, `${name}.ts`), 'utf8');
-    const output = ts.transpileModule(source, {
-      compilerOptions: {
-        module: ts.ModuleKind.ESNext,
-        target: ts.ScriptTarget.ES2022,
-      },
-      fileName: `${name}.ts`,
-    }).outputText;
+    const output = ts
+      .transpileModule(source, {
+        compilerOptions: {
+          module: ts.ModuleKind.ESNext,
+          target: ts.ScriptTarget.ES2022,
+        },
+        fileName: `${name}.ts`,
+      })
+      .outputText.replace(/(['"]\.\/[^'"]+)\.ts(['"])/g, '$1.js$2');
     fs.writeFileSync(path.join(ENGINE_DIR, `${name}.js`), output);
   }
   return {
@@ -264,6 +266,7 @@ export const ALGO = ${JSON.stringify(
       name: algo.name,
       englishName: algo.englishName,
       notation: algo.notation,
+      setupMoves: algo.setupMoves ?? '',
       check: algo.expectedCheck,
       order: algo.order ?? null,
       moves: n,
@@ -373,14 +376,16 @@ async function verifyComposition(algo, dir, engine, tEnd, moveCount) {
     }
   });
 
-  // 2) Trạng thái 54 facelet tại MỌI mốc kết thúc nước phải bằng CubeEngine.
+  // 2) Trạng thái 54 facelet tại MỌI mốc kết thúc nước phải bằng CubeEngine (bắt đầu từ setupMoves nếu có).
   const stateString = (cubies) => engine.modelStateString(cubies, engine.FACELET_GEOMETRY);
+  const setup = algo.setupMoves ? String(algo.setupMoves).trim() : '';
   const marks = [];
   for (let i = 0; i < expectedMoves.length; i += 1) {
     const t = 1.0 + (i + 1) * 1.4;
-    const expected = new engine.CubeEngine().applyMoves(
-      expectedMoves.slice(0, i + 1).map((m) => m.token).join(' '),
-    ).getStateString();
+    const expectedEngine = new engine.CubeEngine();
+    if (setup) expectedEngine.applyMoves(setup);
+    expectedEngine.applyMoves(expectedMoves.slice(0, i + 1).map((m) => m.token).join(' '));
+    const expected = expectedEngine.getStateString();
     const actual = stateString(pose.poseAt(t).cubies);
     marks.push({ i, t, expected, actual, ok: expected === actual });
     if (expected !== actual) {
@@ -388,8 +393,11 @@ async function verifyComposition(algo, dir, engine, tEnd, moveCount) {
     }
   }
 
-  // 3) Trạng thái cuối (đã áp hết) — mốc chính của manifest.
-  const engineFinal = new engine.CubeEngine().applyMoves(algo.notation).getStateString();
+  // 3) Trạng thái cuối (đã áp setup + hết notation) — mốc chính của manifest.
+  const finalEngine = new engine.CubeEngine();
+  if (setup) finalEngine.applyMoves(setup);
+  finalEngine.applyMoves(algo.notation);
+  const engineFinal = finalEngine.getStateString();
   const modelFinal = stateString(pose.poseAt(pose.T_END).cubies);
   const finalOk = engineFinal === modelFinal;
   if (!finalOk) errors.push(`facelet cuối lệch: model=${modelFinal} engine=${engineFinal}`);

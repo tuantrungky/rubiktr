@@ -11,7 +11,7 @@
  * Không phụ thuộc DOM hay thư viện ngoài.
  */
 
-import type { BaseMove, Move, MoveSuffix } from './types.js';
+import type { BaseMove, Move, MoveSuffix } from './types.ts';
 
 export class NotationError extends Error {
   readonly token: string;

@@ -7,13 +7,14 @@ export const ALGO = {
   "name": "Chữ thập vàng — thế chữ L",
   "englishName": "OLL cross L case",
   "notation": "f R U R' U' f'",
+  "setupMoves": "f U R U' R' f'",
   "check": {
     "kind": "yellowCross"
   },
   "order": 6,
   "moves": 6,
   "tEnd": 10.8,
-  "tip": "Xoay rộng f bằng cả hai lớp, đặt chữ L ở góc 9 giờ.",
+  "tip": "Xoay rộng f bằng cả hai lớp, đặt chữ L ở khoảng 3–6 giờ (trước–phải).",
   "captions": [
     "2 lớp trước xoay thuận — hàng trên sang phải",
     "Mặt phải xoay thuận — cột trước đi lên",

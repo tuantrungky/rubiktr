@@ -16,7 +16,7 @@ export default defineConfig({
   use: {
     baseURL: `https://127.0.0.1:${PORT}`,
     ignoreHTTPSErrors: true,
-    trace: 'retain-on-failure',
+    trace: 'on-first-retry',
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
       args: [

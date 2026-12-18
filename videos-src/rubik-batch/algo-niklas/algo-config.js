@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Niklas — đổi vị trí góc",
   "englishName": "Niklas",
   "notation": "U R U' L' U R' U' L",
+  "setupMoves": "U R U' L' U R' U' L",
   "check": {
     "kind": "preservesFirstTwoLayers"
   },

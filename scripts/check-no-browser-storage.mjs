@@ -37,6 +37,8 @@ function walk(dir) {
 }
 
 for (const root of ROOTS) walk(join(ROOT, root));
+// Quét cả index.html (script inline cũng không được chạm browser storage).
+files.push(join(ROOT, 'index.html'));
 
 const violations = [];
 for (const file of files) {
@@ -44,8 +46,6 @@ for (const file of files) {
   for (let index = 0; index < lines.length; index += 1) {
     for (const [name, pattern] of PATTERNS) {
       if (pattern.test(lines[index])) {
-        // Cho phép namespace rubik-* (UI state progress cho GitHub Pages)
-        if (lines[index].includes('rubik-')) continue;
         violations.push(`${relative(ROOT, file)}:${index + 1}: ${name}`);
       }
     }
@@ -57,4 +57,4 @@ if (violations.length > 0) {
   for (const violation of violations) console.error(`  ${violation}`);
   process.exit(1);
 }
-console.log('OK: không phát hiện localStorage/sessionStorage/IndexedDB/document.cookie trong shared/src.');
+console.log('OK: không phát hiện localStorage/sessionStorage/IndexedDB/document.cookie trong shared/src/index.html.');

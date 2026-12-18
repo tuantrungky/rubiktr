@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Z-Perm",
   "englishName": "Z permutation",
   "notation": "M2 U M2 U M' U2 M2 U2 M' U2",
+  "setupMoves": "U2 M U2 M2 U2 M U' M2 U' M2",
   "check": {
     "kind": "preservesOll"
   },

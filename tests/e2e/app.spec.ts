@@ -12,19 +12,19 @@ async function openPractice(page: Page): Promise<void> {
 }
 
 const FACE_NAMES: Record<string, string> = {
-  U: 'U Trên',
-  D: 'D Dưới',
-  L: 'L Trái',
-  R: 'R Phải',
-  F: 'F Trước',
-  B: 'B Sau',
+  U: 'Trên',
+  D: 'Dưới',
+  L: 'Trái',
+  R: 'Phải',
+  F: 'Trước',
+  B: 'Sau',
 }
 
 function faceTile(page: Page, token: string) {
   const face = token.charAt(0)
   const direction = token.endsWith("'") ? 'ngược chiều kim đồng hồ' : 'theo chiều kim đồng hồ'
   return page.getByRole('button', {
-    name: `Xoay mặt ${FACE_NAMES[face]} ${token} ${direction}`,
+    name: `Xoay mặt ${token} ${FACE_NAMES[face]} ${direction}`,
   })
 }
 
@@ -192,7 +192,7 @@ test('sound and speed settings persist on the server across reload', async ({ pa
   )
 })
 
-test('never writes non-rubik-prefixed keys to localStorage/sessionStorage', async ({ page }) => {
+test('never writes any keys to localStorage/sessionStorage', async ({ page }) => {
   await page.addInitScript(() => {
     const writes: string[] = []
     ;(window as unknown as { __storageWrites: string[] }).__storageWrites = writes
@@ -221,13 +221,12 @@ test('never writes non-rubik-prefixed keys to localStorage/sessionStorage', asyn
     writes: (window as unknown as { __storageWrites?: string[] }).__storageWrites ?? [],
   }))
 
-  // Không có key ngoài namespace rubik-* được ghi vào storage
-  const nonRubikWrites = result.writes.filter((w: string) => !w.includes('rubik-'))
+  expect(result.local).toBe(0)
   expect(result.session).toBe(0)
-  expect(nonRubikWrites).toEqual([])
+  expect(result.writes).toEqual([])
 })
 
-test('localStorage progress persists across page reload', async ({ page }) => {
+test('lesson step progress persists via SQLite across page reload', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()

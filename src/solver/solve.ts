@@ -15,9 +15,9 @@ import {
   SOLVED_STATE_STRING,
   invertAlgorithm,
   rotateVecAroundAxis,
-} from '../../shared/cubeEngine'
-import { parseMoves } from '../../shared/notation'
-import type { BaseMove, Face, Move, StickerColor, Vec3 } from '../../shared/types'
+} from '../../shared/cubeEngine.ts'
+import { parseMoves } from '../../shared/notation.ts'
+import type { BaseMove, Face, Move, StickerColor, Vec3 } from '../../shared/types.ts'
 
 export type MoveToken = string
 
@@ -820,7 +820,7 @@ function bfsMacroSolve(
 /*                         Rút gọn chuỗi move kết quả                          */
 /* -------------------------------------------------------------------------- */
 
-function simplifyTokens(tokens: readonly string[]): MoveToken[] {
+export function simplifyTokens(tokens: readonly string[]): MoveToken[] {
   const stack: { base: string; amount: number }[] = []
   for (const token of tokens) {
     const move = parseMoves(token)[0]
@@ -844,14 +844,15 @@ function simplifyTokens(tokens: readonly string[]): MoveToken[] {
   })
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                  API chính                                  */
-/* -------------------------------------------------------------------------- */
+export interface ValidatedCubeInput {
+  readonly canonical: string
+  readonly scheme: ColorScheme
+}
 
-export function solveCube(
+export function validateAndCanonicalize(
   stickers54: string | readonly string[],
   scheme?: ColorScheme | null,
-): MoveToken[] {
+): ValidatedCubeInput {
   const stickers = normalizeStickers(stickers54)
   const counts = new Map<string, number>()
   for (const char of stickers) counts.set(char, (counts.get(char) ?? 0) + 1)
@@ -865,28 +866,76 @@ export function solveCube(
   validateSchemeColors(resolvedScheme)
   const canonical = canonicalize(stickers, resolvedScheme)
   validateSolvable(canonical)
+  return { canonical, scheme: resolvedScheme }
+}
 
+export type BeginnerStageId =
+  | 'white-cross'
+  | 'first-corners'
+  | 'second-edges'
+  | 'yellow-cross'
+  | 'yellow-face'
+  | 'final-layer'
+
+export interface BeginnerStageSlice {
+  readonly id: BeginnerStageId
+  readonly moves: string[]
+}
+
+export { solveCross, solveFirstLayerCorners, solveMiddleLayer, bfsMacroSolve, isYellowCrossDone, isYellowFaceDone }
+
+export function solveBeginnerStaged(canonical: string): BeginnerStageSlice[] {
   if (canonical === SOLVED_STATE_STRING) return []
 
   const cube = new CubeEngine(canonical)
-  const output: string[] = []
+  const stages: BeginnerStageSlice[] = []
 
-  solveCross(cube, output)
-  solveFirstLayerCorners(cube, output)
-  solveMiddleLayer(cube, [], output)
+  const crossMoves: string[] = []
+  solveCross(cube, crossMoves)
+  if (crossMoves.length > 0) stages.push({ id: 'white-cross', moves: crossMoves })
+
+  const cornerMoves: string[] = []
+  solveFirstLayerCorners(cube, cornerMoves)
+  if (cornerMoves.length > 0) stages.push({ id: 'first-corners', moves: cornerMoves })
+
+  const middleMoves: string[] = []
+  solveMiddleLayer(cube, [], middleMoves)
+  if (middleMoves.length > 0) stages.push({ id: 'second-edges', moves: middleMoves })
 
   const crossLayerMoves = bfsMacroSolve(cube, isYellowCrossDone, YELLOW_CROSS_MACROS)
-  applyTokens(cube, crossLayerMoves, output)
+  const yellowCrossMoves: string[] = []
+  applyTokens(cube, crossLayerMoves, yellowCrossMoves)
+  if (yellowCrossMoves.length > 0) stages.push({ id: 'yellow-cross', moves: yellowCrossMoves })
 
   const faceMoves = bfsMacroSolve(cube, isYellowFaceDone, YELLOW_FACE_MACROS)
-  applyTokens(cube, faceMoves, output)
+  const yellowFaceMoves: string[] = []
+  applyTokens(cube, faceMoves, yellowFaceMoves)
+  if (yellowFaceMoves.length > 0) stages.push({ id: 'yellow-face', moves: yellowFaceMoves })
 
   const finalMoves = bfsMacroSolve(cube, (candidate) => candidate.isSolved(), PLL_MACROS)
-  applyTokens(cube, finalMoves, output)
+  const finalLayerMoves: string[] = []
+  applyTokens(cube, finalMoves, finalLayerMoves)
+  if (finalLayerMoves.length > 0) stages.push({ id: 'final-layer', moves: finalLayerMoves })
 
   if (!cube.isSolved()) {
     throw new SolveError('Bộ giải chưa đưa được khối về trạng thái đã giải.')
   }
 
-  return simplifyTokens(output)
+  return stages
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  API chính                                  */
+/* -------------------------------------------------------------------------- */
+
+export function solveCube(
+  stickers54: string | readonly string[],
+  scheme?: ColorScheme | null,
+): MoveToken[] {
+  const { canonical } = validateAndCanonicalize(stickers54, scheme)
+
+  if (canonical === SOLVED_STATE_STRING) return []
+
+  const stages = solveBeginnerStaged(canonical)
+  return simplifyTokens(stages.flatMap((stage) => stage.moves))
 }

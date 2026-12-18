@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Chuỗi minh hoạ ký hiệu",
   "englishName": "Notation demo",
   "notation": "R R' U U' F F' L L' D D' B B' R2",
+  "setupMoves": "R2 B B' D D' L L' F F' U U' R R'",
   "check": {
     "kind": "order",
     "value": 2

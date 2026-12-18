@@ -8,9 +8,9 @@
  *  - Hỗ trợ seed để tái lập kết quả (test, debug, chia sẻ scramble).
  */
 
-import type { BaseMove, Face } from './types.js';
-import { isValidNotation, parseMoves } from './notation.js';
-import { createSolvedCube, SOLVED_STATE_STRING } from './cubeEngine.js';
+import type { BaseMove, Face } from './types.ts';
+import { isValidNotation, parseMoves } from './notation.ts';
+import { createSolvedCube, SOLVED_STATE_STRING } from './cubeEngine.ts';
 
 export const DEFAULT_SCRAMBLE_LENGTH = 20;
 export const SCRAMBLE_FACES: readonly Face[] = ['U', 'D', 'L', 'R', 'F', 'B'];

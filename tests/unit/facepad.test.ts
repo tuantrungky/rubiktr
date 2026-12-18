@@ -47,18 +47,18 @@ function click(el: ReactElement<AnyProps>): void {
 }
 
 const EXPECTED_LABELS = [
-  'Xoay mặt U Trên U theo chiều kim đồng hồ',
-  "Xoay mặt U Trên U' ngược chiều kim đồng hồ",
-  'Xoay mặt D Dưới D theo chiều kim đồng hồ',
-  "Xoay mặt D Dưới D' ngược chiều kim đồng hồ",
-  'Xoay mặt L Trái L theo chiều kim đồng hồ',
-  "Xoay mặt L Trái L' ngược chiều kim đồng hồ",
-  'Xoay mặt R Phải R theo chiều kim đồng hồ',
-  "Xoay mặt R Phải R' ngược chiều kim đồng hồ",
-  'Xoay mặt F Trước F theo chiều kim đồng hồ',
-  "Xoay mặt F Trước F' ngược chiều kim đồng hồ",
-  'Xoay mặt B Sau B theo chiều kim đồng hồ',
-  "Xoay mặt B Sau B' ngược chiều kim đồng hồ",
+  'Xoay mặt U Trên theo chiều kim đồng hồ',
+  "Xoay mặt U' Trên ngược chiều kim đồng hồ",
+  'Xoay mặt D Dưới theo chiều kim đồng hồ',
+  "Xoay mặt D' Dưới ngược chiều kim đồng hồ",
+  'Xoay mặt L Trái theo chiều kim đồng hồ',
+  "Xoay mặt L' Trái ngược chiều kim đồng hồ",
+  'Xoay mặt R Phải theo chiều kim đồng hồ',
+  "Xoay mặt R' Phải ngược chiều kim đồng hồ",
+  'Xoay mặt F Trước theo chiều kim đồng hồ',
+  "Xoay mặt F' Trước ngược chiều kim đồng hồ",
+  'Xoay mặt B Sau theo chiều kim đồng hồ',
+  "Xoay mặt B' Sau ngược chiều kim đồng hồ",
 ];
 
 describe('FACE_MOVE_TOKENS', () => {
@@ -158,7 +158,7 @@ describe('FacePad render', () => {
     });
 
     const html = renderToStaticMarkup(createElement(FacePad, { onFaceMove: vi.fn() }));
-    for (const name of ['U Trên', 'D Dưới', 'L Trái', 'R Phải', 'F Trước', 'B Sau']) {
+    for (const name of ['Trên', 'Dưới', 'Trái', 'Phải', 'Trước', 'Sau']) {
       expect(html).toContain(name);
     }
     expect(html).toContain('↻');

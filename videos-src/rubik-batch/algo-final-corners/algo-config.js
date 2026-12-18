@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Xoay góc cuối R' D' R D",
   "englishName": "Corner twist",
   "notation": "R' D' R D",
+  "setupMoves": "R' D' R D",
   "check": {
     "kind": "order",
     "value": 6

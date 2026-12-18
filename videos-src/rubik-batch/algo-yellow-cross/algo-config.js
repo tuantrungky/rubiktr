@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Tạo chữ thập vàng",
   "englishName": "Yellow cross (line)",
   "notation": "F R U R' U' F'",
+  "setupMoves": "F U R U' R' F'",
   "check": {
     "kind": "yellowCross"
   },

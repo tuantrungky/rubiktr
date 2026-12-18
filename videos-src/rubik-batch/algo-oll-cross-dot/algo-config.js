@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Chữ thập vàng — thế chấm",
   "englishName": "OLL cross dot case",
   "notation": "F R U R' U' F' f R U R' U' f'",
+  "setupMoves": "f U R U' R' f' F U R U' R' F'",
   "check": {
     "kind": "yellowCross"
   },

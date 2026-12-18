@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Rẽ trái tầng 2",
   "englishName": "Second layer left insert",
   "notation": "U' L' U L U F U' F'",
+  "setupMoves": "F U F' U' L' U' L U",
   "check": {
     "kind": "firstTwoLayers"
   },

@@ -8,6 +8,13 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isValidNotation } from '../shared/notation.ts';
 import { computeStats } from '../shared/stats.ts';
+import {
+  DEFAULT_PLANS,
+  solveMultiPlan,
+  SolveError,
+  type ColorScheme,
+  type PlanKind,
+} from '../src/solver/multiplan.ts';
 import { DEFAULT_STATE, type Solve, type SolveStatus, type Store } from './db.ts';
 
 const MAX_BODY_BYTES = 1_000_000;
@@ -396,6 +403,47 @@ async function dispatch(req: IncomingMessage, url: URL, store: Store): Promise<R
       }
       store.setStateValue(key, body.value);
       return { status: 200, body: { key, value: body.value } };
+    }
+
+    case 'POST /api/solve/multiplan': {
+      const body = await readJson(req);
+      const scramble = typeof body.scramble === 'string' ? body.scramble.trim() : undefined;
+      const state = typeof body.state === 'string' ? body.state.trim() : undefined;
+      if (!scramble && !state) {
+        fail('Cần gửi scramble hoặc state (54 ký tự màu) để tìm lời giải.');
+      }
+      if (scramble && !isValidNotation(scramble)) {
+        fail('Scramble không hợp lệ.');
+      }
+
+      let plans: PlanKind[] | undefined;
+      if (body.plans !== undefined) {
+        if (!Array.isArray(body.plans)) fail('plans phải là mảng.');
+        const allowed = new Set<PlanKind>(DEFAULT_PLANS);
+        plans = body.plans.map((item) => {
+          if (typeof item !== 'string' || !allowed.has(item as PlanKind)) {
+            fail('Tên phương án giải không hợp lệ.');
+          }
+          return item as PlanKind;
+        });
+      }
+
+      let timeBudgetMs: number | undefined;
+      if (body.timeBudgetMs !== undefined) {
+        const raw = parsePositiveInt(body.timeBudgetMs, 'timeBudgetMs không hợp lệ.', 10_000);
+        timeBudgetMs = Math.max(100, raw);
+      }
+
+      const colorScheme = (body.colorScheme ?? null) as ColorScheme | null;
+      try {
+        const result = solveMultiPlan({ scramble, state, colorScheme, plans, timeBudgetMs });
+        return { status: 200, body: result };
+      } catch (error) {
+        if (error instanceof SolveError) {
+          throw new ApiError(400, error.message, 'INVALID_CUBE_STATE');
+        }
+        throw error;
+      }
     }
 
     default:

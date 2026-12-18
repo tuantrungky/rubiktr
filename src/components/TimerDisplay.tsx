@@ -258,15 +258,17 @@ export default function TimerDisplay({
         type="button"
         className={`timer-button timer-${phase}`}
         disabled={isTimerButtonDisabled(phase, disabled)}
-        aria-label="Đồng hồ bấm giờ. Giữ 0.3 giây rồi thả để bắt đầu, chạm để dừng."
+        aria-label={`Đồng hồ bấm giờ ${formatTimeMs(elapsed)} ${HINTS[phase]}`}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
       >
         <span className="timer-value" aria-live="off">
           {formatTimeMs(elapsed)}
+        </span>{' '}
+        <span className="timer-hint">
+          {HINTS[phase]}
         </span>
-        <span className="timer-hint">{HINTS[phase]}</span>
       </button>
     </div>
   )

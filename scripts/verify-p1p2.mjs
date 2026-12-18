@@ -87,7 +87,7 @@ await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
 await page.getByRole('heading', { name: 'Các lượt giải của bạn' }).waitFor()
 routeTexts.history = await bodyText()
 await page.getByRole('button', { name: 'Trang chủ', exact: true }).click()
-await page.getByRole('button', { name: 'Chơi tự do', exact: true }).click()
+await page.locator('.hero-actions').getByRole('button', { name: 'Tự do', exact: true }).click()
 await page.locator('.cube-viewport canvas').waitFor()
 routeTexts.freeplay = await bodyText()
 for (const [route, text] of Object.entries(routeTexts)) {
@@ -99,7 +99,7 @@ await page.getByRole('button', { name: 'Học', exact: true }).click()
 await page.locator('.lesson-grid .lesson-card').first().waitFor()
 check('curriculum có 16 bài', (await page.locator('.lesson-grid .lesson-card').count()) === 16)
 check('bài mặc định basic-1', (await page.locator('.lesson-card.active .lesson-card-title').innerText()).includes('Làm quen'))
-const activeStepBefore = Number((await page.locator('.lesson-step-tab.active').innerText()).replace(/\D+/g, ''))
+const activeStepBefore = Number(((await page.locator('.lesson-step-tab.active').innerText()).match(/Bước\s+(\d+)/)?.[1]) ?? '1')
 await page.getByRole('button', { name: 'Bước tiếp', exact: true }).click()
 await page.waitForTimeout(500)
 const expectedStep = activeStepBefore + 1
@@ -109,7 +109,7 @@ await page.reload()
 await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.getByRole('button', { name: 'Học', exact: true }).click()
 await page.locator('.lesson-step-tab.active').waitFor()
-check(`reload khôi phục bước ${expectedStep}`, (await page.locator('.lesson-step-tab.active').innerText()).trim() === `Bước ${expectedStep}`)
+check(`reload khôi phục bước ${expectedStep}`, (await page.locator('.lesson-step-tab.active').innerText()).trim().startsWith(`Bước ${expectedStep}`))
 
 // Play / Pause / Lùi bước
 const summary = () => page.locator('.step-summary span').last().innerText()
@@ -160,7 +160,7 @@ await page.reload()
 await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.getByRole('button', { name: 'Học', exact: true }).click()
 await page.locator('.lesson-step-tab.active').waitFor()
-check('resume basic-5 saved=2 -> Bước 2', (await page.locator('.lesson-step-tab.active').innerText()).trim() === 'Bước 2')
+check('resume basic-5 saved=2 -> Bước 2', (await page.locator('.lesson-step-tab.active').innerText()).trim().startsWith('Bước 2'))
 check('resume basic-5 hiện 6 algorithm chips', (await page.locator('.move-chip').count()) === 6)
 
 // --- Bước 8: Bấm giờ luôn có scramble 20 bước, lưu scramble 20 token ---
@@ -341,7 +341,7 @@ for (const [width, height] of [[360, 800], [375, 812]]) {
   const mobile = await context.newPage()
   await mobile.setViewportSize({ width, height })
   await mobile.goto(BASE + '/')
-  await mobile.getByRole('button', { name: 'Luyện tập', exact: true }).click()
+  await mobile.locator('.app-nav').getByRole('button', { name: 'Bấm giờ', exact: true }).click()
   await mobile.locator('.cube-viewport canvas').waitFor()
   await mobile.waitForTimeout(500)
   const metrics = await mobile.evaluate(() => {
@@ -369,12 +369,12 @@ for (const [width, height] of [[360, 800], [375, 812]]) {
   check(`${width}x${height} khối 3D trong màn`, metrics.viewportTop >= 0 && metrics.viewportTop < metrics.innerHeight && metrics.viewportHeight >= 240, JSON.stringify(metrics))
   check(`${width}x${height} bottom nav sát đáy`, Math.abs(metrics.navBottom - metrics.innerHeight) <= 2, JSON.stringify(metrics))
 
-  await mobile.getByRole('button', { name: 'Học', exact: true }).click()
+  await mobile.locator('.app-nav').getByRole('button', { name: 'Học', exact: true }).click()
   await mobile.getByRole('button', { name: /📖 Từ điển thuật ngữ/ }).click()
   const glossaryBox = await mobile.getByRole('dialog', { name: 'Từ điển thuật ngữ Rubik' }).boundingBox()
   check(`${width}x${height} glossary không tràn`, !!glossaryBox && glossaryBox.x >= 0 && glossaryBox.y >= 0 && glossaryBox.x + glossaryBox.width <= width + 1 && glossaryBox.y + glossaryBox.height <= height + 1, JSON.stringify(glossaryBox))
 
-  await mobile.getByRole('button', { name: 'Lịch sử', exact: true }).click()
+  await mobile.locator('.app-nav').getByRole('button', { name: 'Lịch sử', exact: true }).click()
   await mobile.getByRole('heading', { name: 'Các lượt giải của bạn' }).waitFor()
   await mobile.locator('.history-table tbody tr').first().waitFor()
   const card = await mobile.evaluate(() => {

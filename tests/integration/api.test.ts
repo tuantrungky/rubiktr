@@ -147,3 +147,73 @@ describe('PATCH/DELETE /api/solves/:id', () => {
     expect((await patchSolve(solve.id, { status: 'ok' })).status).toBe(404);
   });
 });
+
+describe('GET/PUT /api/state (theme, keymap, free_solve_view)', () => {
+  it('lưu và đọc lại theme, keymap và free_solve_view', async () => {
+    const putTheme = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'theme', value: 'neon' }),
+    });
+    expect(putTheme.status).toBe(200);
+
+    const putView = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'free_solve_view', value: '2d' }),
+    });
+    expect(putView.status).toBe(200);
+
+    const customKeymap = { U: 'q', "U'": 'q', D: 'e', "D'": 'e', L: 'a', "L'": 'a', R: 'd', "R'": 'd', F: 's', "F'": 's', B: 'f', "B'": 'f' };
+    const putKeymap = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'keymap', value: customKeymap }),
+    });
+    expect(putKeymap.status).toBe(200);
+
+    const res = await fetch(`${base}/api/state`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { values: Record<string, unknown> };
+    expect(body.values.theme).toBe('neon');
+    expect(body.values.free_solve_view).toBe('2d');
+    expect(body.values.keymap).toEqual(customKeymap);
+  });
+});
+
+describe('POST /api/solve/multiplan', () => {
+  it('giải scramble hợp lệ và trả về đủ 4 phương án', async () => {
+    const res = await fetch(`${base}/api/solve/multiplan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scramble: "R U R' U' F2 L D'" }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      state: string;
+      plans: Array<{ kind: string; moves: string[]; length: number }>;
+    };
+    expect(body.state).toHaveLength(54);
+    expect(body.plans.map((p) => p.kind)).toEqual(['lesson', 'easy', 'fast', 'impossible']);
+    for (const plan of body.plans) {
+      expect(plan.length).toBe(plan.moves.length);
+      expect(plan.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('trả 400 với scramble rỗng/sai hoặc state bất hợp lệ', async () => {
+    const badScramble = await fetch(`${base}/api/solve/multiplan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scramble: 'khong hop le' }),
+    });
+    expect(badScramble.status).toBe(400);
+
+    const badState = await fetch(`${base}/api/solve/multiplan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ state: 'UUUU' }),
+    });
+    expect(badState.status).toBe(400);
+  });
+});

@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Tay phải (Right Trigger)",
   "englishName": "Right trigger",
   "notation": "R U R' U'",
+  "setupMoves": "R U R' U'",
   "check": {
     "kind": "order",
     "value": 6

@@ -9,21 +9,6 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
-    <script>
-      // Gắn theme trước lần vẽ đầu (không nháy sáng) — cùng key với App.tsx.
-      (function () {
-        try {
-          var theme = localStorage.getItem('rubik-theme')
-          if (theme !== 'dark' && theme !== 'neon') theme = 'light'
-          document.documentElement.setAttribute('data-theme', theme)
-          document
-            .querySelector('meta[name="theme-color"]')
-            .setAttribute('content', theme === 'dark' ? '#111827' : theme === 'neon' ? '#070A16' : '#ffffff')
-        } catch (error) {
-          document.documentElement.setAttribute('data-theme', 'light')
-        }
-      })()
-    </script>
     <title>Rubik Trainer - Học giải Rubik 3x3</title>
   </head>
   <body>

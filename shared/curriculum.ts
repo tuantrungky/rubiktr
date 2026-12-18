@@ -21,8 +21,8 @@ import type {
   Lesson,
   LessonStep,
   Stage,
-} from './types.js';
-import { invertAlgorithm, parseMoves } from './notation.js';
+} from './types.ts';
+import { invertAlgorithm, parseMoves } from './notation.ts';
 
 /**
  * Step có thêm gợi ý kiểm tra `hint` và thế mở bài `setup` (field tuỳ chọn, bổ
@@ -193,8 +193,8 @@ export const ALGORITHMS: readonly Algorithm[] = [
     setupMoves: inverseSetup("f R U R' U' f'"),
     expectedCheck: check.yellowCross,
     order: 6,
-    fingerTrick: 'Xoay rộng f bằng cả hai lớp, đặt chữ L ở góc 9 giờ.',
-    description: "Biến thế chữ L (góc 9 giờ) thành chữ thập vàng. Dùng xoay rộng f thay vì F + S. Phân rã: f mở rộng → R U R' U' → f' đóng lại.",
+    fingerTrick: 'Xoay rộng f bằng cả hai lớp, đặt chữ L ở khoảng 3–6 giờ (trước–phải).',
+    description: "Biến thế chữ L (khoảng 3–6 giờ, góc trước–phải) thành chữ thập vàng. Dùng xoay rộng f thay vì F + S. Phân rã: f mở rộng → R U R' U' → f' đóng lại.",
     lessonIds: ['adv-3-oll-2look'],
     difficulty: 2,
     tags: ['oll', 'cross', 'wide'],
@@ -284,7 +284,7 @@ export const ALGORITHMS: readonly Algorithm[] = [
     expectedCheck: check.yellowFace,
     order: 3,
     fingerTrick: 'D và D\' bằng ngón áp út, giữ tay phải liên tục.',
-    description: "Định hướng bốn góc khi hai cặp ô vàng tạo hình chữ U. Phân rã: D đưa góc xuống → R' U2 R → D' trả góc lên → R' U2 R' kết thúc.",
+    description: "Định hướng hai góc trước khi hai góc sau đã vàng tạo hình chữ U (đèn pha phía trước). Phân rã: R2 D đưa góc xuống → R' U2 R → D' trả góc lên → R' U2 R' kết thúc.",
     lessonIds: ['adv-3-oll-2look'],
     difficulty: 3,
     tags: ['oll', 'u'],
@@ -590,7 +590,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-1-case-demo',
         title: 'Case: chuỗi minh hoạ bậc 2',
-        body: "Mục tiêu: thấy chuỗi 14 nước của bài có bậc 2. Thế mở bài: khối đã bị chính chuỗi minh hoạ làm lệch. Cách làm: 1) Chạy lại đúng chuỗi R R' U U' F F' L L' D D' B B' R2 một lần nữa. Kiểm tra: khối về solved như lúc đầu.",
+        body: "Mục tiêu: thấy chuỗi 13 nước của bài có bậc 2. Thế mở bài: khối đã bị chính chuỗi minh hoạ làm lệch. Cách làm: 1) Chạy lại đúng chuỗi R R' U U' F F' L L' D D' B B' R2 một lần nữa. Kiểm tra: khối về solved như lúc đầu.",
         hint: "Lặp chuỗi lần thứ hai thì khối về như cũ.",
         setup: inverseSetup("R R' U U' F F' L L' D D' B B' R2"),
         moves: "R R' U U' F F' L L' D D' B B' R2",
@@ -644,14 +644,14 @@ export const LESSONS: readonly CurriculumLesson[] = [
         title: 'Bông hoa cúc',
         body: "Mục tiêu: đưa 4 cạnh trắng lên quanh tâm vàng. Cách làm: 1) Giữ mặt vàng ở trên (mặt U). 2) Tìm một cạnh trắng ở bất kỳ đâu. 3) Xoay để mặt trắng của cạnh hướng lên trên và cạnh nằm cạnh tâm vàng. 4) Làm đủ 4 cạnh. Kiểm tra: mặt trên có 4 cánh trắng quanh tâm vàng, giống bông hoa cúc.",
         hint: "Con đếm được đủ 4 cánh trắng hướng lên.",
-        setup: "U L U' F",
+        setup: 'L2 R2 F2 B2',
         tip: 'Cứ để tâm vàng ở trên cho dễ nhìn; chưa cần quan tâm màu hông.',
       },
       {
         id: 'basic-2-step-2',
         title: 'Lật cạnh bị ngược',
-        body: "Mục tiêu: lật một cạnh trắng bị ngược lên đúng hướng. Cách làm: 1) Tìm cạnh trắng nằm ở tầng giữa nhưng mặt trắng hướng ra hông. 2) Đưa cạnh đó về mặt trước (mặt F). 3) Chạy F' U L' U' để lật cạnh lên quanh tâm vàng. Kiểm tra: cạnh trắng đã hướng lên trên và nằm cạnh tâm vàng.",
-        hint: "Mặt trắng của cạnh nhìn thấy rõ ở mặt trên.",
+        body: "Mục tiêu: lật cạnh trắng bị ngược xuống đúng chữ thập trắng ở mặt D. Cách làm: 1) Tìm cạnh trắng bị lật, mặt trắng hướng ra hông. 2) Đưa cạnh đó về mặt trước (mặt F). 3) Chạy F' U L' U' để hạ cạnh xuống đúng hướng. Kiểm tra: cạnh trắng nằm trong chữ thập ở mặt D, màu hông khớp tâm.",
+        hint: "Mặt trắng của cạnh hướng xuống mặt D, khớp tâm bên cạnh.",
         algorithmId: 'algo-cross-flip',
         tip: 'Chậm mà chắc: xoay đúng chiều quan trọng hơn xoay nhanh.',
       },
@@ -666,15 +666,15 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-2-case-flip',
         title: 'Case: cạnh trắng bị lật',
-        body: "Mục tiêu: lật một cạnh trắng bị ngược ở tầng giữa. Thế mở bài: cạnh trắng nằm ở tầng giữa, mặt trắng hướng ra hông (U L U' F). Cách làm: 1) Đưa cạnh về mặt trước (mặt F). 2) Chạy F' U L' U' để lật cạnh lên. Kiểm tra: chữ thập trắng đủ 4 cánh và màu hông khớp tâm.",
-        hint: "Cạnh trắng hướng lên quanh tâm vàng.",
+        body: "Mục tiêu: lật một cạnh trắng bị ngược ở tầng giữa xuống đúng chữ thập trắng ở mặt D. Thế mở bài: cạnh trắng nằm ở tầng giữa, mặt trắng hướng ra hông (U L U' F). Cách làm: 1) Đưa cạnh về mặt trước (mặt F). 2) Chạy F' U L' U' để hạ cạnh xuống đúng chữ thập trắng ở mặt D. Kiểm tra: chữ thập trắng đủ 4 cánh ở mặt D và màu hông khớp tâm.",
+        hint: "Mặt trắng của cạnh hướng xuống mặt D, đủ 4 cánh chữ thập trắng đúng màu.",
         setup: "U L U' F",
         moves: "F' U L' U'",
       },
       {
         id: 'basic-2-case-land',
         title: 'Case: hạ cánh sai chỗ (bước 180°)',
-        body: "Mục tiêu: đưa4 cánh trắng xuống mặt D bằng bước 180°. Thế mở bài: các cạnh trắng chưa xuống đúng chỗ (L2 B2 R2 F2). Cách làm: 1) Căn màu hông của cạnh với tâm. 2) Chạy F2 R2 B2 L2 để hạ cánh. Kiểm tra: mặt D có dấu cộng trắng, 4 màu hông đúng tâm.",
+        body: "Mục tiêu: đưa 4 cánh trắng xuống mặt D bằng bước 180°. Thế mở bài: các cạnh trắng chưa xuống đúng chỗ (L2 B2 R2 F2). Cách làm: 1) Căn màu hông của cạnh với tâm. 2) Chạy F2 R2 B2 L2 để hạ cánh. Kiểm tra: mặt D có dấu cộng trắng, 4 màu hông đúng tâm.",
         hint: "4 cạnh trắng nằm trên mặt D đúng màu.",
         setup: 'L2 B2 R2 F2',
         moves: 'F2 R2 B2 L2',
@@ -769,8 +769,8 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-3-case-slot',
         title: 'Case: góc chưa vào đúng nhà',
-        body: "Mục tiêu: đưa một góc trắng ở tầng trên xuống đúng khe. Thế mở bài: góc trắng đã nằm ngay trên khe đích (R U R'). Cách làm: 1) Chạy R U' R'. Kiểm tra: góc nằm trong khe tầng 1, hai tầng dưới khớp màu.",
-        hint: "Góc vào khe chỉ với3 bước R U' R'.",
+        body: "Mục tiêu: đưa một góc trắng ở tầng trên xuống đúng khe. Thế mở bài: góc trắng ở tầng trên tại vị trí trước–trái (UFL), sẵn sàng kéo về khe trước–phải (R U R'). Cách làm: 1) Chạy R U' R' để mở khe phải, đưa góc qua và hạ xuống. Kiểm tra: góc nằm trong khe tầng 1, hai tầng dưới khớp màu.",
+        hint: "Góc vào khe chỉ với 3 bước R U' R'.",
         setup: "R U R'",
         moves: "R U' R'",
       },
@@ -910,7 +910,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-5-step-2',
         title: 'Đặt hình đúng hướng',
-        body: "Mục tiêu: đặt hình đúng hướng rồi tạo chữ thập vàng. Cách làm: 1) Chữ L: đặt ở góc 9 giờ. 2) Thanh ngang: đặt nằm ngang. 3) Chấm: chạy công thức một lần để thành chữ L rồi làm tiếp. 4) Chạy F R U R' U' F'. Kiểm tra: 4 cạnh vàng hướng lên thành dấu cộng.",
+        body: "Mục tiêu: đặt hình đúng hướng rồi tạo chữ thập vàng. Cách làm: 1) Thanh ngang: đặt nằm ngang (9–3 giờ) rồi chạy F R U R' U' F' để tạo chữ thập vàng. 2) Chữ L: đặt ở góc 9–12 giờ (sau–trái) nếu chạy F R U R' U' F' (ra thanh ngang rồi chạy thêm lần nữa), hoặc đặt ở khoảng 3–6 giờ (trước–phải) nếu dùng công thức rộng f R U R' U' f' (ra thẳng chữ thập). 3) Chấm: chạy F R U R' U' F' một lần để thành chữ L rồi làm tiếp. Kiểm tra: 4 cạnh vàng hướng lên thành dấu cộng.",
         hint: "Mặt trên có dấu cộng vàng, hai tầng dưới vẫn nguyên.",
         algorithmId: 'algo-yellow-cross',
         tip: 'Công thức này giữ nguyên hai tầng dưới, nên cứ yên tâm chạy.',
@@ -932,8 +932,8 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-5-case-l',
         title: 'Case: chữ thập vàng — thế chữ L',
-        body: "Mục tiêu: biến thế chữ L thành chữ thập vàng. Thế mở bài: 2 cạnh vàng kề nhau, chưa có chữ thập (f U R U' R' f'). Cách làm: 1) Đặt chữ L ở góc9 giờ. 2) Chạy f R U R' U' f'. Kiểm tra: chữ L thành thanh ngang rồi thành chữ thập.",
-        hint: "Đặt chữ L góc 9 giờ rồi chạy công thức rộng f.",
+        body: "Mục tiêu: biến thế chữ L thành chữ thập vàng. Thế mở bài: 2 cạnh vàng kề nhau, chưa có chữ thập (f U R U' R' f'). Cách làm: 1) Đặt chữ L ở khoảng 3–6 giờ (trước–phải). 2) Chạy f R U R' U' f'. Kiểm tra: chữ L thành chữ thập vàng ngay, hai tầng dưới nguyên.",
+        hint: "Đặt chữ L ở khoảng 3–6 giờ (trước–phải) rồi chạy công thức rộng f.",
         setup: "f U R U' R' f'",
         moves: "f R U R' U' f'",
       },
@@ -947,7 +947,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       },
     ],
     tips: [
-      'Luôn đặt Chữ L ở góc 9 giờ trước khi chạy công thức.',
+      'Luôn đặt Chữ L ở khoảng 3–6 giờ (trước–phải) trước khi chạy công thức rộng f.',
       'Nếu công thức làm mất chữ thập, kiểm tra lại hướng đặt hình.',
       'Chữ thập vàng chỉ nói về 4 cạnh, không nói về 4 góc.',
     ],
@@ -961,10 +961,10 @@ export const LESSONS: readonly CurriculumLesson[] = [
       },
       {
         id: 'basic-5-quiz-2',
-        question: 'Chữ L nên đặt ở hướng nào?',
-        options: ['Góc 12 giờ', 'Góc 9 giờ', 'Nằm ngang', 'Không cần đặt'],
+        question: "Khi dùng công thức rộng f R U R' U' f', Chữ L nên đặt ở hướng nào?",
+        options: ['Góc 12 giờ', 'Khoảng 3–6 giờ (trước–phải)', 'Nằm ngang', 'Không cần đặt'],
         correctIndex: 1,
-        explanation: "Đáp án đúng: Góc 9 giờ. Đặt chữ L ở hướng này để công thức biến nó thành thanh ngang. Loại 'Góc 12 giờ' vì đặt sai hướng sẽ ra hình khác. Loại 'Nằm ngang' vì đó là hướng của thanh ngang, không phải chữ L. Loại 'Không cần đặt' vì hướng đặt quyết định kết quả.",
+        explanation: "Đáp án đúng: Khoảng 3–6 giờ (trước–phải). Đặt chữ L ở hướng này để công thức rộng f biến nó thành chữ thập vàng. Loại 'Góc 12 giờ' vì đặt sai hướng sẽ ra hình khác. Loại 'Nằm ngang' vì đó là hướng của thanh ngang, không phải chữ L. Loại 'Không cần đặt' vì hướng đặt quyết định kết quả.",
       },
     ],
     algorithmIds: ['algo-yellow-cross'],
@@ -987,7 +987,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-6-step-1',
         title: 'Xếp cạnh vàng',
-        body: "Mục tiêu: xếp 4 cạnh vàng khớp màu hông. Cách làm: 1) Tìm một cạnh vàng đã khớp tâm bên cạnh. 2) Giữ cạnh đó ở phía sau. 3) Chạy Sune R U R' U R U2 R'. 4) Xoay U để kiểm tra, lặp nếu cần. Kiểm tra: 4 màu hông của 4 cạnh vàng khớp 4 tâm.",
+        body: "Mục tiêu: xếp 4 cạnh vàng khớp màu hông. Cách làm: 1) Tìm một cạnh vàng đã khớp tâm bên cạnh. 2) Giữ cạnh đó ở phía trước (mặt F). 3) Chạy Sune R U R' U R U2 R'. 4) Xoay U để kiểm tra, lặp nếu cần. Kiểm tra: 4 màu hông của 4 cạnh vàng khớp 4 tâm.",
         hint: "Cả 4 cạnh vàng đứng đúng màu với tâm bên cạnh.",
         algorithmId: 'algo-sune',
         tip: 'Sune là công thức rất quan trọng, sẽ gặp lại ở 2-Look OLL.',
@@ -995,7 +995,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-6-step-2',
         title: 'Đưa góc về đúng nhà',
-        body: "Mục tiêu: đưa 4 góc vàng về đúng nhà. Cách làm: 1) Tìm một góc đã đúng vị trí (3 màu khớp 3 mặt). 2) Đặt góc đó ở sau–phải. 3) Chạy Niklas U R U' L' U R' U' L — công thức đổi vị trí 3 góc tầng cuối. 4) Nếu chưa đủ, làm lại một lần. Kiểm tra: 4 góc nằm đúng khe, chưa cần vàng hướng lên.",
+        body: "Mục tiêu: đưa 4 góc vàng về đúng nhà. Cách làm: 1) Tìm một góc đã đúng vị trí (3 màu khớp 3 mặt). 2) Đặt góc đó ở trước–phải (UFR). 3) Chạy Niklas U R U' L' U R' U' L — công thức đổi vị trí 3 góc tầng cuối. 4) Nếu chưa đủ, làm lại một lần. Kiểm tra: 4 góc nằm đúng khe, chưa cần vàng hướng lên.",
         hint: "Mỗi góc đúng khe dù mặt vàng có thể chưa hướng lên.",
         algorithmId: 'algo-niklas',
         tip: 'Bước này chỉ cần đúng vị trí, chưa cần mặt vàng hướng lên.',
@@ -1017,7 +1017,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-6-case-niklas',
         title: 'Case: 3 góc vàng bị đổi vị trí (Niklas)',
-        body: "Mục tiêu: đưa 3 góc vàng về đúng nhà. Thế mở bài: 3 góc bị đổi vị trí, 1 góc đã đúng (U R U' L' U R' U' L). Cách làm: 1) Đặt góc đúng ở sau–phải. 2) Chạy Niklas U R U' L' U R' U' L đủ 2 lần (cộng 1 lần setup = bậc 3). Kiểm tra: 4 góc đúng khe, hai tầng dưới nguyên.",
+        body: "Mục tiêu: đưa 3 góc vàng về đúng nhà. Thế mở bài: 3 góc bị đổi vị trí, 1 góc đã đúng (U R U' L' U R' U' L). Cách làm: 1) Đặt góc đúng ở trước–phải (UFR). 2) Chạy Niklas U R U' L' U R' U' L đủ 2 lần (cộng 1 lần setup = bậc 3). Kiểm tra: 4 góc đúng khe, hai tầng dưới nguyên.",
         hint: "Niklas lặp đúng bậc 3 thì 4 góc về đúng nhà.",
         setup: "U R U' L' U R' U' L",
         moves: "U R U' L' U R' U' L U R U' L' U R' U' L",
@@ -1076,7 +1076,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
         title: 'Giữ vàng ở trên',
         body: "Mục tiêu: đưa góc sai hướng đầu tiên vào vị trí trước–phải. Cách làm: 1) Giữ mặt vàng ở trên (mặt U). 2) Tìm góc chưa có vàng hướng lên. 3) Xoay U đưa góc đó về trước–phải (vị trí UFR). Kiểm tra: góc sai nằm ngay trước–phải.",
         hint: "Góc sai nằm ở vị trí trước–phải, sẵn sàng lật.",
-        setup: "R' D' R D",
+        setup: "R' U2 R U R' U R L U2 L' U' L U' L'",
       },
       {
         id: 'basic-7-step-2',
@@ -1096,16 +1096,16 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'basic-7-case-twist',
         title: 'Case: góc cuối bị twist (R\' D\' R D)',
-        body: "Mục tiêu: lật góc vàng bằng R' D' R D. Thế mở bài: 1 góc vàng bị lật sai hướng (R' D' R D). Cách làm: 1) Chạy R' D' R D đủ 5 lần (cộng 1 lần setup = đúng bậc 6). Kiểm tra: khối về solved, cả6 mặt đồng màu.",
+        body: "Mục tiêu: lật góc vàng bằng chu kỳ R' D' R D. Thế mở bài: khối đã bị 1 lần R' D' R D làm lệch góc trước–phải (UFR) và hàng đáy (R' D' R D). Cách làm: 1) Chạy R' D' R D đủ 5 lần (cộng 1 lần setup = đúng bậc 6). Kiểm tra: khối về solved, cả 6 mặt đồng màu.",
         hint: "Lật xong góc thì chạy đủ chu kỳ bậc 6 để khối về.",
         setup: "R' D' R D",
         moves: "R' D' R D R' D' R D R' D' R D R' D' R D R' D' R D",
       },
       {
         id: 'basic-7-case-ua',
-        title: 'Case: đổi vị trí 3 góc bằng U-Perm',
-        body: "Mục tiêu: hoán vị 3 góc tầng cuối mà giữ nguyên OLL. Thế mở bài: 3 góc sai vị trí, mặt vàng vẫn hướng lên (R2 U R U R' U' R' U' R' U R'). Cách làm: 1) Chạy R U' R U R U R U' R' U' R2. Kiểm tra: 4 góc đúng vị trí, mặt vàng giữ nguyên.",
-        hint: "U-Perm giữ nguyên mặt vàng, chỉ đổi3 góc.",
+        title: 'Case: đổi vị trí 3 cạnh bằng U-Perm',
+        body: "Mục tiêu: hoán vị 3 cạnh tầng cuối mà giữ nguyên OLL. Thế mở bài: 3 cạnh sai vị trí, mặt vàng vẫn hướng lên (R2 U R U R' U' R' U' R' U R'). Cách làm: 1) Chạy R U' R U R U R U' R' U' R2. Kiểm tra: 4 cạnh đúng vị trí, 4 góc và mặt vàng giữ nguyên.",
+        hint: "U-Perm giữ nguyên mặt vàng và 4 góc, chỉ đổi 3 cạnh.",
         setup: "R2 U R U R' U' R' U' R' U R'",
         moves: "R U' R U R U R U' R' U' R2",
       },
@@ -1634,8 +1634,8 @@ export const LESSONS: readonly CurriculumLesson[] = [
       {
         id: 'adv-3-step-2',
         title: 'Bước 1 — Hai thế còn lại',
-        body: "Mục tiêu: dùng đúng công thức cho chữ L và Chấm. Cách làm: 1) Chữ L đặt góc 9 giờ. 2) Chữ L chạy f R U R' U' f'. 3) Chấm chạy công thức thanh ngang rồi công thức chữ L. Kiểm tra: không dùng nhầm công thức thanh ngang cho chữ L.",
-        hint: "Chữ L biến thành thanh ngang chỉ sau một công thức.",
+        body: "Mục tiêu: dùng đúng công thức cho chữ L và Chấm. Cách làm: 1) Chữ L đặt ở khoảng 3–6 giờ (trước–phải). 2) Chữ L chạy f R U R' U' f' để ra thẳng chữ thập vàng. 3) Chấm chạy công thức thanh ngang (F R U R' U' F') rồi công thức chữ L (f R U R' U' f'). Kiểm tra: không dùng nhầm công thức thanh ngang cho chữ L.",
+        hint: "Chữ L đặt ở 3–6 giờ biến thành chữ thập vàng chỉ sau một công thức f R U R' U' f'.",
         algorithmId: 'algo-oll-cross-l',
       },
       {
@@ -1838,10 +1838,11 @@ export function getStepDemo(lesson: Lesson, stepIndex: number): StepDemo {
   if (!step) return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false };
   const stepSetup = (step as CurriculumStep).setup ?? '';
   if (step.moves?.trim()) {
+    const algo = step.algorithmId ? (getAlgorithmById(step.algorithmId) ?? null) : null;
     return {
       notation: step.moves,
-      setupMoves: stepSetup,
-      algorithm: step.algorithmId ? (getAlgorithmById(step.algorithmId) ?? null) : null,
+      setupMoves: stepSetup || algo?.setupMoves || '',
+      algorithm: algo,
       hasExplicitMoves: parseMoves(step.moves).length > 0,
     };
   }

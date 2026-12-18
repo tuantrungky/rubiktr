@@ -27,8 +27,8 @@ import type {
   Move,
   StickerColor,
   Vec3,
-} from './types.js';
-import { invertAlgorithm, parseMoves } from './notation.js';
+} from './types.ts';
+import { invertAlgorithm, parseMoves } from './notation.ts';
 
 /* -------------------------------------------------------------------------- */
 /*                              Hình học facelet                               */

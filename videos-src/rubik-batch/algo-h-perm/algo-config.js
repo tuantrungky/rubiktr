@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "H-Perm",
   "englishName": "H permutation",
   "notation": "M2 U M2 U2 M2 U M2",
+  "setupMoves": "M2 U' M2 U2 M2 U' M2",
   "check": {
     "kind": "preservesOll"
   },

@@ -207,7 +207,7 @@
 
   .app-nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
     gap: 0.25rem;
   }
@@ -512,7 +512,7 @@
     left: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
     gap: 0.15rem;
     padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));

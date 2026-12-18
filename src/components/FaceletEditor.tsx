@@ -184,7 +184,7 @@ export function FaceletEditor({
               key={color}
               type="button"
               className={`palette-swatch${active ? ' active' : ''}`}
-              aria-label={`Chọn màu ${COLOR_NAMES[color]}`}
+              aria-label={`Chọn màu ${COLOR_NAMES[color]} ${counts[color]}/9`}
               aria-pressed={active}
               disabled={disabled}
               onClick={() => {
@@ -197,7 +197,7 @@ export function FaceletEditor({
                 aria-hidden="true"
                 style={{ '--swatch': WCA_COLORS[color] } as CSSProperties}
               />
-              <span className="palette-name">{COLOR_NAMES[color]}</span>
+              <span className="palette-name">{COLOR_NAMES[color]}</span>{' '}
               <span className="palette-count">{counts[color]}/9</span>
             </button>
           )
@@ -205,7 +205,7 @@ export function FaceletEditor({
         <button
           type="button"
           className={`palette-swatch palette-eraser${selectedTool === 'erase' ? ' active' : ''}`}
-          aria-label="Chọn công cụ Tẩy ô màu"
+          aria-label="Tẩy bỏ màu"
           aria-pressed={selectedTool === 'erase'}
           disabled={disabled}
           onClick={() => {
@@ -214,7 +214,7 @@ export function FaceletEditor({
           }}
         >
           <span className="palette-color palette-color-empty" aria-hidden="true" />
-          <span className="palette-name">Tẩy</span>
+          <span className="palette-name">Tẩy</span>{' '}
           <span className="palette-count">bỏ màu</span>
         </button>
       </div>
@@ -228,7 +228,7 @@ export function FaceletEditor({
       <div className="facelet-faces">
         {FACE_ORDER.map((face, faceIndex) => (
           <section key={face} className="facelet-face" aria-label={`Mặt ${FACE_LABELS[face]}`}>
-            <h4>{FACE_LABELS[face]}</h4>
+            <h3>{FACE_LABELS[face]}</h3>
             <div
               className="facelet-grid"
               role="group"

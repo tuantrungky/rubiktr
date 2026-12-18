@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Lật cạnh trắng xuống chữ thập",
   "englishName": "Cross edge flip",
   "notation": "F' U L' U'",
+  "setupMoves": "U L U' F",
   "check": {
     "kind": "whiteCross"
   },

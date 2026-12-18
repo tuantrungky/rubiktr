@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "OLL thế Pi",
   "englishName": "OLL Pi",
   "notation": "R U2 R2 U' R2 U' R2 U2 R",
+  "setupMoves": "R' U2 R2 U R2 U R2 U2 R'",
   "check": {
     "kind": "yellowFace"
   },

@@ -299,8 +299,23 @@ export function smoothstep(p) {
  * - chưa tới: giữ nguyên.
  * Trả thêm `active` = { index, move, progress, eased } để renderer quay pivot.
  */
+const SETUP_MOVES =
+  typeof ALGO.setupMoves === 'string' && ALGO.setupMoves.trim() !== ''
+    ? parseNotation(ALGO.setupMoves).map((move) => ({
+        axis: move.axis,
+        layerAxis: move.layerAxis,
+        min: move.min,
+        max: move.max,
+        angle: move.angleRad * move.amount,
+      }))
+    : [];
+
 export function poseAt(t) {
   const cubies = createCubies();
+  for (let i = 0; i < SETUP_MOVES.length; i += 1) {
+    const m = SETUP_MOVES[i];
+    applyLayerRotation(cubies, m, m.angle);
+  }
   let active = null;
   for (let i = 0; i < MOVES.length; i += 1) {
     const m = MOVES[i];

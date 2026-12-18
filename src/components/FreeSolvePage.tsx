@@ -1,0 +1,620 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createSolvedCube, CubeEngine, SOLVED_STATE_STRING } from '../../shared/cubeEngine'
+import { generateScramble } from '../../shared/scramble'
+import type { Speed } from '../cube3d/constants'
+import type { CubeSceneController } from '../cube3d/CubeSceneController'
+import { createMultiPlanClient, type MultiPlanClient } from '../solver/planClient'
+import type { PlanKind, SolvePlan } from '../solver/multiplan'
+import { deriveScheme, SolveError, validateAndCanonicalize } from '../solver/solve'
+import CubeNet2D from './CubeNet2D'
+import CubeViewport from './CubeViewport'
+import FacePad, { moveForKey, type KeyMap } from './FacePad'
+import SolutionsPanel from './SolutionsPanel'
+
+export type FreeSolveView = '3d' | '2d'
+export type FreeSolveInputMode = 'rotate' | 'paint'
+
+export interface FreeSolvePageProps {
+  view: FreeSolveView
+  onViewChange: (view: FreeSolveView) => void
+  speed: Speed
+  onSpeedChange: (speed: Speed) => void
+  reducedMotion: boolean
+  keymap: KeyMap
+  onOpenLesson?: (lessonId: string) => void
+}
+
+const DEFAULT_ACTIVE_PLAN: PlanKind = 'fast'
+
+export default function FreeSolvePage({
+  view,
+  onViewChange,
+  speed,
+  onSpeedChange,
+  reducedMotion,
+  keymap,
+  onOpenLesson,
+}: FreeSolvePageProps) {
+  const engineRef = useRef<CubeEngine>(createSolvedCube())
+  const controllerRef = useRef<CubeSceneController | null>(null)
+  const workerClientRef = useRef<MultiPlanClient | null>(null)
+  const cancelSolveRef = useRef<(() => void) | null>(null)
+  const jobRef = useRef(0)
+  const busyRef = useRef(false)
+
+  const [inputMode, setInputMode] = useState<FreeSolveInputMode>('rotate')
+  const [stateString, setStateString] = useState(SOLVED_STATE_STRING)
+  const [busy, setBusy] = useState(false)
+  const [activeMove, setActiveMove] = useState<string | null>(null)
+
+  const [showSolutions, setShowSolutions] = useState(false)
+  const [solveStartState, setSolveStartState] = useState<string | null>(null)
+  const [plans, setPlans] = useState<Partial<Record<PlanKind, SolvePlan>>>({})
+  const [activePlan, setActivePlan] = useState<PlanKind>(DEFAULT_ACTIVE_PLAN)
+  const [solving, setSolving] = useState(false)
+  const [extendingImpossible, setExtendingImpossible] = useState(false)
+  const [progressText, setProgressText] = useState<string | null>(null)
+  const [solveError, setSolveError] = useState<string | null>(null)
+  const [statusNotice, setStatusNotice] = useState<string | null>(null)
+
+  const [stepIndex, setStepIndex] = useState(0)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [padOpen, setPadOpen] = useState(true)
+
+  const activePlanObj = plans[activePlan] ?? null
+  const isSolved = stateString === SOLVED_STATE_STRING
+
+  // Khởi tạo Worker lazily khi vào tab Tự do và warm-up bảng pruning.
+  useEffect(() => {
+    const client = createMultiPlanClient()
+    workerClientRef.current = client
+    client.warmup()
+    return () => {
+      cancelSolveRef.current?.()
+      client.dispose()
+      if (workerClientRef.current === client) workerClientRef.current = null
+    }
+  }, [])
+
+  const applyImmediateState = useCallback((nextState: string) => {
+    jobRef.current += 1
+    busyRef.current = false
+    setBusy(false)
+    setIsPlaying(false)
+    setActiveMove(null)
+    engineRef.current = new CubeEngine(nextState)
+    controllerRef.current?.setCubeState(nextState)
+    setStateString(nextState)
+  }, [])
+
+  const clearSolutions = useCallback(() => {
+    cancelSolveRef.current?.()
+    cancelSolveRef.current = null
+    setShowSolutions(false)
+    setSolveStartState(null)
+    setPlans({})
+    setSolving(false)
+    setExtendingImpossible(false)
+    setProgressText(null)
+    setStepIndex(0)
+    setIsPlaying(false)
+  }, [])
+
+  /** Chạy một nước xoay đồng bộ lên cả engine, 3D controller và 2D activeMove highlight. */
+  const animateSingleMove = useCallback(
+    async (token: string, expectedJob: number): Promise<boolean> => {
+      if (expectedJob !== jobRef.current) return false
+      setActiveMove(token)
+
+      const controller = controllerRef.current
+      if (controller && view === '3d' && inputMode === 'rotate') {
+        engineRef.current.applyMove(token)
+        await controller.applyMove(token)
+        if (expectedJob !== jobRef.current) return false
+        setStateString(engineRef.current.getStateString())
+        setActiveMove(null)
+        return true
+      }
+
+      // Chế độ 2D: highlight mặt đang xoay rồi cập nhật net 2D.
+      const waitMs = reducedMotion ? 0 : Math.round(240 / speed)
+      if (waitMs > 0) {
+        await new Promise<void>((resolve) => window.setTimeout(resolve, waitMs))
+        if (expectedJob !== jobRef.current) return false
+      }
+      engineRef.current.applyMove(token)
+      const nextState = engineRef.current.getStateString()
+      controllerRef.current?.setCubeState(nextState)
+      setStateString(nextState)
+      setActiveMove(null)
+      return true
+    },
+    [inputMode, reducedMotion, speed, view],
+  )
+
+  const handleFaceMove = useCallback(
+    (token: string) => {
+      if (busyRef.current) return
+      setSolveError(null)
+      setStatusNotice(null)
+      // Nếu người dùng tự xoay tay khi đang mở lời giải, ẩn lời giải cũ để tính lại sạch sẽ.
+      if (showSolutions) clearSolutions()
+
+      const job = ++jobRef.current
+      busyRef.current = true
+      setBusy(true)
+      void animateSingleMove(token, job).finally(() => {
+        if (job === jobRef.current) {
+          busyRef.current = false
+          setBusy(false)
+          setActiveMove(null)
+        }
+      })
+    },
+    [animateSingleMove, clearSolutions, showSolutions],
+  )
+
+  const handleRandom = useCallback(() => {
+    setSolveError(null)
+    setStatusNotice(null)
+    clearSolutions()
+    setInputMode('rotate')
+    const scramble = generateScramble(20)
+    const cube = createSolvedCube().applyMoves(scramble)
+    applyImmediateState(cube.getStateString())
+    setPadOpen(true)
+  }, [applyImmediateState, clearSolutions])
+
+  const handleReset = useCallback(() => {
+    setSolveError(null)
+    setStatusNotice(null)
+    clearSolutions()
+    applyImmediateState(SOLVED_STATE_STRING)
+    setPadOpen(true)
+  }, [applyImmediateState, clearSolutions])
+
+  const handlePaintChange = useCallback(
+    (nextState: string) => {
+      setSolveError(null)
+      setStatusNotice(null)
+      if (showSolutions) clearSolutions()
+      setStateString(nextState)
+      if (!nextState.includes('.')) {
+        engineRef.current = new CubeEngine(nextState)
+        controllerRef.current?.setCubeState(nextState)
+      }
+    },
+    [clearSolutions, showSolutions],
+  )
+
+  const handleSolve = useCallback(() => {
+    setSolveError(null)
+    setStatusNotice(null)
+
+    let canonicalState: string
+    let scheme
+    try {
+      const validated = validateAndCanonicalize(stateString, deriveScheme(stateString))
+      canonicalState = validated.canonical
+      scheme = validated.scheme
+    } catch (cause) {
+      setSolveError(
+        cause instanceof SolveError
+          ? cause.message
+          : 'Trạng thái khối chưa hợp lệ — bé kiểm tra lại màu các mặt nhé!',
+      )
+      return
+    }
+
+    if (canonicalState === SOLVED_STATE_STRING) {
+      setStatusNotice('Khối đã giải xong — hãy bấm Ngẫu nhiên hoặc xoay thử nhé!')
+      return
+    }
+
+    const client = workerClientRef.current
+    if (!client) return
+
+    cancelSolveRef.current?.()
+    jobRef.current += 1
+    busyRef.current = false
+    setBusy(false)
+    setIsPlaying(false)
+    setActiveMove(null)
+
+    const snapshot = stateString
+    engineRef.current = new CubeEngine(snapshot)
+    controllerRef.current?.setCubeState(snapshot)
+
+    setInputMode('rotate')
+    setSolveStartState(snapshot)
+    setShowSolutions(true)
+    setPlans({})
+    setActivePlan('fast')
+    setStepIndex(0)
+    setSolving(true)
+    setExtendingImpossible(false)
+    setProgressText('Đang tính 4 phương án giải…')
+    setPadOpen(false)
+
+    cancelSolveRef.current = client.solve(
+      {
+        state: snapshot,
+        colorScheme: scheme,
+        plans: ['lesson', 'easy', 'fast', 'impossible'],
+        timeBudgetMs: 2000,
+      },
+      {
+        onPlan: (plan) => {
+          setPlans((prev) => ({ ...prev, [plan.kind]: plan }))
+        },
+        onProgress: (p) => {
+          if (p.plan === 'impossible') {
+            setProgressText(`Đang tìm lời giải ≤21 bước (độ sâu ${p.depth1})…`)
+          }
+        },
+        onDone: () => {
+          setSolving(false)
+          setProgressText(null)
+        },
+        onError: (message) => {
+          setSolving(false)
+          setProgressText(null)
+          setSolveError(message)
+        },
+      },
+    )
+  }, [stateString])
+
+  const handleExtendImpossible = useCallback(() => {
+    if (!solveStartState || extendingImpossible) return
+    const client = workerClientRef.current
+    if (!client) return
+
+    const currentLen = plans.impossible?.length ?? 25
+    const nextTarget = Math.min(21, Math.max(1, currentLen - 1))
+    setExtendingImpossible(true)
+    cancelSolveRef.current?.()
+
+    cancelSolveRef.current = client.solve(
+      {
+        state: solveStartState,
+        colorScheme: deriveScheme(solveStartState),
+        plans: ['impossible'],
+        timeBudgetMs: 3000,
+        maxImpossibleMoves: nextTarget,
+      },
+      {
+        onPlan: (plan) => {
+          setPlans((prev) => {
+            const existing = prev.impossible
+            if (existing && existing.length <= plan.length) return prev
+            return { ...prev, impossible: plan }
+          })
+        },
+        onDone: () => setExtendingImpossible(false),
+        onError: () => setExtendingImpossible(false),
+      },
+    )
+  }, [extendingImpossible, plans.impossible, solveStartState])
+
+  /** Nhảy tức thì tới bước `targetIndex` của phương án đang chọn. */
+  const seekToStep = useCallback(
+    (targetIndex: number, planOverride?: SolvePlan | null) => {
+      const plan = planOverride ?? activePlanObj
+      if (!plan || !solveStartState) return
+      const clamped = Math.max(0, Math.min(targetIndex, plan.moves.length))
+      const cube = new CubeEngine(solveStartState)
+      if (clamped > 0) cube.applyMoves(plan.moves.slice(0, clamped))
+      applyImmediateState(cube.getStateString())
+      setStepIndex(clamped)
+    },
+    [activePlanObj, applyImmediateState, solveStartState],
+  )
+
+  const handleSelectPlan = useCallback(
+    (kind: PlanKind) => {
+      setActivePlan(kind)
+      const nextPlan = plans[kind]
+      if (nextPlan && solveStartState) {
+        seekToStep(0, nextPlan)
+      } else {
+        setIsPlaying(false)
+        setStepIndex(0)
+      }
+    },
+    [plans, seekToStep, solveStartState],
+  )
+
+  const stepForwardOnce = useCallback(() => {
+    if (!activePlanObj || busyRef.current) return
+    if (stepIndex >= activePlanObj.moves.length) return
+    const token = activePlanObj.moves[stepIndex]
+    const job = ++jobRef.current
+    busyRef.current = true
+    setBusy(true)
+    void animateSingleMove(token, job).then((ok) => {
+      if (job !== jobRef.current) return
+      busyRef.current = false
+      setBusy(false)
+      if (ok) setStepIndex((prev) => prev + 1)
+    })
+  }, [activePlanObj, animateSingleMove, stepIndex])
+
+  const stepBackwardOnce = useCallback(() => {
+    if (!activePlanObj || stepIndex <= 0) return
+    seekToStep(stepIndex - 1)
+  }, [activePlanObj, seekToStep, stepIndex])
+
+  const handleReplay = useCallback(() => {
+    if (!activePlanObj) return
+    seekToStep(0)
+    setIsPlaying(true)
+  }, [activePlanObj, seekToStep])
+
+  const handleTogglePlay = useCallback(() => {
+    if (!activePlanObj || activePlanObj.moves.length === 0) return
+    if (isPlaying) {
+      if (busyRef.current) seekToStep(stepIndex)
+      else setIsPlaying(false)
+      return
+    }
+    if (stepIndex >= activePlanObj.moves.length) {
+      seekToStep(0)
+    }
+    setIsPlaying(true)
+  }, [activePlanObj, isPlaying, seekToStep, stepIndex])
+
+  // Auto-play loop
+  useEffect(() => {
+    if (!isPlaying || !activePlanObj) return
+    if (stepIndex >= activePlanObj.moves.length) {
+      setIsPlaying(false)
+      return
+    }
+    if (busyRef.current) return
+
+    let cancelled = false
+    const token = activePlanObj.moves[stepIndex]
+    const job = ++jobRef.current
+    busyRef.current = true
+    setBusy(true)
+
+    const timer = window.setTimeout(() => {
+      if (cancelled || job !== jobRef.current) return
+      void animateSingleMove(token, job).then((ok) => {
+        if (job !== jobRef.current) return
+        busyRef.current = false
+        setBusy(false)
+        if (ok) setStepIndex((prev) => prev + 1)
+        else setIsPlaying(false)
+      })
+    }, 80)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [activePlanObj, animateSingleMove, isPlaying, stepIndex])
+
+  const switchToRotate = useCallback(
+    (nextView?: FreeSolveView) => {
+      setInputMode('rotate')
+      setSolveError(null)
+      if (stateString.includes('.')) {
+        const fallback = engineRef.current.getStateString()
+        controllerRef.current?.setCubeState(fallback)
+        setStateString(fallback)
+      }
+      if (nextView) onViewChange(nextView)
+    },
+    [onViewChange, stateString],
+  )
+
+  const is2DShown = view === '2d' || inputMode === 'paint'
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (inputMode !== 'rotate') return
+      if (event.defaultPrevented) return
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+      const target = event.target
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || target.isContentEditable) {
+          return
+        }
+      }
+      const token = moveForKey(event.key, keymap, event.shiftKey)
+      if (!token || busyRef.current) return
+      event.preventDefault()
+      handleFaceMove(token)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleFaceMove, inputMode, keymap])
+
+  return (
+    <section className="workspace free-solve-workspace" aria-label="Chế độ Tự do">
+      <div className="viewport-card free-solve-stage">
+        <div className="free-solve-toolbar">
+          <div className="segmented-group" role="tablist" aria-label="Góc nhìn khối">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!is2DShown}
+              className={`segmented-btn${!is2DShown ? ' active' : ''}`}
+              disabled={busy}
+              onClick={() => switchToRotate('3d')}
+            >
+              3D
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={is2DShown}
+              className={`segmented-btn${is2DShown ? ' active' : ''}`}
+              disabled={busy}
+              onClick={() => onViewChange('2d')}
+            >
+              2D
+            </button>
+          </div>
+
+          <div className="segmented-group" role="tablist" aria-label="Cách nhập khối">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inputMode === 'rotate'}
+              className={`segmented-btn${inputMode === 'rotate' ? ' active' : ''}`}
+              disabled={busy}
+              onClick={() => switchToRotate()}
+            >
+              Xoay mặt
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inputMode === 'paint'}
+              className={`segmented-btn${inputMode === 'paint' ? ' active' : ''}`}
+              disabled={busy}
+              onClick={() => {
+                clearSolutions()
+                setInputMode('paint')
+                setSolveError(null)
+              }}
+            >
+              Tô màu 2D
+            </button>
+          </div>
+
+          <div className="free-solve-quick-actions">
+            <button type="button" className="button" onClick={handleRandom}>
+              🎲 Ngẫu nhiên
+            </button>
+            <button type="button" className="button" onClick={handleReset}>
+              Xoá
+            </button>
+          </div>
+        </div>
+
+        {!is2DShown ? (
+          <CubeViewport
+            stateString={stateString}
+            speed={speed}
+            reducedMotion={reducedMotion}
+            controllerRef={controllerRef}
+            label="Khối Rubik 3D tự do"
+          />
+        ) : (
+          <CubeNet2D
+            stateString={stateString}
+            mode={inputMode}
+            activeMove={activeMove}
+            disabled={busy}
+            onFaceMove={handleFaceMove}
+            onChangeState={handlePaintChange}
+          />
+        )}
+
+        {!is2DShown && (
+          <div className="cube-hint">
+            <span className="cube-hint-chip">
+              <span aria-hidden="true">🖐️</span> Kéo khối để xoay góc nhìn · Bấm Ngẫu nhiên rồi Giải khối
+            </span>
+            <button
+              type="button"
+              className="button cube-hint-reset"
+              onClick={() => controllerRef.current?.resetView()}
+            >
+              ↺ Nhìn lại
+            </button>
+          </div>
+        )}
+
+        {isSolved && showSolutions && (
+          <p className="solved-banner" role="status">
+            <span aria-hidden="true">🎉</span> Đã giải xong khối!
+          </p>
+        )}
+
+        {solveError && (
+          <p className="facelet-message" role="alert">
+            {solveError}
+          </p>
+        )}
+
+        {statusNotice && (
+          <p className="facelet-status" role="status">
+            {statusNotice}
+          </p>
+        )}
+
+        <div className="free-solve-cta-row">
+          <button
+            type="button"
+            className="button primary free-solve-cta"
+            disabled={busy || solving}
+            onClick={handleSolve}
+          >
+            {inputMode === 'paint' ? '✨ Áp dụng & Giải' : '✨ Giải khối'}
+          </button>
+          {inputMode === 'rotate' && showSolutions && (
+            <button
+              type="button"
+              className="button"
+              aria-expanded={padOpen}
+              onClick={() => setPadOpen((prev) => !prev)}
+            >
+              {padOpen ? 'Ẩn nút xoay' : '🎮 Xoay mặt'}
+            </button>
+          )}
+        </div>
+
+        {inputMode === 'rotate' && padOpen && (
+          <FacePad
+            mode="compact"
+            onFaceMove={handleFaceMove}
+            disabled={busy}
+            showKeyboardHints={false}
+            keymap={keymap}
+          />
+        )}
+      </div>
+
+      {showSolutions ? (
+        <SolutionsPanel
+          visible={showSolutions}
+          plans={plans}
+          activePlan={activePlan}
+          solving={solving}
+          extendingImpossible={extendingImpossible}
+          progressText={progressText}
+          currentIndex={stepIndex}
+          isPlaying={isPlaying}
+          speed={speed}
+          busy={busy}
+          onSelectPlan={handleSelectPlan}
+          onExtendImpossible={handleExtendImpossible}
+          onPrev={stepBackwardOnce}
+          onNext={stepForwardOnce}
+          onSeek={(idx) => seekToStep(idx)}
+          onTogglePlay={handleTogglePlay}
+          onReplay={handleReplay}
+          onSpeedChange={onSpeedChange}
+          onOpenLesson={onOpenLesson}
+        />
+      ) : (
+        <aside className="panel free-solve-intro-panel">
+          <p className="eyebrow">Tự do &amp; Giải thông minh</p>
+          <h2>Thử nghiệm &amp; so sánh 4 cách giải</h2>
+          <p className="muted">
+            Bấm <strong>🎲 Ngẫu nhiên</strong>, tự xoay mặt, hoặc chuyển sang{' '}
+            <strong>Tô màu 2D</strong> để nhập khối Rubik thật của bé. Sau đó bấm{' '}
+            <strong>✨ Giải khối</strong> để xem 4 phương án từ <em>Theo bài học</em> đến{' '}
+            <em>Không tưởng ≤21 bước</em>.
+          </p>
+        </aside>
+      )}
+    </section>
+  )
+}

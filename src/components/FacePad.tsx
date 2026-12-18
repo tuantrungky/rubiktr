@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { WCA_COLORS } from '../cube3d/constants'
 
 export const FACE_MOVE_TOKENS = [
@@ -120,30 +120,175 @@ export function moveForKey(
 }
 
 export interface FacePadProps {
-  onFaceMove: (token: FaceMoveToken) => void
+  onFaceMove: (token: string) => void
   disabled?: boolean
   expectedToken?: string | null
   showKeyboardHints?: boolean
   keymap?: KeyMap
+  /** 'full': 12 nút U..B'; 'compact': 6 nút gộp (1 click=R, 2 click=R2, giữ=R'). */
+  mode?: 'full' | 'compact'
 }
 
 const FACE_NAMES: Record<FaceKey, string> = {
-  U: 'U Trên',
-  D: 'D Dưới',
-  L: 'L Trái',
-  R: 'R Phải',
-  F: 'F Trước',
-  B: 'B Sau',
+  U: 'Trên',
+  D: 'Dưới',
+  L: 'Trái',
+  R: 'Phải',
+  F: 'Trước',
+  B: 'Sau',
 }
 
-/** Bàn phím xoay mặt: 12 nút U/U' … B/B', bấm là gọi onFaceMove đúng một lần. */
+const DOUBLE_CLICK_MS = 280
+const HOLD_PRIME_MS = 350
+
+/** Bàn phím xoay mặt: 12 nút U/U' … B/B', hoặc 6 nút gộp khi mode='compact'. */
+function CompactFacePad({
+  onFaceMove,
+  disabled = false,
+  expectedToken = null,
+  showKeyboardHints = true,
+  keymap = DEFAULT_KEYMAP,
+}: Omit<FacePadProps, 'mode'>) {
+  const pendingClickRef = useRef<Partial<Record<FaceKey, number>>>({})
+  const holdTimerRef = useRef<Partial<Record<FaceKey, number>>>({})
+  const holdFiredRef = useRef<Partial<Record<FaceKey, boolean>>>({})
+
+  useEffect(
+    () => () => {
+      for (const timer of Object.values(pendingClickRef.current)) {
+        if (timer !== undefined) window.clearTimeout(timer)
+      }
+      for (const timer of Object.values(holdTimerRef.current)) {
+        if (timer !== undefined) window.clearTimeout(timer)
+      }
+    },
+    [],
+  )
+
+  const clearTimers = (face: FaceKey) => {
+    const clickTimer = pendingClickRef.current[face]
+    if (clickTimer !== undefined) {
+      window.clearTimeout(clickTimer)
+      delete pendingClickRef.current[face]
+    }
+    const holdTimer = holdTimerRef.current[face]
+    if (holdTimer !== undefined) {
+      window.clearTimeout(holdTimer)
+      delete holdTimerRef.current[face]
+    }
+  }
+
+  const handleCompactPointerDown = (face: FaceKey, event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (disabled) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    holdFiredRef.current[face] = false
+    const existingHold = holdTimerRef.current[face]
+    if (existingHold !== undefined) window.clearTimeout(existingHold)
+    holdTimerRef.current[face] = window.setTimeout(() => {
+      delete holdTimerRef.current[face]
+      const pending = pendingClickRef.current[face]
+      if (pending !== undefined) {
+        window.clearTimeout(pending)
+        delete pendingClickRef.current[face]
+      }
+      holdFiredRef.current[face] = true
+      onFaceMove(`${face}'`)
+    }, HOLD_PRIME_MS)
+  }
+
+  const handleCompactPointerCancel = (face: FaceKey) => {
+    const holdTimer = holdTimerRef.current[face]
+    if (holdTimer !== undefined) {
+      window.clearTimeout(holdTimer)
+      delete holdTimerRef.current[face]
+    }
+  }
+
+  const handleCompactClick = (face: FaceKey, event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (disabled) return
+    const holdTimer = holdTimerRef.current[face]
+    if (holdTimer !== undefined) {
+      window.clearTimeout(holdTimer)
+      delete holdTimerRef.current[face]
+    }
+    if (holdFiredRef.current[face]) {
+      holdFiredRef.current[face] = false
+      return
+    }
+    if (event.shiftKey) {
+      clearTimers(face)
+      onFaceMove(`${face}'`)
+      return
+    }
+    if (pendingClickRef.current[face] !== undefined) {
+      window.clearTimeout(pendingClickRef.current[face])
+      delete pendingClickRef.current[face]
+      onFaceMove(`${face}2`)
+      return
+    }
+    pendingClickRef.current[face] = window.setTimeout(() => {
+      delete pendingClickRef.current[face]
+      onFaceMove(face)
+    }, DOUBLE_CLICK_MS)
+  }
+
+  return (
+    <div className="face-pad face-pad-compact">
+      <div className="face-pad-grid face-pad-grid-compact" role="group" aria-label="Nút xoay mặt nhanh">
+        {FACE_KEY_ORDER.map((face) => {
+          const hintKey = keyForFace(keymap, face).toUpperCase()
+          const isExpected =
+            expectedToken === face || expectedToken === `${face}'` || expectedToken === `${face}2`
+          return (
+            <div key={face} className="face-pad-tile-wrap">
+              <button
+                type="button"
+                className={`face-pad-tile face-pad-tile-compact face-${face.toLowerCase()}${isExpected ? ' expected' : ''}`}
+                style={{ '--face-color': WCA_COLORS[face] } as CSSProperties}
+                aria-label={`Xoay mặt ${face} ${FACE_NAMES[face]} (1 chạm xoay thuận, 2 chạm 180°, giữ xoay ngược)`}
+                disabled={disabled}
+                onPointerDown={(e) => handleCompactPointerDown(face, e)}
+                onPointerUp={() => handleCompactPointerCancel(face)}
+                onPointerCancel={() => handleCompactPointerCancel(face)}
+                onPointerLeave={() => handleCompactPointerCancel(face)}
+                onClick={(e) => handleCompactClick(face, e)}
+              >
+                <span className="face-pad-dot" aria-hidden="true" />
+                <span className="face-pad-token">{face}</span>{' '}
+                <span className="face-pad-name">{FACE_NAMES[face]}</span>
+              </button>
+              {showKeyboardHints ? <kbd aria-hidden="true">{hintKey}</kbd> : null}
+            </div>
+          )
+        })}
+      </div>
+      <p className="muted face-pad-gesture-hint">
+        1 chạm = xoay thuận · 2 chạm nhanh = 180° (R2) · Giữ = xoay ngược (R&apos;)
+      </p>
+    </div>
+  )
+}
+
 export default function FacePad({
   onFaceMove,
   disabled = false,
   expectedToken = null,
   showKeyboardHints = true,
   keymap = DEFAULT_KEYMAP,
+  mode = 'full',
 }: FacePadProps) {
+  if (mode === 'compact') {
+    return (
+      <CompactFacePad
+        onFaceMove={onFaceMove}
+        disabled={disabled}
+        expectedToken={expectedToken}
+        showKeyboardHints={showKeyboardHints}
+        keymap={keymap}
+      />
+    )
+  }
+
   const hintKeys = FACE_KEY_ORDER.map((face) => keyForFace(keymap, face).toUpperCase())
 
   return (
@@ -156,32 +301,36 @@ export default function FacePad({
           const direction = isPrime
             ? 'ngược chiều kim đồng hồ'
             : 'theo chiều kim đồng hồ'
-          const label = `Xoay mặt ${FACE_NAMES[face]} ${token} ${direction}${isExpected ? ', bước tiếp theo' : ''}`
+          const label = `Xoay mặt ${token} ${FACE_NAMES[face]} ${direction}${isExpected ? ', bước tiếp theo' : ''}`
           const hintKey = (keymap[token] || DEFAULT_KEYMAP[token]).toUpperCase()
           return (
-            <button
-              key={token}
-              type="button"
-              className={`face-pad-tile face-${face.toLowerCase()}${isExpected ? ' expected' : ''}`}
-              style={{ '--face-color': WCA_COLORS[face] } as CSSProperties}
-              aria-label={label}
-              disabled={disabled}
-              onClick={() => {
-                if (disabled) return
-                onFaceMove(token)
-              }}
-            >
-              <span className="face-pad-dot" aria-hidden="true" />
-              <span className="face-pad-token">{token}</span>
-              <span className="face-pad-dir" aria-hidden="true">
-                {isPrime ? '↺' : '↻'}
-              </span>
-              <span className="face-pad-name">{FACE_NAMES[face]}</span>
-              {isPrime ? (
-                <span className="face-pad-prime-label" aria-hidden="true">
-                  ngược
-                </span>
-              ) : null}
+            <div key={token} className="face-pad-tile-wrap">
+              <button
+                type="button"
+                className={`face-pad-tile face-${face.toLowerCase()}${isExpected ? ' expected' : ''}`}
+                style={{ '--face-color': WCA_COLORS[face] } as CSSProperties}
+                aria-label={label}
+                disabled={disabled}
+                onClick={() => {
+                  if (disabled) return
+                  onFaceMove(token)
+                }}
+              >
+                <span className="face-pad-dot" aria-hidden="true" />
+                <span className="face-pad-token">{token}</span>{' '}
+                <span className="face-pad-dir" aria-hidden="true">
+                  {isPrime ? '↺' : '↻'}
+                </span>{' '}
+                <span className="face-pad-name">{FACE_NAMES[face]}</span>
+                {isPrime ? (
+                  <>
+                    {' '}
+                    <span className="face-pad-prime-label" aria-hidden="true">
+                      ngược
+                    </span>
+                  </>
+                ) : null}
+              </button>
               {isExpected ? (
                 <span className="face-pad-expected-badge" aria-hidden="true">
                   Làm bước này
@@ -190,7 +339,7 @@ export default function FacePad({
               {showKeyboardHints ? (
                 <kbd aria-hidden="true">{isPrime ? `Shift+${hintKey}` : hintKey}</kbd>
               ) : null}
-            </button>
+            </div>
           )
         })}
       </div>

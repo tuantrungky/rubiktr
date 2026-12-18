@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "Hạ cánh chữ thập bằng bước 180°",
   "englishName": "Cross landing",
   "notation": "F2 R2 B2 L2",
+  "setupMoves": "L2 B2 R2 F2",
   "check": {
     "kind": "whiteCross"
   },

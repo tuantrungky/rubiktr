@@ -20,6 +20,21 @@ export const PLUS2_PENALTY_MS = 2000;
 export const DEFAULT_DB_PATH = fileURLToPath(new URL('./data/app.db', import.meta.url));
 
 /** Cài đặt UI mặc định — thay thế hoàn toàn localStorage. */
+export const DEFAULT_KEYMAP: Readonly<Record<string, string>> = {
+  U: 'w',
+  "U'": 'w',
+  D: 'x',
+  "D'": 'x',
+  L: 'a',
+  "L'": 'a',
+  R: 'd',
+  "R'": 'd',
+  F: 's',
+  "F'": 's',
+  B: 'f',
+  "B'": 'f',
+};
+
 export const DEFAULT_STATE: Readonly<Record<string, unknown>> = {
   reduced_motion: false,
   animation_speed: 1,
@@ -28,6 +43,9 @@ export const DEFAULT_STATE: Readonly<Record<string, unknown>> = {
   show_face_labels: null,
   timer_hold_mode: 'hold',
   sound_enabled: false,
+  theme: 'light',
+  keymap: DEFAULT_KEYMAP,
+  free_solve_view: '3d',
   last_lesson_id: 'basic-1-notation',
   /** Thẻ hướng dẫn 3 bước ở màn hình đầu — ẩn sau khi bé bấm "Tôi hiểu rồi". */
   guide_dismissed: false,

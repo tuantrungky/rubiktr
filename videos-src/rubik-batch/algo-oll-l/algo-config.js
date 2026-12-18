@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "OLL thế L",
   "englishName": "OLL L",
   "notation": "F' r U R' U' r' F R",
+  "setupMoves": "R' F' r U R U' r' F",
   "check": {
     "kind": "yellowFace"
   },

@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "F2L — cặp cơ bản 3",
   "englishName": "F2L basic pair 3",
   "notation": "F' U' F",
+  "setupMoves": "F' U F",
   "check": {
     "kind": "firstTwoLayers"
   },

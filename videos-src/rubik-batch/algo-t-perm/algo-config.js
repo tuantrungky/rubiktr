@@ -7,6 +7,7 @@ export const ALGO = {
   "name": "T-Perm",
   "englishName": "T permutation",
   "notation": "R U R' U' R' F R2 U' R' U' R U R' F'",
+  "setupMoves": "F R U' R' U R U R2 F' R U R U' R'",
   "check": {
     "kind": "preservesOll"
   },

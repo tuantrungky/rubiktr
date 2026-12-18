@@ -6,7 +6,7 @@
  * đầy đủ và một ví dụ cụ thể. Dữ liệu thuần, không phụ thuộc DOM.
  */
 
-import type { GlossaryTerm } from './types.js';
+import type { GlossaryTerm } from './types.ts';
 
 export const GLOSSARY: readonly GlossaryTerm[] = [
   {

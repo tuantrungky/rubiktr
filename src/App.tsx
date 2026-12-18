@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createSolvedCube, CubeEngine, SOLVED_STATE_STRING } from '../shared/cubeEngine'
 import { createRandomScrambledCube, generateScramble } from '../shared/scramble'
 import {
+  ALGORITHMS_BY_ID,
   getStepDemo,
   LESSONS,
   LESSONS_BY_ID,
@@ -39,12 +40,11 @@ import FacePad, {
   type KeyMap,
 } from './components/FacePad'
 import KeyMapEditor from './components/KeyMapEditor'
-import FaceletEditor from './components/FaceletEditor'
-import { deriveScheme, solveCube } from './solver/solve'
 import GlossaryPopover from './components/GlossaryPopover'
 import LessonQuiz from './components/LessonQuiz'
 import StepIndicator from './components/StepIndicator'
 import TimerDisplay from './components/TimerDisplay'
+import FreeSolvePage, { type FreeSolveView } from './pages/FreeSolvePage'
 import HistoryPage from './pages/HistoryPage'
 import { playChime } from './sound'
 
@@ -61,25 +61,6 @@ interface PendingResult {
 
 const STATE_CHANNEL = 'rubik-trainer-state'
 
-/** Lưu tiến độ giao diện vào localStorage namespace rubik-* (chỉ UI state, không phải dữ liệu cá nhân). */
-function saveToLocalStorage(key: string, value: unknown) {
-  try {
-    window.localStorage.setItem(`rubik-${key}`, JSON.stringify(value))
-  } catch {
-    /* ignore quota/safari-private-mode errors */
-  }
-}
-
-/** Đọc tiến độ giao diện từ localStorage namespace rubik-*. */
-function loadFromLocalStorage<T>(key: string): T | null {
-  try {
-    const raw = window.localStorage.getItem(`rubik-${key}`)
-    return raw ? (JSON.parse(raw) as T) : null
-  } catch {
-    return null
-  }
-}
-
 type Theme = 'light' | 'dark' | 'neon'
 
 const THEME_OPTIONS = [
@@ -94,21 +75,19 @@ const THEME_META_COLORS: Record<Theme, string> = {
   neon: '#070A16',
 }
 
-/** Đọc theme đã chọn (namespace rubik-*, cùng keymap/lessonStepIndex). */
-function readTheme(): Theme {
-  try {
-    const saved = window.localStorage.getItem('rubik-theme')
-    return saved === 'dark' || saved === 'neon' ? saved : 'light'
-  } catch {
-    return 'light'
-  }
-}
-
 /** Gắn data-theme trên <html> và cập nhật meta theme-color. */
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
   const meta = document.querySelector('meta[name="theme-color"]')
   meta?.setAttribute('content', THEME_META_COLORS[theme])
+}
+
+function parseTheme(value: unknown): Theme | null {
+  return value === 'light' || value === 'dark' || value === 'neon' ? value : null
+}
+
+function parseFreeSolveView(value: unknown): FreeSolveView | null {
+  return value === '3d' || value === '2d' ? value : null
 }
 
 function parseSpeed(value: unknown): Speed | null {
@@ -144,7 +123,7 @@ export default function App() {
   const [speed, setSpeed] = useState<Speed>(1)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [synced, setSynced] = useState(true)
+  const [halfTurnPending, setHalfTurnPending] = useState<string | null>(null)
 
   const [selectedLessonId, setSelectedLessonId] = useState(LESSONS[0].id)
   const [lessonStepIndex, setLessonStepIndex] = useState(0)
@@ -167,20 +146,10 @@ export default function App() {
   const [showFaceLabels, setShowFaceLabels] = useState(false)
   const [faceLabelsTouched, setFaceLabelsTouched] = useState(false)
   const [guideDismissed, setGuideDismissed] = useState(false)
-  const [keymap, setKeymap] = useState<KeyMap>(
-    () => parseKeyMap(loadFromLocalStorage<unknown>('keymap')) ?? DEFAULT_KEYMAP,
-  )
-  const [theme, setTheme] = useState<Theme>(readTheme)
+  const [keymap, setKeymap] = useState<KeyMap>(DEFAULT_KEYMAP)
+  const [theme, setTheme] = useState<Theme>('light')
+  const [freeSolveView, setFreeSolveView] = useState<FreeSolveView>('3d')
 
-  /** Bảng "Giải theo màu": người dùng tô 54 viên rồi áp dụng/giải. */
-  const [showColorSolver, setShowColorSolver] = useState(false)
-  const [faceletState, setFaceletState] = useState(SOLVED_STATE_STRING)
-  const [faceletError, setFaceletError] = useState<string | null>(null)
-  const [faceletSuccess, setFaceletSuccess] = useState<string | null>(null)
-  const [solverSolution, setSolverSolution] = useState<string[]>([])
-  const [solutionProgress, setSolutionProgress] = useState(0)
-  const [solveStatus, setSolveStatus] = useState<string | null>(null)
-  const [solvingByColor, setSolvingByColor] = useState(false)
   const [stats, setStats] = useState<Stats | null>(null)
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
   const [savingSolve, setSavingSolve] = useState(false)
@@ -204,11 +173,10 @@ export default function App() {
   )
   const learnMoves = useMemo(() => parseMoves(currentDemo.notation), [currentDemo.notation])
 
-  /** Mặc định bật nhãn mặt ở bài đầu; bé bật/tắt tay thì tôn trọng lựa chọn đó. */
+  /** Chỉ bài Làm quen có công tắc nhãn mặt; mặc định bật ở đó, ẩn/tắt ở bài khác & Bấm giờ. */
+  const isNotationLesson = route === 'learn' && selectedLessonId === 'basic-1-notation'
   const effectiveFaceLabels =
-    faceLabelsTouched
-      ? showFaceLabels
-      : route === 'learn' && selectedLessonId === 'basic-1-notation'
+    isNotationLesson && (faceLabelsTouched ? showFaceLabels : true)
 
   const refreshStats = useCallback(async () => {
     try {
@@ -258,6 +226,21 @@ export default function App() {
       case 'guide_dismissed':
         if (typeof value === 'boolean') setGuideDismissed(value)
         break
+      case 'theme': {
+        const nextTheme = parseTheme(value)
+        if (nextTheme) setTheme(nextTheme)
+        break
+      }
+      case 'keymap': {
+        const nextKeymap = parseKeyMap(value)
+        if (nextKeymap) setKeymap(nextKeymap)
+        break
+      }
+      case 'free_solve_view': {
+        const nextView = parseFreeSolveView(value)
+        if (nextView) setFreeSolveView(nextView)
+        break
+      }
       default:
         break
     }
@@ -289,8 +272,8 @@ export default function App() {
     setStateString(nextState)
     setLessonStepIndex(index)
     setMoveIndex(0)
+    setHalfTurnPending(null)
     setFreeCube(false)
-    setSynced(true)
     setWasScrambled(false)
   }, [])
 
@@ -333,6 +316,12 @@ export default function App() {
       setShowFaceLabels(values.show_face_labels)
       setFaceLabelsTouched(true)
     }
+    const savedTheme = parseTheme(values.theme)
+    if (savedTheme) setTheme(savedTheme)
+    const savedKeymap = parseKeyMap(values.keymap)
+    if (savedKeymap) setKeymap(savedKeymap)
+    const savedFreeSolveView = parseFreeSolveView(values.free_solve_view)
+    if (savedFreeSolveView) setFreeSolveView(savedFreeSolveView)
     if (typeof values.guide_dismissed === 'boolean') setGuideDismissed(values.guide_dismissed)
 
     let loadedProgress: Record<string, Progress> = {}
@@ -387,56 +376,12 @@ export default function App() {
     }
   }, [applyStateValue])
 
-  /** Áp theme vào DOM và lưu lựa chọn (chỉ UI, không phải dữ liệu cá nhân). */
+  /** Gắn data-theme lên <html> và cập nhật meta theme-color. */
   useEffect(() => {
     applyTheme(theme)
-    try {
-      window.localStorage.setItem('rubik-theme', theme)
-    } catch {
-      /* ignore quota/private-mode */
-    }
   }, [theme])
 
-  /** Đồng bộ theme sang tab khác (storage chỉ bắn ở tab khác, không lặp). */
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== 'rubik-theme') return
-      if (event.newValue === 'light' || event.newValue === 'dark' || event.newValue === 'neon') {
-        setTheme(event.newValue)
-      }
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
-
-  /** Đẩy tiến độ giao diện vào localStorage namespace rubik-* khi state thay đổi. */
-  useEffect(() => {
-    saveToLocalStorage('lessonStepIndex', lessonStepIndex)
-  }, [lessonStepIndex])
-
-  useEffect(() => {
-    saveToLocalStorage('timerScramble', timerScramble)
-  }, [timerScramble])
-
-  useEffect(() => {
-    saveToLocalStorage('guideDismissed', guideDismissed)
-  }, [guideDismissed])
-
-  useEffect(() => {
-    saveToLocalStorage('keymap', keymap)
-  }, [keymap])
-
-  /** Khôi phục UI state từ localStorage namespace rubik-* khi mount. */
-  useEffect(() => {
-    const savedStep = loadFromLocalStorage<number>('lessonStepIndex')
-    const savedScramble = loadFromLocalStorage<string>('timerScramble')
-    const savedGuide = loadFromLocalStorage<boolean>('guideDismissed')
-    if (savedStep !== null) setLessonStepIndex(savedStep)
-    if (savedScramble !== null) setTimerScramble(savedScramble)
-    if (savedGuide !== null) setGuideDismissed(savedGuide)
-  }, [])
-
-  /** Ghi vào localStorage namespace rubik-* khi rời trang nếu đang giải đang chạy. */
+  /** Cảnh báo rời trang khi còn kết quả bấm giờ chưa lưu. */
   useEffect(() => {
     if (!pendingResult && !savingSolve) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -476,7 +421,6 @@ export default function App() {
 
             const visual = controller.getStickerColors()
             const expected = engineRef.current.getStateString()
-            setSynced(visual === expected)
             if (visual !== expected) {
               console.warn('3D chưa khớp engine', { token, visual, expected })
             }
@@ -510,7 +454,6 @@ export default function App() {
     setIsPlaying(false)
     engineRef.current = createSolvedCube().applyMoves(scramble)
     controllerRef.current?.setCubeState(next)
-    setSynced(!controllerRef.current || controllerRef.current.getStickerColors() === next)
     setStateString(next)
     setTimerScramble(scramble)
     setWasScrambled(true)
@@ -521,6 +464,7 @@ export default function App() {
     if (pendingResult) return
     if (route === 'timer' && timerRunning) return
     applyRandomScramble()
+    setHalfTurnPending(null)
     setFreeCube(route === 'learn')
     if (route === 'learn') setMoveIndex(0)
   }, [applyRandomScramble, pendingResult, route, timerRunning])
@@ -554,108 +498,10 @@ export default function App() {
     setStateString(SOLVED_STATE_STRING)
     setTimerScramble('')
     setMoveIndex(0)
+    setHalfTurnPending(null)
     setFreeCube(false)
-    setSynced(true)
     setWasScrambled(false)
   }, [pendingResult, prepareTimerScramble, route, timerRunning])
-
-  /** Đưa trạng thái 54 màu người dùng tô lên cả engine và khối 3D (không animation). */
-  const applyCubeStateString = useCallback((nextState: string): boolean => {
-    if (busyRef.current) return false
-    if (nextState.length !== 54 || nextState.includes('.')) {
-      setFaceletError('Bé hãy tô đủ 54 viên màu trước khi áp dụng lên khối 3D nhé.')
-      return false
-    }
-    try {
-      const cube = new CubeEngine(nextState)
-      jobRef.current += 1
-      busyRef.current = false
-      setBusy(false)
-      setIsPlaying(false)
-      engineRef.current = cube
-      const resolved = cube.getStateString()
-      controllerRef.current?.setCubeState(resolved)
-      setStateString(resolved)
-      setSynced(!controllerRef.current || controllerRef.current.getStickerColors() === resolved)
-      setTimerScramble('')
-      setFreeCube(true)
-      setFaceletError(null)
-      return true
-    } catch (cause) {
-      setFaceletError(
-        cause instanceof Error ? cause.message : 'Không áp dụng được trạng thái đã tô.',
-      )
-      return false
-    }
-  }, [])
-
-  const handleFaceletChange = useCallback((nextState: string) => {
-    setFaceletState(nextState)
-    setFaceletError(null)
-    setFaceletSuccess(null)
-    setSolveStatus(null)
-    setSolverSolution([])
-    setSolutionProgress(0)
-  }, [])
-
-  const handleApplyFacelets = useCallback(() => {
-    if (busyRef.current || solvingByColor) return
-    setFaceletSuccess(null)
-    setSolveStatus(null)
-    setSolverSolution([])
-    setSolutionProgress(0)
-    if (applyCubeStateString(faceletState)) {
-      setFaceletSuccess('Đã áp dụng trạng thái đã tô lên khối 3D.')
-    }
-  }, [applyCubeStateString, faceletState, solvingByColor])
-
-  const handleSolveFacelets = useCallback(
-    async (state: string) => {
-      if (busyRef.current || solvingByColor) return
-      setFaceletError(null)
-      setFaceletSuccess(null)
-      setSolverSolution([])
-      setSolutionProgress(0)
-
-      let solution: string[]
-      try {
-        solution = solveCube(state, deriveScheme(state))
-      } catch (cause) {
-        setSolveStatus(null)
-        setFaceletError(
-          cause instanceof Error ? cause.message : 'Không giải được trạng thái đã tô.',
-        )
-        return
-      }
-
-      if (!applyCubeStateString(state)) return
-      setSolverSolution(solution)
-      if (solution.length === 0) {
-        setSolveStatus('Khối đã giải theo màu tâm — không cần xoay thêm.')
-        return
-      }
-
-      const job = jobRef.current
-      setSolvingByColor(true)
-      setSolveStatus(`Đang giải: 0/${solution.length}`)
-      const finished = await runMoves(solution, (completed) => {
-        if (jobRef.current !== job) return
-        setSolutionProgress(completed)
-        setSolveStatus(`Đang giải: ${completed}/${solution.length}`)
-      })
-      setSolvingByColor(false)
-      if (jobRef.current !== job) {
-        setSolveStatus(null)
-        return
-      }
-      setSolveStatus(
-        finished
-          ? `Đã giải xong theo màu đã tô (${solution.length} nước).`
-          : 'Đã dừng giải.',
-      )
-    },
-    [applyCubeStateString, runMoves, solvingByColor],
-  )
 
   const seekLearnMove = useCallback(
     (target: number) => {
@@ -674,8 +520,8 @@ export default function App() {
       controllerRef.current?.setCubeState(nextState)
       setStateString(nextState)
       setMoveIndex(clamped)
+      setHalfTurnPending(null)
       setFreeCube(false)
-      setSynced(true)
       // Tua công thức không dùng scramble của màn Bấm giờ.
       setTimerScramble('')
     },
@@ -716,17 +562,41 @@ export default function App() {
       if (route === 'timer' && pendingResult) return
       if (route === 'learn' && !freeCube) {
         setIsPlaying(false)
-        if (token === learnMoves[moveIndex]?.token) {
+        const expected = learnMoves[moveIndex]?.token
+        if (expected && expected.endsWith('2')) {
+          const base = expected.slice(0, -1)
+          if (token === base || token === `${base}'`) {
+            if (halfTurnPending === null) {
+              setHalfTurnPending(token)
+              void runMoves([token])
+              return
+            }
+            if (halfTurnPending === token) {
+              setHalfTurnPending(null)
+              void runMoves([token]).then((ok) => {
+                if (ok) setMoveIndex((current) => Math.min(learnMoves.length, current + 1))
+              })
+              return
+            }
+            // Nhấn ngược chiều (R rồi R') -> hủy nửa vòng chờ, khối về trước bước R2.
+            setHalfTurnPending(null)
+            void runMoves([token])
+            return
+          }
+        }
+        if (token === expected) {
+          setHalfTurnPending(null)
           advanceMove()
           return
         }
+        setHalfTurnPending(null)
         setFreeCube(true)
         void runMoves([token])
         return
       }
       void runMoves([token])
     },
-    [advanceMove, freeCube, learnMoves, moveIndex, pendingResult, route, runMoves, timerRunning],
+    [advanceMove, freeCube, halfTurnPending, learnMoves, moveIndex, pendingResult, route, runMoves],
   )
 
   // Phím U/D/L/R/F/B (hoa thường) xoay mặt; chỉ chặn phím khi đã chắc chắn xoay được.
@@ -745,7 +615,7 @@ export default function App() {
 
       const token = moveForKey(event.key, keymap, event.shiftKey)
       if (!token) return
-      if (route === 'history') return
+      if (route === 'history' || route === 'freeplay') return
       if (busyRef.current) return
 
       event.preventDefault()
@@ -754,7 +624,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [handleFaceMove, keymap])
+  }, [handleFaceMove, keymap, route])
 
   /** Trả true khi POST đã được server xác nhận; false khi lỗi/đang lưu. */
   const saveSolve = useCallback(
@@ -818,7 +688,6 @@ export default function App() {
           setTimerScramble('')
           setFreeCube(false)
           setTimerRunning(false)
-          setSynced(true)
           setWasScrambled(false)
         }
         if (next === 'learn') {
@@ -832,7 +701,6 @@ export default function App() {
           controllerRef.current?.reset()
           setStateString(SOLVED_STATE_STRING)
           setFreeCube(false)
-          setSynced(true)
           setWasScrambled(false)
         }
         setRoute(next)
@@ -905,6 +773,30 @@ export default function App() {
     setFaceLabelsTouched(true)
     updateAppState('show_face_labels', next)
   }, [effectiveFaceLabels, updateAppState])
+
+  const handleThemeChange = useCallback(
+    (next: Theme) => {
+      setTheme(next)
+      updateAppState('theme', next)
+    },
+    [updateAppState],
+  )
+
+  const handleKeymapChange = useCallback(
+    (next: KeyMap) => {
+      setKeymap(next)
+      updateAppState('keymap', next)
+    },
+    [updateAppState],
+  )
+
+  const handleFreeSolveViewChange = useCallback(
+    (next: FreeSolveView) => {
+      setFreeSolveView(next)
+      updateAppState('free_solve_view', next)
+    },
+    [updateAppState],
+  )
 
   const selectLesson = useCallback(
     (lessonId: string) => {
@@ -994,13 +886,23 @@ export default function App() {
     />
   )
 
+  const activeLearnExpectedToken = useMemo(() => {
+    if (freeCube) return null
+    const token = learnMoves[moveIndex]?.token ?? null
+    if (!token) return null
+    if (token.endsWith('2')) {
+      return halfTurnPending ?? token.slice(0, -1)
+    }
+    return token
+  }, [freeCube, halfTurnPending, learnMoves, moveIndex])
+
   // FacePad riêng cho trang Học: tắt hint phím (kbd + khối ⌨️ trợ giúp) vì trang
   // chủ đã có KeyMapEditor; giữ nguyên default showKeyboardHints=true của prop.
   const learnFacePad = (
     <FacePad
       onFaceMove={handleFaceMove}
       disabled={busy}
-      expectedToken={!freeCube ? (learnMoves[moveIndex]?.token ?? null) : null}
+      expectedToken={activeLearnExpectedToken}
       showKeyboardHints={false}
       keymap={keymap}
     />
@@ -1046,7 +948,7 @@ export default function App() {
         }
         if (nextTheme) {
           event.preventDefault()
-          setTheme(nextTheme)
+          handleThemeChange(nextTheme)
           themeButtonsRef.current[nextTheme]?.focus()
         }
       }}
@@ -1061,7 +963,7 @@ export default function App() {
           role="radio"
           aria-checked={theme === option.id}
           className="theme-button"
-          onClick={() => setTheme(option.id)}
+          onClick={() => handleThemeChange(option.id)}
         >
           {option.label}
         </button>
@@ -1083,6 +985,7 @@ export default function App() {
               [
                 ['home', 'Trang chủ'],
                 ['learn', 'Học'],
+                ['freeplay', 'Tự do'],
                 ['timer', 'Bấm giờ'],
                 ['history', 'Lịch sử'],
               ] as const
@@ -1128,12 +1031,7 @@ export default function App() {
         {route === 'home' && (
           <section className="home-page">
             <div className="hero-panel home-hero">
-              <p className="eyebrow">Chào bé, cùng chơi Rubik nhé!</p>
-              <h2>Học giải Rubik 3×3 từng bước thật vui</h2>
-              <p className="hero-copy">
-                Có khối Rubik 3D để xoay thử, 16 bài học dễ hiểu và đồng hồ bấm giờ để bé
-                xem mình giải nhanh hơn mỗi ngày.
-              </p>
+              <h2>Học giải Rubik 3×3</h2>
               <div className="hero-actions">
                 <button
                   type="button"
@@ -1147,32 +1045,19 @@ export default function App() {
                   type="button"
                   className="button"
                   disabled={busy}
-                  onClick={() => navigate('timer')}
+                  onClick={() => navigate('freeplay')}
                 >
-                  Bấm giờ
+                  Tự do
                 </button>
                 <button
                   type="button"
                   className="button"
                   disabled={busy}
-                  onClick={() => navigate('freeplay')}
+                  onClick={() => navigate('timer')}
                 >
-                  Chơi tự do
+                  Bấm giờ
                 </button>
               </div>
-              <p className="hero-secondary">
-                <button
-                  type="button"
-                  className="hero-secondary-link"
-                  disabled={busy || solvingByColor}
-                  aria-expanded={showColorSolver}
-                  aria-controls="color-solver-panel"
-                  onClick={() => setShowColorSolver((open) => !open)}
-                >
-                  Giải theo màu
-                </button>
-                <span className="muted"> — mục nâng cao, bé hãy học các bài cơ bản trước.</span>
-              </p>
             </div>
 
             {stateLoaded && !guideDismissed && (
@@ -1232,99 +1117,11 @@ export default function App() {
                       U trên, D dưới, L trái, R phải, F trước, B sau
                     </p>
                   </div>
-                  <KeyMapEditor keymap={keymap} onChange={setKeymap} disabled={busy} />
+                  <KeyMapEditor keymap={keymap} onChange={handleKeymapChange} disabled={busy} />
                 </details>
               </aside>
             </section>
 
-            {showColorSolver && (
-              <details className="color-solver-details" open>
-                <summary>Nâng cao — Giải theo màu</summary>
-              <section
-                id="color-solver-panel"
-                className="panel color-solver-panel"
-                aria-labelledby="color-solver-title"
-              >
-                <div>
-                  <p className="eyebrow">Giải theo màu</p>
-                  <h2 id="color-solver-title">Tô màu 6 mặt khối Rubik</h2>
-                  <p>
-                    Chọn một màu rồi chạm vào từng viên để tô đúng màu bé đang thấy trên khối
-                    thật. Màu ở giữa mỗi mặt (viên tâm) quy định sơ đồ màu của khối.
-                  </p>
-                  <p className="muted">
-                    Mục nâng cao: hãy học và chơi thoải mái với các bài cơ bản trước; mục này
-                    chỉ dành cho bé đã quen xoay khối.
-                  </p>
-                </div>
-                <FaceletEditor
-                  value={faceletState}
-                  onChange={handleFaceletChange}
-                  onSolve={(state) => void handleSolveFacelets(state)}
-                  disabled={busy || solvingByColor}
-                />
-                <div className="button-row">
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={busy || solvingByColor}
-                    onClick={handleApplyFacelets}
-                  >
-                    Áp dụng trạng thái đã tô lên khối 3D
-                  </button>
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={busy || solvingByColor}
-                    onClick={() => setShowColorSolver(false)}
-                  >
-                    Đóng bảng tô màu
-                  </button>
-                </div>
-                {faceletError && (
-                  <p className="facelet-message" role="alert">
-                    {faceletError}
-                  </p>
-                )}
-                {faceletSuccess && (
-                  <p className="facelet-success" role="status">
-                    {faceletSuccess}
-                  </p>
-                )}
-                {solveStatus && (
-                  <p className="facelet-status" role="status" aria-live="polite">
-                    {solveStatus}
-                  </p>
-                )}
-                {solverSolution.length > 0 && (
-                  <div className="facelet-solution">
-                    <p className="muted">Lời giải ({solverSolution.length} nước):</p>
-                    <code className="facelet-solution-code">{solverSolution.join(' ')}</code>
-                    {solvingByColor && (
-                      <p className="muted">
-                        Đang giải: {solutionProgress}/{solverSolution.length}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </section>
-              </details>
-            )}
-
-            <div className="feature-grid">
-              <article className="feature-card">
-                <h3>Khối Rubik 3D</h3>
-                <p>Xoay thử từng mặt bằng chuột hoặc ngón tay, nhìn rõ mọi góc của khối.</p>
-              </article>
-              <article className="feature-card">
-                <h3>Bài học dễ hiểu</h3>
-                <p>16 bài chia làm 3 chặng, có mẹo nhỏ và từ điển thuật ngữ ngay bên cạnh.</p>
-              </article>
-              <article className="feature-card">
-                <h3>Bấm giờ vui</h3>
-                <p>Đồng hồ đếm chính xác, lưu lại thành tích để bé thấy mình tiến bộ.</p>
-              </article>
-            </div>
           </section>
         )}
 
@@ -1367,9 +1164,7 @@ export default function App() {
                 </div>
 
                 <div className="learn-tools">
-                  <details className="learn-settings">
-                    <summary>Nhanh chậm &amp; nhãn mặt</summary>
-                    {speedPicker}
+                  {isNotationLesson && (
                     <label className="label-toggle">
                       <input
                         type="checkbox"
@@ -1378,6 +1173,10 @@ export default function App() {
                       />
                       <span>Hiện nhãn mặt U D L R F B</span>
                     </label>
+                  )}
+                  <details className="learn-settings">
+                    <summary>Tốc độ xoay</summary>
+                    {speedPicker}
                   </details>
                   <GlossaryPopover />
                 </div>
@@ -1519,6 +1318,9 @@ export default function App() {
                         algorithmId={currentDemo.algorithm.id}
                         name={currentDemo.algorithm.name}
                         notation={currentDemo.algorithm.notation}
+                        lessonAlgorithms={currentLesson.algorithmIds
+                          .map((id) => ALGORITHMS_BY_ID.get(id))
+                          .filter((item): item is NonNullable<typeof item> => Boolean(item))}
                       />
                     )}
                   {currentLesson.quiz.length > 0 && (
@@ -1671,48 +1473,21 @@ export default function App() {
         )}
 
         {route === 'freeplay' && (
-          <section className="workspace">
-            <div className="viewport-card">
-              {viewport}
-              {cubeHint}
-              {isSolvedCube && wasScrambled && (
-                <p className="solved-banner" role="status">
-                  <span aria-hidden="true">🎉</span> Đã giải xong!
-                </p>
-              )}
-              <ControlBar
-                speed={speed}
-                onSpeedChange={handleSpeedChange}
-                onScramble={handleRandom}
-                onReset={handleReset}
-                disabled={busy}
-              />
-              {facePad}
-              <div className="button-row">
-                <button type="button" className="button" disabled={busy} onClick={handleReset}>
-                  Về khối đã giải
-                </button>
-              </div>
-            </div>
-
-            <aside className="panel">
-              <div>
-                <p className="eyebrow">Chơi tự do</p>
-                <h2>Khám phá từng nước xoay</h2>
-                <p>
-                  Bấm các nút mặt U, D, L, R, F, B để xoay khối. Bé cứ thử thoải mái, không
-                  sợ sai đâu!
-                </p>
-              </div>
-
-              <p
-                className={`sync-badge${synced ? ' ok' : ' warn'}`}
-                data-sync={synced ? 'ok' : 'mismatch'}
-              >
-                {synced ? '✓ Khối 3D đang khớp với bài học' : '⚠ Khối 3D chưa khớp, bé bấm Đặt lại nhé'}
-              </p>
-            </aside>
-          </section>
+          <FreeSolvePage
+            view={freeSolveView}
+            onViewChange={handleFreeSolveViewChange}
+            speed={speed}
+            onSpeedChange={handleSpeedChange}
+            reducedMotion={reducedMotion}
+            keymap={keymap}
+            onOpenLesson={(lessonId) => {
+              const target = LESSONS_BY_ID.get(lessonId)
+              if (target) {
+                setRoute('learn')
+                loadLesson(target, 0)
+              }
+            }}
+          />
         )}
 
         {route === 'history' && <HistoryPage onChanged={refreshStats} />}

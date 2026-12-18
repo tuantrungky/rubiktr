@@ -118,7 +118,7 @@ describe('curriculum', () => {
     // Bước moves: setup rỗng; algorithm chỉ khi bước tự khai algorithmId.
     const movesWithAlgo = getStepDemo(getLessonById('basic-1-notation')!, 1);
     expect(movesWithAlgo.notation).toBe("R R' U U' F F' L L' D D' B B' R2");
-    expect(movesWithAlgo.setupMoves).toBe('');
+    expect(movesWithAlgo.setupMoves).toBe(getAlgorithmById('algo-notation-demo')!.setupMoves);
     expect(movesWithAlgo.hasExplicitMoves).toBe(true);
     expect(movesWithAlgo.algorithm?.id).toBe('algo-notation-demo');
     expect(getStepDemo(getLessonById('basic-1-notation')!, 2)).toEqual({

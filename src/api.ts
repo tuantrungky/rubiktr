@@ -6,6 +6,9 @@
  * - Không lưu trữ phía trình duyệt; mọi dữ liệu đi qua API.
  */
 
+import type { MultiPlanResponse, PlanKind } from './solver/multiplan'
+import type { ColorScheme } from './solver/solve'
+
 export type SolveStatus = 'ok' | 'plus2' | 'dnf'
 export type Penalty = 'NONE' | 'PLUS2' | 'DNF'
 
@@ -255,4 +258,14 @@ export function putState(key: string, value: unknown): Promise<{ key: string; va
     '/state',
     jsonRequest('PUT', { key, value }),
   )
+}
+
+export function postMultiplanSolve(input: {
+  scramble?: string
+  state?: string
+  colorScheme?: ColorScheme | null
+  plans?: readonly PlanKind[]
+  timeBudgetMs?: number
+}): Promise<MultiPlanResponse> {
+  return request<MultiPlanResponse>('/solve/multiplan', jsonRequest('POST', input))
 }
