@@ -181,6 +181,113 @@ describe('GET/PUT /api/state (theme, keymap, free_solve_view)', () => {
   });
 });
 
+describe('GET/PUT /api/state (learn_ui_prefs)', () => {
+  it('trả về mặc định và lưu learn_ui_prefs hợp lệ', async () => {
+    const initialRes = await fetch(`${base}/api/state`);
+    expect(initialRes.status).toBe(200);
+    const initialBody = (await initialRes.json()) as {
+      values: { learn_ui_prefs: Record<string, unknown> };
+    };
+    expect(initialBody.values.learn_ui_prefs).toEqual({
+      panelPlacement: 'inside',
+      notationPlacement: 'inside',
+      leftCollapsed: false,
+      visibleButtons: {
+        prev: true,
+        next: true,
+        play: true,
+        reset: true,
+        random: true,
+        faceLabels: true,
+        speed: true,
+        glossary: true,
+      },
+    });
+
+    const nextPrefs = {
+      panelPlacement: 'outside',
+      notationPlacement: 'outside',
+      leftCollapsed: true,
+      visibleButtons: {
+        prev: false,
+        next: true,
+        play: true,
+        reset: false,
+        random: true,
+        faceLabels: true,
+        speed: false,
+        glossary: true,
+      },
+    };
+    const putRes = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'learn_ui_prefs', value: nextPrefs }),
+    });
+    expect(putRes.status).toBe(200);
+
+    const afterRes = await fetch(`${base}/api/state`);
+    const afterBody = (await afterRes.json()) as {
+      values: { learn_ui_prefs: Record<string, unknown> };
+    };
+    expect(afterBody.values.learn_ui_prefs).toEqual(nextPrefs);
+  });
+
+  it('chặn ẩn đồng thời cả nút Lùi và nút Tiến (anti-lockout) với 400', async () => {
+    const badPrefs = {
+      panelPlacement: 'inside',
+      notationPlacement: 'inside',
+      leftCollapsed: false,
+      visibleButtons: {
+        prev: false,
+        next: false,
+        play: true,
+        reset: true,
+        random: true,
+        faceLabels: true,
+        speed: true,
+        glossary: true,
+      },
+    };
+    const res = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'learn_ui_prefs', value: badPrefs }),
+    });
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { code: string };
+    expect(body.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('từ chối panelPlacement không hợp lệ với 400', async () => {
+    const res = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'learn_ui_prefs',
+        value: {
+          panelPlacement: 'floating',
+          notationPlacement: 'inside',
+          leftCollapsed: false,
+          visibleButtons: {
+            prev: true,
+            next: true,
+            play: true,
+            reset: true,
+            random: true,
+            faceLabels: true,
+            speed: true,
+            glossary: true,
+          },
+        },
+      }),
+    });
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { code: string };
+    expect(body.code).toBe('VALIDATION_ERROR');
+  });
+});
+
 describe('POST /api/solve/multiplan', () => {
   it('giải scramble hợp lệ và trả về đủ 4 phương án', async () => {
     const res = await fetch(`${base}/api/solve/multiplan`, {

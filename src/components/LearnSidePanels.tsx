@@ -1,167 +1,432 @@
 /**
- * LearnSidePanels — collapsible side panels replacing scattered controls
+ * LearnSidePanels — nhóm nút màn Học thành 2 thanh dọc hai bên khung Rubik.
  *
- * Left panel (collapsed by default): navigation + action buttons
- * - Prev step (←) — blue
- * - Reset lesson — green
- * - Random scramble — green with 🎲
- * - Step indicator
- *
- * Right panel (expanded): settings + controls
- * - Face labels toggle — "Hiện nhãn mặt U D L R F B" — orange
- * - Speed picker — orange
- * - Next step (→) — blue
- * - Step notation display
- *
- * Both panels are collapsible/expandable.
- * On mobile (≤768px): bottom tab bar shows essential controls.
+ * - Panel TRÁI (quay về + hành động): Lùi (xanh dương), Phát/Tạm dừng, Đặt lại, Ngẫu nhiên (xanh lá)
+ * - Panel PHẢI (tiến + cài đặt): Tiến + ký hiệu kế tiếp (xanh dương), xem trước công thức,
+ *   nhãn mặt, tốc độ xoay, nút Tuỳ chỉnh (cam)
+ * - Desktop >=1100px: rail dọc hai bên (không che khối 3D), panel trái thu gọn được thành icon-only
+ * - Tablet 769-1099px & tuỳ chọn outside: hàng trên/dưới ngoài khung khối
+ * - Mobile <=768px: ẩn rail dọc, dùng thanh tab dưới màn hình .learn-mobile-bar
  */
-import { StepNotationBar } from './StepNotationBar'
+import type { ReactNode } from 'react'
+import type { LearnUiPrefs } from '../../shared/types'
+import type { Speed } from '../cube3d/constants'
 
-export interface SidePanelProps {
+export interface LearnSidePanelsProps {
   moveIndex: number
   totalMoves: number
   learnMoves: readonly { token: string }[]
-  effectiveFaceLabels: boolean
-  speed: number
-  setSpeed: (s: number) => void
-  handleFaceLabelsToggle: () => void
-  seekLearnMove: (index: number) => void
-  applyLessonStep: () => void
-  handleRandom: () => void
   freeCube: boolean
-  /** Whether panels are visible (controlled or auto) */
-  panelsVisible: boolean
+  busy: boolean
+  isPlaying: boolean
+  prefs: LearnUiPrefs
+  onToggleLeftCollapsed: () => void
+  speeds: readonly Speed[]
+  speed: Speed
+  onSpeedChange: (speed: Speed) => void
+  showFaceLabelsToggle: boolean
+  effectiveFaceLabels: boolean
+  onFaceLabelsToggle: () => void
+  onPrevStep: () => void
+  onNextStep: () => void
+  onPlayPause: () => void
+  onResetLesson: () => void
+  onRandom: () => void
+  onOpenCustomize: () => void
+  cubeFrame: ReactNode
+  children: ReactNode
 }
 
-/** Main side panels layout */
+function IconPrev() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 12H5" />
+      <path d="M12 19l-7-7 7-7" />
+    </svg>
+  )
+}
+
+function IconNext() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14" />
+      <path d="M12 5l7 7-7 7" />
+    </svg>
+  )
+}
+
+function IconPlay() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 5v14l12-7z" />
+    </svg>
+  )
+}
+
+function IconPause() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
+    </svg>
+  )
+}
+
+function IconReset() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  )
+}
+
+function IconRandom() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <circle cx="9" cy="9" r="1.2" fill="currentColor" />
+      <circle cx="15" cy="9" r="1.2" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+      <circle cx="9" cy="15" r="1.2" fill="currentColor" />
+      <circle cx="15" cy="15" r="1.2" fill="currentColor" />
+    </svg>
+  )
+}
+
+function IconSettings() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  )
+}
+
+function IconCollapse({ collapsed }: { collapsed: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {collapsed ? <path d="M9 18l6-6-6-6" /> : <path d="M15 18l-6-6 6-6" />}
+    </svg>
+  )
+}
+
 export const LearnSidePanels = ({
   moveIndex,
   totalMoves,
   learnMoves,
-  effectiveFaceLabels,
-  speed,
-  setSpeed,
-  handleFaceLabelsToggle,
-  seekLearnMove,
-  applyLessonStep,
-  handleRandom,
   freeCube,
-  panelsVisible,
-}: SidePanelProps) => {
-  // Left panel content (always shows essential nav buttons)
-  const leftPanelContent = (
-    <div className="side-panel-left">
-      <div className="button-group">
-        <button
-          type="button"
-          className="button button-nav button-prev"
-          disabled={moveIndex === 0 || freeCube}
-          onClick={() => seekLearnMove(moveIndex - 1)}
-          title="Lùi bước"
-        >
-          ←
-        </button>
-        {/* Play/Pause removed — already in main learn-controls */}
-        <button
-          type="button"
-          className="button button-nav button-reset"
-          onClick={applyLessonStep}
-          title="Đặt lại bài học"
-        >
-          ↻
-        </button>
-        <button
-          type="button"
-          className="button button-nav button-random"
-          onClick={handleRandom}
-          title="Ngẫu nhiên"
-        >
-          🎲
-        </button>
-      </div>
-      {/* Step indicator */}
-      <div className="step-indicator-mobile">
-        {learnMoves.length > 0 && (
-          <span className="step-index">
-            {moveIndex + 1}/{learnMoves.length}
-          </span>
-        )}
-      </div>
-    </div>
-  )
-
-  // Right panel content (face labels + speed + next button)
-  const rightPanelContent = (
-    <div className="side-panel-right">
-      <div className="button-group">
-        <button
-          type="button"
-          className="button button-nav button-next"
-          disabled={moveIndex >= learnMoves.length - 1 || freeCube}
-          onClick={() => seekLearnMove(moveIndex + 1)}
-          title="Tiến bước"
-        >
-          →
-        </button>
-      </div>
-
-      {/* Face labels toggle */}
-      <div className="setting-group">
-        <label className="label-toggle">
-          <input
-            type="checkbox"
-            checked={effectiveFaceLabels}
-            onChange={handleFaceLabelsToggle}
-          />
-          <span>Hiện nhãn mặt</span>
-        </label>
-      </div>
-
-      {/* Speed setting */}
-      <div className="setting-group">
-        <label className="label-setting">Tốc độ</label>
-        <select
-          className="select-setting"
-          value={speed}
-          onChange={(e) => setSpeed(Number(e.target.value))}
-        >
-          <option value="1">1×</option>
-          <option value="2">2×</option>
-          <option value="4">4×</option>
-          <option value="8">8×</option>
-        </select>
-      </div>
-    </div>
-  )
-
-  // Step notation bar — always visible above cube
-  const notationBar = (
-    <StepNotationBar
-      moveIndex={moveIndex}
-      totalMoves={totalMoves}
-      learnMoves={learnMoves}
-      onNotationClick={() => console.log('notation clicked')}
-      freeCube={freeCube}
-    />
-  )
+  busy,
+  isPlaying,
+  prefs,
+  onToggleLeftCollapsed,
+  speeds,
+  speed,
+  onSpeedChange,
+  showFaceLabelsToggle,
+  effectiveFaceLabels,
+  onFaceLabelsToggle,
+  onPrevStep,
+  onNextStep,
+  onPlayPause,
+  onResetLesson,
+  onRandom,
+  onOpenCustomize,
+  cubeFrame,
+  children,
+}: LearnSidePanelsProps) => {
+  const stepLabel = totalMoves > 0 ? `${Math.min(moveIndex + 1, totalMoves)}/${totalMoves}` : '—'
+  const prevDisabled = moveIndex === 0 || freeCube
+  const nextDisabled = busy || freeCube || moveIndex >= totalMoves
+  const nextToken = !freeCube ? (learnMoves[moveIndex]?.token ?? null) : null
+  const upcomingMoves = !freeCube ? learnMoves.slice(moveIndex, moveIndex + 4) : []
+  const { visibleButtons } = prefs
 
   return (
-    <div className="learn-side-panels{panelsVisible ? '' : ' panels-collapsed'}">
-      {/* Step notation — always visible, never obscures cube */}
-      <div className="step-notation-wrapper">
-        {notationBar}
+    <div className="learn-stage">
+      <div
+        className={`learn-panels-row placement-${prefs.panelPlacement}${prefs.leftCollapsed ? ' left-collapsed' : ''}`}
+      >
+        {/* Rail trái — quay lại & hành động */}
+        <aside className="learn-rail learn-rail-left" aria-label="Điều khiển quay lại và thao tác">
+          <button
+            type="button"
+            className="button learn-rail-toggle"
+            aria-expanded={!prefs.leftCollapsed}
+            aria-label={
+              prefs.leftCollapsed
+                ? 'Mở rộng thanh điều khiển trái'
+                : 'Thu gọn thanh điều khiển trái'
+            }
+            title={prefs.leftCollapsed ? 'Mở rộng nhãn nút bên trái' : 'Thu gọn chỉ còn biểu tượng'}
+            onClick={onToggleLeftCollapsed}
+          >
+            <IconCollapse collapsed={prefs.leftCollapsed} />
+          </button>
+
+          <div className="learn-rail-group">
+            {visibleButtons.prev && (
+              <button
+                type="button"
+                className="button button-nav button-prev learn-rail-btn"
+                disabled={prevDisabled}
+                onClick={onPrevStep}
+                title="Lùi bước — xem lại bước trước"
+                aria-label="Lùi bước"
+              >
+                <IconPrev />
+                <span className="learn-rail-label">Lùi</span>
+              </button>
+            )}
+
+            {visibleButtons.play && (
+              <button
+                type="button"
+                className="button button-action button-play learn-rail-btn"
+                disabled={totalMoves === 0 || freeCube}
+                onClick={onPlayPause}
+                title={isPlaying ? 'Tạm dừng phát tự động' : 'Phát tự động từng bước'}
+                aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
+              >
+                {isPlaying ? <IconPause /> : <IconPlay />}
+                <span className="learn-rail-label">{isPlaying ? 'Tạm dừng' : 'Phát'}</span>
+              </button>
+            )}
+
+            {visibleButtons.reset && (
+              <button
+                type="button"
+                className="button button-action button-reset learn-rail-btn"
+                onClick={onResetLesson}
+                title="Đặt lại bài học về đầu bước này"
+                aria-label="Đặt lại"
+              >
+                <IconReset />
+                <span className="learn-rail-label">Đặt lại</span>
+              </button>
+            )}
+
+            {visibleButtons.random && (
+              <button
+                type="button"
+                className="button button-action button-random learn-rail-btn"
+                onClick={onRandom}
+                title="Tráo khối Rubik ngẫu nhiên"
+                aria-label="Ngẫu nhiên"
+              >
+                <IconRandom />
+                <span className="learn-rail-label">Ngẫu nhiên</span>
+              </button>
+            )}
+          </div>
+
+          <span className="learn-rail-step" aria-live="polite">
+            {prefs.leftCollapsed ? stepLabel : `Bước ${stepLabel}`}
+          </span>
+        </aside>
+
+        {/* Trung tâm — khung khối Rubik 3D (0px chồng lấn) */}
+        <div className="learn-panel-center">{cubeFrame}</div>
+
+        {/* Rail phải — tiến bước + công thức + cài đặt */}
+        <aside className="learn-rail learn-rail-right" aria-label="Tiến bước và cài đặt">
+          <div className="learn-rail-group">
+            {visibleButtons.next && (
+              <button
+                type="button"
+                className="button button-nav button-next learn-rail-btn"
+                disabled={nextDisabled}
+                onClick={onNextStep}
+                title="Tiến bước — áp dụng bước tiếp theo"
+              >
+                <IconNext />
+                <span className="learn-rail-label">Tiến</span>{' '}
+                {nextToken && <span className="next-notation">{nextToken}</span>}
+              </button>
+            )}
+
+            {upcomingMoves.length > 0 && (
+              <div className="learn-rail-notation-preview" aria-hidden="true">
+                {upcomingMoves.map((move, idx) => (
+                  <span
+                    key={`${moveIndex + idx}-${move.token}`}
+                    className={`learn-rail-notation-chip${idx === 0 ? ' current' : ''}`}
+                  >
+                    {move.token}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="learn-rail-settings">
+            {showFaceLabelsToggle && visibleButtons.faceLabels && (
+              <label
+                className="label-toggle learn-rail-toggle-setting"
+                title="Bật/tắt chữ U D L R F B trên các mặt khối"
+              >
+                <input
+                  type="checkbox"
+                  checked={effectiveFaceLabels}
+                  onChange={onFaceLabelsToggle}
+                  aria-label="Hiện nhãn mặt U D L R F B"
+                />
+                <span>Nhãn mặt</span>
+              </label>
+            )}
+
+            {visibleButtons.speed && (
+              <div
+                className="speed-group speed-group-vertical learn-speed-setting"
+                role="group"
+                aria-label="Tốc độ xoay"
+              >
+                {speeds.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`speed-button${value === speed ? ' active' : ''}`}
+                    aria-pressed={value === speed}
+                    onClick={() => onSpeedChange(value)}
+                    disabled={busy}
+                    title={`Tốc độ xoay ${String(value).replace('.', ',')}×`}
+                  >
+                    {`${String(value).replace('.', ',')}×`}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="button button-setting button-customize learn-rail-btn"
+              onClick={onOpenCustomize}
+              title="Tuỳ chỉnh vị trí và ẩn/hiện nút học"
+              aria-label="Tuỳ chỉnh nút"
+            >
+              <IconSettings />
+              <span className="learn-rail-label">Tuỳ chỉnh</span>
+            </button>
+          </div>
+        </aside>
       </div>
 
-      {/* Left panel — visible on desktop, condensed on mobile */}
-      <div className="side-panel-wrapper side-panel-left-wrapper">
-        {panelsVisible ? leftPanelContent : null}
-      </div>
+      {/* Nội dung bên dưới khung khối (gợi ý, từ điển, FacePad, chip công thức...) */}
+      <div className="learn-below-stage">{children}</div>
 
-      {/* Right panel — visible on desktop, condensed on mobile */}
-      <div className="side-panel-wrapper side-panel-right-wrapper">
-        {panelsVisible ? rightPanelContent : null}
-      </div>
+      {/* Mobile ≤768px — công cụ phụ thu gọn */}
+      <details className="learn-mobile-more">
+        <summary>Thêm nút &amp; cài đặt</summary>
+        <div className="learn-mobile-more-body">
+          <div className="learn-mobile-more-actions">
+            {visibleButtons.reset && (
+              <button
+                type="button"
+                className="button button-action button-reset"
+                onClick={onResetLesson}
+              >
+                <IconReset />
+                <span>Đặt lại</span>
+              </button>
+            )}
+            {visibleButtons.random && (
+              <button
+                type="button"
+                className="button button-action button-random"
+                onClick={onRandom}
+              >
+                <IconRandom />
+                <span>Ngẫu nhiên</span>
+              </button>
+            )}
+          </div>
+
+          {showFaceLabelsToggle && visibleButtons.faceLabels && (
+            <label className="label-toggle learn-rail-toggle-setting">
+              <input
+                type="checkbox"
+                checked={effectiveFaceLabels}
+                onChange={onFaceLabelsToggle}
+                aria-label="Hiện nhãn mặt U D L R F B"
+              />
+              <span>Hiện nhãn mặt U D L R F B</span>
+            </label>
+          )}
+
+          {visibleButtons.speed && (
+            <div className="speed-group learn-speed-setting" role="group" aria-label="Tốc độ xoay">
+              {speeds.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`speed-button${value === speed ? ' active' : ''}`}
+                  aria-pressed={value === speed}
+                  onClick={() => onSpeedChange(value)}
+                  disabled={busy}
+                >
+                  {`${String(value).replace('.', ',')}×`}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </details>
+
+      {/* Mobile ≤768px — thanh tab dưới màn hình */}
+      <nav className="learn-mobile-bar" aria-label="Điều khiển bước (di động)">
+        {visibleButtons.prev && (
+          <button
+            type="button"
+            className="button button-nav button-prev"
+            disabled={prevDisabled}
+            onClick={onPrevStep}
+            aria-label="Lùi bước"
+          >
+            <IconPrev />
+            <span>Lùi</span>
+          </button>
+        )}
+
+        {visibleButtons.play && (
+          <button
+            type="button"
+            className="button button-action button-play"
+            disabled={totalMoves === 0 || freeCube}
+            onClick={onPlayPause}
+            aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
+          >
+            {isPlaying ? <IconPause /> : <IconPlay />}
+          </button>
+        )}
+
+        <span className="learn-mobile-step">
+          {nextToken ? `${nextToken} · ` : ''}
+          {stepLabel}
+        </span>
+
+        {visibleButtons.next && (
+          <button
+            type="button"
+            className="button button-nav button-next"
+            disabled={nextDisabled}
+            onClick={onNextStep}
+            aria-label="Tiến bước"
+          >
+            <span>Tiến</span>
+            <IconNext />
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="button button-setting button-customize"
+          onClick={onOpenCustomize}
+          aria-label="Tuỳ chỉnh nút"
+          title="Tuỳ chỉnh nút"
+        >
+          <IconSettings />
+        </button>
+      </nav>
     </div>
   )
 }

@@ -46,6 +46,17 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --transition-base: 150ms ease-in-out;
+
+  /* Learn page semantic colors (WCAG AA with #ffffff text) */
+  --learn-nav-bg: #1d4ed8;
+  --learn-nav-hover: #1e40af;
+  --learn-action-bg: #15803d;
+  --learn-action-hover: #166534;
+  --learn-setting-bg: #c2410c;
+  --learn-setting-hover: #9a3412;
+  --learn-setting-border: #ea580c;
+  --learn-setting-tint: color-mix(in srgb, #f97316 14%, var(--bg-color));
+  --learn-on-color: #ffffff;
 }
 
 /* Dark — gộp từ @media (prefers-color-scheme: dark) cũ; chỉ override biến khác light. */

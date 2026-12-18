@@ -13,7 +13,13 @@ import {
 } from '../shared/curriculum'
 import { parseMoves } from '../shared/notation'
 import { formatTimeMs } from '../shared/stats'
-import type { Lesson, Stage } from '../shared/types'
+import {
+  DEFAULT_LEARN_UI_PREFS,
+  normalizeLearnUiPrefs,
+  type LearnUiPrefs,
+  type Lesson,
+  type Stage,
+} from '../shared/types'
 import {
   getHealth,
   getProgressList,
@@ -31,6 +37,7 @@ import type { CubeSceneController } from './cube3d/CubeSceneController'
 import AlgorithmDemoMedia from './components/AlgorithmDemoMedia'
 import AlgorithmScrambleBar from './components/AlgorithmScrambleBar'
 import AxisDemoPanel from './components/AxisDemoPanel'
+import ButtonCustomizationModal from './components/ButtonCustomizationModal'
 import ControlBar from './components/ControlBar'
 import CubeViewport from './components/CubeViewport'
 import FacePad, {
@@ -41,6 +48,7 @@ import FacePad, {
 } from './components/FacePad'
 import KeyMapEditor from './components/KeyMapEditor'
 import GlossaryPopover from './components/GlossaryPopover'
+import { LearnSidePanels } from './components/LearnSidePanels'
 import LessonQuiz from './components/LessonQuiz'
 import StepIndicator from './components/StepIndicator'
 import { StepNotationBar } from './components/StepNotationBar'
@@ -150,6 +158,8 @@ export default function App() {
   const [keymap, setKeymap] = useState<KeyMap>(DEFAULT_KEYMAP)
   const [theme, setTheme] = useState<Theme>('light')
   const [freeSolveView, setFreeSolveView] = useState<FreeSolveView>('3d')
+  const [learnUiPrefs, setLearnUiPrefs] = useState<LearnUiPrefs>(DEFAULT_LEARN_UI_PREFS)
+  const [customizeOpen, setCustomizeOpen] = useState(false)
 
   const [stats, setStats] = useState<Stats | null>(null)
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
@@ -242,6 +252,9 @@ export default function App() {
         if (nextView) setFreeSolveView(nextView)
         break
       }
+      case 'learn_ui_prefs':
+        setLearnUiPrefs(normalizeLearnUiPrefs(value))
+        break
       default:
         break
     }
@@ -324,6 +337,9 @@ export default function App() {
     const savedFreeSolveView = parseFreeSolveView(values.free_solve_view)
     if (savedFreeSolveView) setFreeSolveView(savedFreeSolveView)
     if (typeof values.guide_dismissed === 'boolean') setGuideDismissed(values.guide_dismissed)
+    if (values.learn_ui_prefs !== undefined) {
+      setLearnUiPrefs(normalizeLearnUiPrefs(values.learn_ui_prefs))
+    }
 
     let loadedProgress: Record<string, Progress> = {}
     try {
@@ -799,6 +815,23 @@ export default function App() {
     [updateAppState],
   )
 
+  const handleLearnUiPrefsChange = useCallback(
+    (next: LearnUiPrefs) => {
+      const normalized = normalizeLearnUiPrefs(next)
+      setLearnUiPrefs(normalized)
+      updateAppState('learn_ui_prefs', normalized)
+    },
+    [updateAppState],
+  )
+
+  const handleTogglePlayPause = useCallback(() => {
+    // Tween đang chạy: Phát/Tạm dừng phải dừng animation thay
+    // vì bị khóa bởi busy; seekLearnMove tăng jobRef để ngắt
+    // tween và dựng lại khối ở đúng bước hiện tại.
+    if (busyRef.current) seekLearnMove(moveIndex)
+    setIsPlaying((prev) => !prev)
+  }, [moveIndex, seekLearnMove])
+
   const selectLesson = useCallback(
     (lessonId: string) => {
       const lesson = LESSONS_BY_ID.get(lessonId)
@@ -911,23 +944,6 @@ export default function App() {
 
   const axisDemoPanel = (
     <AxisDemoPanel onMove={handleFaceMove} disabled={busy} />
-  )
-
-  const speedPicker = (
-    <div className="speed-group" role="group" aria-label="Tốc độ xoay">
-      {SPEEDS.map((value) => (
-        <button
-          key={value}
-          type="button"
-          className={`speed-button${value === speed ? ' active' : ''}`}
-          aria-pressed={value === speed}
-          onClick={() => handleSpeedChange(value)}
-          disabled={busy}
-        >
-          {`${String(value).replace('.', ',')}×`}
-        </button>
-      ))}
-    </div>
   )
 
   const themePicker = (
@@ -1128,127 +1144,115 @@ export default function App() {
 
         {route === 'learn' && (
           <section className="workspace learn-workspace">
-            <div className="viewport-card">
-              {viewport}
-              {cubeHint}
-              {!freeCube && (
+            <div className="viewport-card learn-viewport-card">
+              {learnUiPrefs.notationPlacement === 'outside' && (
                 <StepNotationBar
                   moveIndex={moveIndex}
                   totalMoves={learnMoves.length}
                   learnMoves={learnMoves}
-                  onNotationClick={() => console.log('notation clicked')}
+                  onNotationClick={() => {
+                    void advanceMove()
+                  }}
                   freeCube={freeCube}
+                  busy={busy}
                 />
               )}
-              <details className="axis-demo-details">
-                <summary>Xem cách xoay từng trục</summary>
-                {axisDemoPanel}
-              </details>
 
-              <div className="learn-controls">
-                <div className="control-group">
-                  <button
-                    type="button"
-                    className="button primary"
-                    disabled={learnMoves.length === 0 || freeCube}
-                    onClick={() => {
-                      // Tween đang chạy: Phát/Tạm dừng phải dừng animation thay
-                      // vì bị khóa bởi busy; seekLearnMove tăng jobRef để ngắt
-                      // tween và dựng lại khối ở đúng bước hiện tại.
-                      if (busyRef.current) seekLearnMove(moveIndex)
-                      setIsPlaying(!isPlaying)
-                    }}
-                  >
-                    {isPlaying ? 'Tạm dừng' : 'Phát'}
-                  </button>
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={() => applyLessonStep(currentLesson, lessonStepIndex)}
-                  >
-                    Đặt lại
-                  </button>
-                  <button type="button" className="button" onClick={handleRandom}>
-                    🎲 Ngẫu nhiên
-                  </button>
-                </div>
-
-                <div className="learn-tools">
-                  {isNotationLesson && (
-                    <label className="label-toggle">
-                      <input
-                        type="checkbox"
-                        checked={effectiveFaceLabels}
-                        onChange={handleFaceLabelsToggle}
+              <LearnSidePanels
+                moveIndex={moveIndex}
+                totalMoves={learnMoves.length}
+                learnMoves={learnMoves}
+                freeCube={freeCube}
+                busy={busy}
+                isPlaying={isPlaying}
+                prefs={learnUiPrefs}
+                onToggleLeftCollapsed={() =>
+                  handleLearnUiPrefsChange({
+                    ...learnUiPrefs,
+                    leftCollapsed: !learnUiPrefs.leftCollapsed,
+                  })
+                }
+                speeds={SPEEDS}
+                speed={speed}
+                onSpeedChange={handleSpeedChange}
+                showFaceLabelsToggle={isNotationLesson}
+                effectiveFaceLabels={effectiveFaceLabels}
+                onFaceLabelsToggle={handleFaceLabelsToggle}
+                onPrevStep={() => seekLearnMove(moveIndex - 1)}
+                onNextStep={() => {
+                  void advanceMove()
+                }}
+                onPlayPause={handleTogglePlayPause}
+                onResetLesson={() => applyLessonStep(currentLesson, lessonStepIndex)}
+                onRandom={handleRandom}
+                onOpenCustomize={() => setCustomizeOpen(true)}
+                cubeFrame={
+                  <div className="learn-cube-frame">
+                    {learnUiPrefs.notationPlacement === 'inside' && (
+                      <StepNotationBar
+                        moveIndex={moveIndex}
+                        totalMoves={learnMoves.length}
+                        learnMoves={learnMoves}
+                        onNotationClick={() => {
+                          void advanceMove()
+                        }}
+                        freeCube={freeCube}
+                        busy={busy}
                       />
-                      <span>Hiện nhãn mặt U D L R F B</span>
-                    </label>
-                  )}
-                  <details className="learn-settings">
-                    <summary>Tốc độ xoay</summary>
-                    {speedPicker}
+                    )}
+                    {viewport}
+                  </div>
+                }
+              >
+                {cubeHint}
+
+                <div className="learn-utility-row">
+                  <details className="axis-demo-details">
+                    <summary>Xem cách xoay từng trục</summary>
+                    {axisDemoPanel}
                   </details>
-                  <GlossaryPopover />
+                  {learnUiPrefs.visibleButtons.glossary && <GlossaryPopover />}
                 </div>
-              </div>
 
-              <p className="muted learn-goal-note">
-                {currentStep.body.startsWith('Mục tiêu:')
-                  ? `${currentStep.body.split('. ')[0]}. `
-                  : ''}
-                Đặt lại = làm lại bước này từ đầu.
-              </p>
-
-              {freeCube && (
-                <p className="sync-badge warn" role="status">
-                  Khối đã khác bài học — bấm Đặt lại để về bước {moveIndex + 1}.
+                <p className="muted learn-goal-note">
+                  {currentStep.body.startsWith('Mục tiêu:')
+                    ? `${currentStep.body.split('. ')[0]}. `
+                    : ''}
+                  Đặt lại = làm lại bước này từ đầu.
                 </p>
-              )}
 
-              {learnFacePad}
+                {freeCube && (
+                  <p className="sync-badge warn" role="status">
+                    Khối đã khác bài học — bấm Đặt lại để về bước {moveIndex + 1}.
+                  </p>
+                )}
 
-              <div className="learn-step-controls button-row">
-                <div className="button-group button-group-left">
-                  <button
-                    type="button"
-                    className="button button-nav button-prev"
-                    disabled={moveIndex === 0}
-                    onClick={() => seekLearnMove(moveIndex - 1)}
-                    title="Lùi bước — xem lại thuật toán trước"
-                  >
-                    ← Lùi
-                  </button>
-                </div>
-                <div className="button-group button-group-right">
-                  <button
-                    type="button"
-                    className="button button-nav button-next"
-                    disabled={busy || freeCube || moveIndex >= learnMoves.length}
-                    onClick={advanceMove}
-                    title="Tiến bước — áp dụng thuật toán tiếp theo"
-                  >
-                    Tiến → <span className="next-notation">
-                      {learnMoves[moveIndex]?.token ?? '—'}
-                    </span>
-                  </button>
-                </div>
-              </div>
+                {learnFacePad}
 
-              {!freeCube && (
-                <AlgorithmScrambleBar
-                  algorithm={currentDemo.notation}
-                  activeIndex={moveIndex}
-                  onStepClick={seekLearnMove}
-                />
-              )}
-              {learnMoves.length > 0 && !freeCube && (
-                <StepIndicator
-                  total={learnMoves.length}
-                  current={moveIndex}
-                  label="Các bước"
-                  onSelect={seekLearnMove}
-                />
-              )}
+                {!freeCube && (
+                  <AlgorithmScrambleBar
+                    algorithm={currentDemo.notation}
+                    activeIndex={moveIndex}
+                    onStepClick={seekLearnMove}
+                  />
+                )}
+                {learnMoves.length > 0 && !freeCube && (
+                  <StepIndicator
+                    total={learnMoves.length}
+                    current={moveIndex}
+                    label="Các bước"
+                    onSelect={seekLearnMove}
+                  />
+                )}
+              </LearnSidePanels>
+
+              <ButtonCustomizationModal
+                open={customizeOpen}
+                prefs={learnUiPrefs}
+                onChange={handleLearnUiPrefsChange}
+                onResetDefaults={() => handleLearnUiPrefsChange(DEFAULT_LEARN_UI_PREFS)}
+                onClose={() => setCustomizeOpen(false)}
+              />
             </div>
 
             <aside className="panel learn-panel">

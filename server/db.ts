@@ -11,6 +11,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { DEFAULT_LEARN_UI_PREFS } from '../shared/types.ts';
 
 export const SCHEMA_VERSION = 2;
 export const DEFAULT_PROFILE_ID = 1;
@@ -49,6 +50,12 @@ export const DEFAULT_STATE: Readonly<Record<string, unknown>> = {
   last_lesson_id: 'basic-1-notation',
   /** Thẻ hướng dẫn 3 bước ở màn hình đầu — ẩn sau khi bé bấm "Tôi hiểu rồi". */
   guide_dismissed: false,
+  /** Màn Học: hiện/ẩn panel điều khiển dọc hai bên khối (tuỳ chỉnh của bé). */
+  learn_panels_visible: true,
+  /** Màn Học: vị trí thanh công thức bước — 'inside' trong khung khối, 'outside' ngoài khung. */
+  step_notation_position: 'inside',
+  /** Màn Học: tuỳ chỉnh vị trí & ẩn/hiện panel và các nút điều khiển. */
+  learn_ui_prefs: DEFAULT_LEARN_UI_PREFS,
 };
 
 export type SolveStatus = 'ok' | 'plus2' | 'dnf';

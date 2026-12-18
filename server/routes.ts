@@ -8,6 +8,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isValidNotation } from '../shared/notation.ts';
 import { computeStats } from '../shared/stats.ts';
+import { validateLearnUiPrefs } from '../shared/types.ts';
 import {
   DEFAULT_PLANS,
   solveMultiPlan,
@@ -150,6 +151,30 @@ function parseStateKey(value: unknown): string {
     fail('Khóa cài đặt chỉ gồm chữ, số, dấu chấm, gạch dưới hoặc gạch ngang (tối đa 64 ký tự).');
   }
   return key;
+}
+
+/**
+ * Schema từng khóa có cấu trúc riêng (còn lại giữ hành vi cũ: nhận giá trị bất kỳ).
+ * Chặn giá trị hỏng trước khi ghi SQLite — client có fallback mặc định khi đọc lại.
+ */
+function validateStateValue(key: string, value: unknown): void {
+  switch (key) {
+    case 'learn_panels_visible':
+      if (typeof value !== 'boolean') fail('learn_panels_visible phải là true/false.');
+      break;
+    case 'step_notation_position':
+      if (value !== 'inside' && value !== 'outside') {
+        fail('step_notation_position phải là "inside" hoặc "outside".');
+      }
+      break;
+    case 'learn_ui_prefs': {
+      const error = validateLearnUiPrefs(value);
+      if (error) fail(error);
+      break;
+    }
+    default:
+      break;
+  }
 }
 
 function parseLimit(url: URL): number {
@@ -401,6 +426,7 @@ async function dispatch(req: IncomingMessage, url: URL, store: Store): Promise<R
       if (!Object.prototype.hasOwnProperty.call(body, 'value')) {
         fail('Thiếu trường value.');
       }
+      validateStateValue(key, body.value);
       store.setStateValue(key, body.value);
       return { status: 200, body: { key, value: body.value } };
     }
