@@ -6,8 +6,7 @@ const DESKTOP_SCREENSHOT = '/tmp/rubik-trainer-desktop-1280.png'
 async function openPractice(page: Page): Promise<void> {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
-  // Hero có nút "Bấm giờ" trùng tên nav: scope vào .hero-actions như nút hero gốc.
-  await page.locator('.hero-actions').getByRole('button', { name: 'Bấm giờ', exact: true }).click()
+  await page.locator('.app-nav').getByRole('button', { name: 'Bấm giờ', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 }
 
@@ -50,7 +49,7 @@ test('home loads and cube canvas renders with WebGL', async ({ page }) => {
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Học bài' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bắt đầu học' })).toBeVisible()
 
   // Khối Rubik hiện ngay trên Trang chủ, không còn thanh gợi ý cube-hint thừa.
   const canvas = page.locator('.cube-viewport canvas')
@@ -186,7 +185,7 @@ test('sound and speed settings persist on the server across reload', async ({ pa
     'aria-pressed',
     'true',
   )
-  await page.locator('.hero-actions').getByRole('button', { name: 'Bấm giờ', exact: true }).click()
+  await page.locator('.app-nav').getByRole('button', { name: 'Bấm giờ', exact: true }).click()
   await expect(page.getByRole('button', { name: '2×', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -232,17 +231,17 @@ test('lesson step progress persists via SQLite across page reload', async ({ pag
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 
-  // Chuyển sang Bước 2 (bấm tab bước thứ 2)
+  // Chuyển sang Phần 2 (bấm tab phần thứ 2)
   await page.locator('.lesson-step-tab').nth(1).click()
-  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Phần 2')
 
   // Reload trang - localStorage effect sẽ khôi phục lessonStepIndex = 1
   await page.reload()
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 
-  // Verify: Bước 2 vẫn đang active sau reload (đã khôi phục từ localStorage)
-  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
+  // Verify: Phần 2 vẫn đang active sau reload
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Phần 2')
 })
 
 test('theme light/dark/neon via header toggle persists across reload', async ({ page }) => {
@@ -422,26 +421,26 @@ test('learn guided basic-1 step 2: expected R advances, wrong tile notice, Reset
 
   // Tab bước chọn bằng class + vị trí để chắc chắn đúng tab.
   await page.locator('.lesson-step-tab').nth(1).click()
-  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Phần 2')
 
   const summary = page.locator('.step-summary span').last()
-  await expect(summary).toHaveText('0 / 13 bước')
+  await expect(summary).toHaveText('0 / 13 nước')
 
   const tileR = faceTile(page, 'R')
   await expect(tileR).toHaveClass(/expected/)
   await tileR.click()
-  await expect(summary).toHaveText('1 / 13 bước')
+  await expect(summary).toHaveText('1 / 13 nước')
   await expect(faceTile(page, 'F')).toBeEnabled()
 
-  // Bước tiếp theo là R'; bấm F sai lệch bài học -> notice khối tự do.
+  // Nước tiếp theo là R'; bấm F sai lệch bài học -> notice khối tự do.
   const tileF = faceTile(page, 'F')
   await tileF.click()
   await expect(page.getByText(/Khối đã khác bài học/)).toBeVisible()
   await expect(tileF).toBeEnabled()
 
-  await page.getByRole('button', { name: 'Đặt lại', exact: true }).click()
+  await page.getByRole('button', { name: 'Làm lại từ đầu', exact: true }).click()
   await expect(page.getByText(/Khối đã khác bài học/)).toBeHidden()
-  await expect(summary).toHaveText('0 / 13 bước')
+  await expect(summary).toHaveText('0 / 13 nước')
 })
 
 test('learn Random mid-Play shows free-cube notice and non-solved cube', async ({ page }) => {
@@ -449,15 +448,76 @@ test('learn Random mid-Play shows free-cube notice and non-solved cube', async (
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 
-  // Tab bước chọn bằng class + vị trí để chắc chắn đúng tab.
+  // Tab phần chọn bằng class + vị trí để chắc chắn đúng tab.
   await page.locator('.lesson-step-tab').nth(1).click()
   const summary = page.locator('.step-summary span').last()
-  await expect(summary).toHaveText('0 / 13 bước')
+  await expect(summary).toHaveText('0 / 13 nước')
 
   await page.getByRole('button', { name: 'Phát', exact: true }).click()
-  await expect(summary).not.toHaveText('0 / 13 bước')
+  await expect(summary).not.toHaveText('0 / 13 nước')
 
   await page.getByRole('button', { name: /Ngẫu nhiên/ }).click()
   await expect(page.getByText(/Khối đã khác bài học/)).toBeVisible()
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
+})
+
+test('P0-1: active nav tab keeps distinct background and text color on desktop hover and mobile tap', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  const learnTab = page.locator('.nav-button', { hasText: 'Học' })
+  await learnTab.click()
+  await expect(learnTab).toHaveClass(/active/)
+  await learnTab.hover()
+
+  const desktopColors = await learnTab.evaluate((el) => {
+    const style = window.getComputedStyle(el)
+    return { bg: style.backgroundColor, color: style.color }
+  })
+  expect(desktopColors.bg).not.toBe(desktopColors.color)
+  expect(desktopColors.bg).not.toBe('rgb(255, 255, 255)')
+
+  await page.setViewportSize({ width: 375, height: 812 })
+  const timerTab = page.locator('.nav-button', { hasText: 'Bấm giờ' })
+  await timerTab.click()
+  await expect(timerTab).toHaveClass(/active/)
+
+  const mobileColors = await timerTab.evaluate((el) => {
+    const style = window.getComputedStyle(el)
+    return { bg: style.backgroundColor, color: style.color }
+  })
+  expect(mobileColors.bg).not.toBe(mobileColors.color)
+  expect(mobileColors.bg).not.toBe('rgb(255, 255, 255)')
+})
+
+test('P0-2: mobile Timer shows clock and scramble immediately without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  await page.locator('.nav-button', { hasText: 'Bấm giờ' }).click()
+  const timerBlock = page.locator('.timer-block')
+  await expect(timerBlock).toBeVisible()
+  const box = await timerBlock.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box!.y).toBeLessThan(650)
+})
+
+test('P0-3: mobile Free Solve solutions sheet starts collapsed and does not cover cube', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  await page.locator('.nav-button', { hasText: 'Tự do' }).click()
+  await page.getByRole('button', { name: /Ngẫu nhiên/ }).click()
+  await page.getByRole('button', { name: /Giải khối/ }).click()
+
+  const sheet = page.locator('.solutions-panel.collapsed')
+  await expect(sheet).toBeVisible()
+  const cubeBox = await page.locator('.cube-viewport').boundingBox()
+  const sheetBox = await sheet.boundingBox()
+  expect(cubeBox).not.toBeNull()
+  expect(sheetBox).not.toBeNull()
+  expect(sheetBox!.y).toBeGreaterThanOrEqual(cubeBox!.y + cubeBox!.height)
 })

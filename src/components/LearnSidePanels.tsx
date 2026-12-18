@@ -72,11 +72,21 @@ function IconPause() {
   )
 }
 
-function IconReset() {
+function IconPlayReplay() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="6 7 14 12 6 17 6 7" fill="currentColor" stroke="none" />
+      <path d="M15 7a6 6 0 1 1-1.5 9.8" />
+      <path d="M15 4v3h3" />
+    </svg>
+  )
+}
+
+function IconRestart() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
+      <path d="M6 5v14" />
+      <polygon points="18 6 9 12 18 18 18 6" fill="currentColor" stroke="none" />
     </svg>
   )
 }
@@ -136,10 +146,9 @@ export const LearnSidePanels = ({
   children,
 }: LearnSidePanelsProps) => {
   const stepLabel = totalMoves > 0 ? `${Math.min(moveIndex + 1, totalMoves)}/${totalMoves}` : '—'
-  const prevDisabled = moveIndex === 0 || freeCube
+  const prevDisabled = busy || moveIndex === 0 || freeCube
   const nextDisabled = busy || freeCube || moveIndex >= totalMoves
   const nextToken = !freeCube ? (learnMoves[moveIndex]?.token ?? null) : null
-  const upcomingMoves = !freeCube ? learnMoves.slice(moveIndex, moveIndex + 4) : []
   const { visibleButtons } = prefs
   const isAtEnd = totalMoves > 0 && moveIndex >= totalMoves && !isPlaying
   const playLabel = isPlaying ? 'Tạm dừng' : isAtEnd ? 'Chơi lại' : 'Phát'
@@ -164,13 +173,14 @@ export const LearnSidePanels = ({
             aria-expanded={!prefs.leftCollapsed}
             aria-label={
               prefs.leftCollapsed
-                ? 'Mở rộng thanh điều khiển trái'
-                : 'Thu gọn thanh điều khiển trái'
+                ? 'Mở rộng nhãn thanh điều khiển trái'
+                : 'Thu gọn nhãn thanh điều khiển trái'
             }
-            title={prefs.leftCollapsed ? 'Mở rộng nhãn nút bên trái' : 'Thu gọn chỉ còn biểu tượng'}
+            title={prefs.leftCollapsed ? 'Mở rộng nhãn nút' : 'Thu gọn nhãn'}
             onClick={onToggleLeftCollapsed}
           >
             <IconCollapse collapsed={prefs.leftCollapsed} />
+            {!prefs.leftCollapsed && <span className="learn-rail-toggle-text">Thu gọn</span>}
           </button>
 
           <div className="learn-rail-group">
@@ -180,8 +190,8 @@ export const LearnSidePanels = ({
                 className="button button-nav button-prev learn-rail-btn"
                 disabled={prevDisabled}
                 onClick={onPrevStep}
-                title="Lùi bước — xem lại bước trước"
-                aria-label="Lùi bước"
+                title="Lùi nước — xem lại nước trước"
+                aria-label="Lùi nước"
               >
                 <IconPrev />
                 <span className="learn-rail-label">Lùi</span>
@@ -197,7 +207,7 @@ export const LearnSidePanels = ({
                 title={playTitle}
                 aria-label={playLabel}
               >
-                {isPlaying ? <IconPause /> : isAtEnd ? <IconReset /> : <IconPlay />}
+                {isPlaying ? <IconPause /> : isAtEnd ? <IconPlayReplay /> : <IconPlay />}
                 <span className="learn-rail-label">{playLabel}</span>
               </button>
             )}
@@ -207,11 +217,11 @@ export const LearnSidePanels = ({
                 type="button"
                 className="button button-action button-reset learn-rail-btn"
                 onClick={onResetLesson}
-                title="Đặt lại bài học về đầu bước này"
-                aria-label="Đặt lại"
+                title="Làm lại phần này từ đầu"
+                aria-label="Làm lại từ đầu"
               >
-                <IconReset />
-                <span className="learn-rail-label">Đặt lại</span>
+                <IconRestart />
+                <span className="learn-rail-label">Làm lại từ đầu</span>
               </button>
             )}
 
@@ -230,7 +240,7 @@ export const LearnSidePanels = ({
           </div>
 
           <span className="learn-rail-step" aria-live="polite">
-            {prefs.leftCollapsed ? stepLabel : `Bước ${stepLabel}`}
+            {prefs.leftCollapsed ? stepLabel : `Nước ${stepLabel}`}
           </span>
         </aside>
 
@@ -246,25 +256,13 @@ export const LearnSidePanels = ({
                 className="button button-nav button-next learn-rail-btn"
                 disabled={nextDisabled}
                 onClick={onNextStep}
-                title="Tiến bước — áp dụng bước tiếp theo"
+                title="Tiến nước — áp dụng nước tiếp theo"
+                aria-label={nextToken ? `Tiến ${nextToken}` : 'Tiến'}
               >
                 <IconNext />
                 <span className="learn-rail-label">Tiến</span>{' '}
                 {nextToken && <span className="next-notation">{nextToken}</span>}
               </button>
-            )}
-
-            {upcomingMoves.length > 0 && (
-              <div className="learn-rail-notation-preview" aria-hidden="true">
-                {upcomingMoves.map((move, idx) => (
-                  <span
-                    key={`${moveIndex + idx}-${move.token}`}
-                    className={`learn-rail-notation-chip${idx === 0 ? ' current' : ''}`}
-                  >
-                    {move.token}
-                  </span>
-                ))}
-              </div>
             )}
           </div>
 
@@ -310,11 +308,11 @@ export const LearnSidePanels = ({
               type="button"
               className="button button-setting button-customize learn-rail-btn"
               onClick={onOpenCustomize}
-              title="Tuỳ chỉnh vị trí và ẩn/hiện nút học"
-              aria-label="Tuỳ chỉnh nút"
+              title="Cài đặt và sắp xếp nút học (cho người lớn)"
+              aria-label="Cài đặt nút"
             >
               <IconSettings />
-              <span className="learn-rail-label">Tuỳ chỉnh</span>
+              <span className="learn-rail-label">Cài đặt</span>
             </button>
           </div>
         </aside>
@@ -323,7 +321,7 @@ export const LearnSidePanels = ({
       {/* Nội dung bên dưới khung khối (gợi ý, từ điển, FacePad, chip công thức...) */}
       <div className="learn-below-stage">{children}</div>
 
-      {/* Mobile ≤768px — nút Đặt lại / Ngẫu nhiên luôn hiện, không bị ẩn khi co chiều ngang */}
+      {/* Mobile ≤768px — nút Làm lại từ đầu / Ngẫu nhiên luôn hiện, không bị ẩn khi co chiều ngang */}
       {(visibleButtons.reset || visibleButtons.random) && (
         <div className="learn-mobile-quick-actions">
           {visibleButtons.reset && (
@@ -332,8 +330,8 @@ export const LearnSidePanels = ({
               className="button button-action button-reset"
               onClick={onResetLesson}
             >
-              <IconReset />
-              <span>Đặt lại</span>
+              <IconRestart />
+              <span>Làm lại từ đầu</span>
             </button>
           )}
           {visibleButtons.random && (
@@ -394,7 +392,7 @@ export const LearnSidePanels = ({
             className="button button-nav button-prev"
             disabled={prevDisabled}
             onClick={onPrevStep}
-            aria-label="Lùi bước"
+            aria-label="Lùi nước"
           >
             <IconPrev />
             <span>Lùi</span>
@@ -410,7 +408,7 @@ export const LearnSidePanels = ({
             aria-label={playLabel}
             title={playTitle}
           >
-            {isPlaying ? <IconPause /> : isAtEnd ? <IconReset /> : <IconPlay />}
+            {isPlaying ? <IconPause /> : isAtEnd ? <IconPlayReplay /> : <IconPlay />}
           </button>
         )}
 
@@ -425,7 +423,7 @@ export const LearnSidePanels = ({
             className="button button-nav button-next"
             disabled={nextDisabled}
             onClick={onNextStep}
-            aria-label="Tiến bước"
+            aria-label="Tiến nước"
           >
             <span>Tiến</span>
             <IconNext />
@@ -436,8 +434,8 @@ export const LearnSidePanels = ({
           type="button"
           className="button button-setting button-customize"
           onClick={onOpenCustomize}
-          aria-label="Tuỳ chỉnh nút"
-          title="Tuỳ chỉnh nút"
+          aria-label="Cài đặt nút"
+          title="Cài đặt nút"
         >
           <IconSettings />
         </button>

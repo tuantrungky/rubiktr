@@ -23,7 +23,7 @@ export default function StepIndicator({
       <div className="step-summary">
         <span>{label}</span>
         <span aria-live="polite">
-          {done ? 'Hoàn thành!' : `${safeCurrent} / ${safeTotal} bước`}
+          {done ? 'Hoàn thành!' : `${safeCurrent} / ${safeTotal} nước`}
         </span>
       </div>
 
@@ -36,7 +36,7 @@ export default function StepIndicator({
               key={index}
               type="button"
               className={`step-dot${state}`}
-              aria-label={`Tới bước ${index + 1}`}
+              aria-label={`Tới nước ${index + 1}`}
               aria-current={index === safeCurrent ? 'step' : undefined}
               disabled={!onSelect}
               onClick={() => onSelect?.(index)}

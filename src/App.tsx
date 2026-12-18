@@ -48,7 +48,6 @@ import FacePad, {
 import KeyMapEditor from './components/KeyMapEditor'
 import GlossaryPopover from './components/GlossaryPopover'
 import { LearnSidePanels } from './components/LearnSidePanels'
-import StepIndicator from './components/StepIndicator'
 import { StepNotationBar } from './components/StepNotationBar'
 import TimerDisplay from './components/TimerDisplay'
 import FreeSolvePage, { type FreeSolveView } from './pages/FreeSolvePage'
@@ -159,6 +158,8 @@ export default function App() {
   const [learnUiPrefs, setLearnUiPrefs] = useState<LearnUiPrefs>(DEFAULT_LEARN_UI_PREFS)
   const [customizeOpen, setCustomizeOpen] = useState(false)
   const [learnPanelOpen, setLearnPanelOpen] = useState(false)
+  const [mobileHeaderSettingsOpen, setMobileHeaderSettingsOpen] = useState(false)
+  const [offlineBannerDismissed, setOfflineBannerDismissed] = useState(false)
 
   const [stats, setStats] = useState<Stats | null>(null)
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
@@ -942,10 +943,10 @@ export default function App() {
       <button
         type="button"
         className="button cube-hint-reset"
-        aria-label="Nhìn lại khối Rubik"
+        aria-label="Về góc nhìn ban đầu"
         onClick={() => controllerRef.current?.resetView()}
       >
-        ↺ Nhìn lại
+        ↺ Về góc nhìn ban đầu
       </button>
     </div>
   )
@@ -1058,20 +1059,35 @@ export default function App() {
             ))}
           </nav>
 
-          <button
-            type="button"
-            className={`sound-toggle${soundEnabled ? ' active' : ''}`}
-            aria-pressed={soundEnabled}
-            onClick={handleSoundToggle}
-          >
-            {soundEnabled ? '🔊 Âm thanh' : '🔇 Âm thanh'}
-          </button>
-          {themePicker}
+          <div className="header-settings-mobile-bar">
+            <button
+              type="button"
+              className="button header-settings-trigger"
+              aria-expanded={mobileHeaderSettingsOpen}
+              aria-label="Âm thanh và giao diện"
+              title="Âm thanh và giao diện"
+              onClick={() => setMobileHeaderSettingsOpen((prev) => !prev)}
+            >
+              ⚙
+            </button>
+          </div>
+
+          <div className={`header-settings-group${mobileHeaderSettingsOpen ? ' open' : ''}`}>
+            <button
+              type="button"
+              className={`sound-toggle${soundEnabled ? ' active' : ''}`}
+              aria-pressed={soundEnabled}
+              onClick={handleSoundToggle}
+            >
+              {soundEnabled ? '🔊 Âm thanh' : '🔇 Âm thanh'}
+            </button>
+            {themePicker}
+          </div>
         </div>
       </header>
 
       <main className="app-page">
-        {serverStatus === 'offline' && (
+        {serverStatus === 'offline' && !offlineBannerDismissed && (
           <div className="server-banner" role="alert">
             <span>
               Không kết nối được máy chủ lưu điểm. Bé vẫn xem bài và xoay khối được, nhưng
@@ -1079,6 +1095,14 @@ export default function App() {
             </span>
             <button type="button" className="button" onClick={() => void loadServerSettings()}>
               Thử kết nối lại
+            </button>
+            <button
+              type="button"
+              className="button"
+              aria-label="Đóng thông báo"
+              onClick={() => setOfflineBannerDismissed(true)}
+            >
+              ×
             </button>
           </div>
         )}
@@ -1090,27 +1114,11 @@ export default function App() {
               <div className="hero-actions">
                 <button
                   type="button"
-                  className="button primary"
+                  className="button primary home-cta-btn"
                   disabled={busy}
                   onClick={() => navigate('learn')}
                 >
-                  Học bài
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  disabled={busy}
-                  onClick={() => navigate('freeplay')}
-                >
-                  Tự do
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  disabled={busy}
-                  onClick={() => navigate('timer')}
-                >
-                  Bấm giờ
+                  Bắt đầu học
                 </button>
               </div>
             </div>
@@ -1120,9 +1128,9 @@ export default function App() {
                 <div>
                   <h3 id="guide-title">3 điều bé cần biết trước khi bắt đầu</h3>
                   <ol className="guide-list">
-                    <li>Chạm nút có viền đỏ và chữ “Làm bước này” để đi bước tiếp theo.</li>
+                    <li>Chọn Học để bắt đầu học từng bước.</li>
                     <li>Kéo khối bằng chuột hoặc ngón tay để nhìn các mặt.</li>
-                    <li>Làm sai thì bấm Đặt lại để làm lại bước đó.</li>
+                    <li>Làm sai thì bấm Làm lại từ đầu để thử lại.</li>
                   </ol>
                 </div>
                 <button type="button" className="button primary" onClick={dismissGuide}>
@@ -1156,8 +1164,8 @@ export default function App() {
               </div>
 
               <aside className="panel">
-                <details className="home-advanced">
-                  <summary>Cài đặt nâng cao</summary>
+                <details className="home-advanced" open>
+                  <summary>Phím tắt &amp; Mặt khối</summary>
                   <div className="face-legend">
                     <div className="face-legend-net" aria-hidden="true">
                       <span className="face-legend-cell face-u">U Trên</span>
@@ -1182,6 +1190,42 @@ export default function App() {
         {route === 'learn' && (
           <section className="workspace learn-workspace">
             <div className="viewport-card learn-viewport-card">
+              <div className="learn-mobile-header">
+                <div className="learn-mobile-title-row">
+                  <h2>{currentLesson.title}</h2>
+                  <span className="learn-mobile-part-badge">
+                    Phần {lessonStepIndex + 1}/{currentLesson.steps.length}
+                  </span>
+                </div>
+                <p className="learn-mobile-goal">{currentStep.body}</p>
+                <div className="learn-part-bar">
+                  <label htmlFor="lesson-step-select" className="visually-hidden">
+                    Chọn phần bài học
+                  </label>
+                  <select
+                    id="lesson-step-select"
+                    className="lesson-step-select"
+                    value={lessonStepIndex}
+                    onChange={(event) => selectLessonStep(Number(event.target.value))}
+                  >
+                    {currentLesson.steps.map((step, index) => (
+                      <option key={step.id} value={index}>
+                        Phần {index + 1}/{currentLesson.steps.length}: {step.title}
+                      </option>
+                    ))}
+                  </select>
+                  {lessonStepIndex < currentLesson.steps.length - 1 && (
+                    <button
+                      type="button"
+                      className="button primary learn-next-part-btn"
+                      onClick={() => selectLessonStep(lessonStepIndex + 1)}
+                    >
+                      Phần tiếp ›
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {learnUiPrefs.notationPlacement === 'outside' && (
                 <StepNotationBar
                   moveIndex={moveIndex}
@@ -1251,12 +1295,12 @@ export default function App() {
                   {currentStep.body.startsWith('Mục tiêu:')
                     ? `${currentStep.body.split('. ')[0]}. `
                     : ''}
-                  Đặt lại = làm lại bước này từ đầu.
+                  Làm lại từ đầu = đưa khối về đầu phần này.
                 </p>
 
                 {freeCube && (
                   <p className="sync-badge warn" role="status">
-                    Khối đã khác bài học — bấm Đặt lại để về bước {moveIndex + 1}.
+                    Khối đã khác bài học — bấm Làm lại từ đầu để về nước {moveIndex + 1}.
                   </p>
                 )}
 
@@ -1267,14 +1311,6 @@ export default function App() {
                     algorithm={currentDemo.notation}
                     activeIndex={moveIndex}
                     onStepClick={seekLearnMove}
-                  />
-                )}
-                {learnMoves.length > 0 && !freeCube && (
-                  <StepIndicator
-                    total={learnMoves.length}
-                    current={moveIndex}
-                    label="Các bước"
-                    onSelect={seekLearnMove}
                   />
                 )}
               </LearnSidePanels>
@@ -1307,7 +1343,7 @@ export default function App() {
                 onClick={() => setLearnPanelOpen((prev) => !prev)}
               >
                 <span>
-                  Học công thức · Bước {lessonStepIndex + 1}/{currentLesson.steps.length}
+                  Danh sách bài học · Phần {lessonStepIndex + 1}/{currentLesson.steps.length}
                 </span>
                 <span aria-hidden="true">{learnPanelOpen ? '▲' : '▼'}</span>
               </button>
@@ -1324,7 +1360,7 @@ export default function App() {
                       const status = progress?.completed
                         ? '✓ Đã học'
                         : progress
-                          ? `Bước ${Math.min(progress.stepIndex + 1, lesson.steps.length)}`
+                          ? `Phần ${Math.min(progress.stepIndex + 1, lesson.steps.length)}`
                           : 'Chưa học'
                       return (
                         <button
@@ -1360,7 +1396,7 @@ export default function App() {
                 <div className="lesson-detail">
                   <p>{currentLesson.description}</p>
 
-                  <div className="lesson-step-tabs" role="group" aria-label="Các bước bài học">
+                  <div className="lesson-step-tabs" role="group" aria-label="Các phần bài học">
                     {currentLesson.steps.map((step, index) => (
                       <button
                         key={step.id}
@@ -1369,7 +1405,7 @@ export default function App() {
                         aria-current={index === lessonStepIndex ? 'step' : undefined}
                         onClick={() => selectLessonStep(index)}
                       >
-                        Bước {index + 1}: {step.title}
+                        Phần {index + 1}: {step.title}
                       </button>
                     ))}
                   </div>
@@ -1395,24 +1431,17 @@ export default function App() {
                             .filter((item): item is NonNullable<typeof item> => Boolean(item))}
                         />
                       )}
-                  </div>
-
-                  <div className="lesson-step-dropdown">
-                    <label htmlFor="lesson-step-select" className="lesson-step-dropdown-label">
-                      Bước: {lessonStepIndex + 1}/{currentLesson.steps.length}
-                    </label>
-                    <select
-                      id="lesson-step-select"
-                      className="lesson-step-select"
-                      value={lessonStepIndex}
-                      onChange={(event) => selectLessonStep(Number(event.target.value))}
-                    >
-                      {currentLesson.steps.map((step, index) => (
-                        <option key={step.id} value={index}>
-                          Bước {index + 1}/{currentLesson.steps.length}: {step.title}
-                        </option>
-                      ))}
-                    </select>
+                    {lessonStepIndex < currentLesson.steps.length - 1 && (
+                      <div className="lesson-next-part-row">
+                        <button
+                          type="button"
+                          className="button primary learn-next-part-btn"
+                          onClick={() => selectLessonStep(lessonStepIndex + 1)}
+                        >
+                          Phần tiếp ›
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1421,7 +1450,7 @@ export default function App() {
         )}
 
         {route === 'timer' && (
-          <section className="workspace">
+          <section className="workspace timer-workspace">
             <div className="viewport-card">
               {viewport}
               {cubeHint}
@@ -1442,6 +1471,18 @@ export default function App() {
                 }
               />
               {facePad}
+            </div>
+
+            <aside className="panel timer-panel">
+              <div className="timer-panel-intro">
+                <p className="eyebrow">Bấm giờ 3×3</p>
+                <h2>Sẵn sàng giải chưa?</h2>
+                <p>
+                  Nhấn giữ nút đồng hồ, thả ra khi đèn xanh để bắt đầu. Giải xong thì chạm
+                  đồng hồ để dừng.
+                </p>
+                <p className="muted">Đặt lại = xáo trộn mới cho lượt giải tiếp theo.</p>
+              </div>
 
               <div className="scramble-row">
                 <span className="row-label">Scramble 20 bước (tráo khối ngẫu nhiên)</span>
@@ -1450,18 +1491,6 @@ export default function App() {
                 ) : (
                   <span className="muted">Đang chuẩn bị scramble cho bé…</span>
                 )}
-              </div>
-            </div>
-
-            <aside className="panel">
-              <div>
-                <p className="eyebrow">Bấm giờ 3×3</p>
-                <h2>Sẵn sàng giải chưa?</h2>
-                <p>
-                  Nhấn giữ nút đồng hồ, thả ra khi đèn xanh để bắt đầu. Giải xong thì chạm
-                  đồng hồ để dừng.
-                </p>
-                <p className="muted">Đặt lại = xáo trộn mới cho lượt giải tiếp theo.</p>
               </div>
 
               <div className="timer-block">

@@ -33,7 +33,7 @@ async function openLearnStep2(page: Page) {
   }
   await page.locator('.lesson-card').first().click()
   await page.locator('.lesson-step-tab').nth(1).click()
-  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Phần 2')
 }
 
 async function mustBox(locator: Locator): Promise<Box> {
@@ -86,7 +86,7 @@ test('Learn desktop 1280x900: side rails, inside notation bar, 0px canvas overla
   expect(boxesOverlap(notationBox, canvasBox)).toBe(false)
 
   // Collapse left rail -> persists across reload
-  await page.getByRole('button', { name: 'Thu gọn thanh điều khiển trái' }).click()
+  await page.getByRole('button', { name: /Thu gọn.*thanh điều khiển trái/ }).click()
   await expect(page.locator('.learn-panels-row')).toHaveClass(/left-collapsed/)
 
   await page.reload()
@@ -94,7 +94,7 @@ test('Learn desktop 1280x900: side rails, inside notation bar, 0px canvas overla
   await expect(page.locator('.learn-panels-row')).toHaveClass(/left-collapsed/)
 
   // Expand back
-  await page.getByRole('button', { name: 'Mở rộng thanh điều khiển trái' }).click()
+  await page.getByRole('button', { name: /Mở rộng.*thanh điều khiển trái/ }).click()
   await expect(page.locator('.learn-panels-row')).not.toHaveClass(/left-collapsed/)
 
   await assertZeroAxeViolations(page, 'learn-desktop-1280')
@@ -106,28 +106,28 @@ test('Learn customization modal: inside/outside placement, anti-lockout, persist
   await page.setViewportSize({ width: 1280, height: 900 })
   await openLearnStep2(page)
 
-  await page.getByRole('button', { name: 'Tuỳ chỉnh nút' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Tuỳ chỉnh nút màn Học' })
+  await page.getByRole('button', { name: 'Cài đặt nút' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Sắp xếp nút (cho người lớn)' })
   await expect(dialog).toBeVisible()
   await assertZeroAxeViolations(page, 'learn-customize-modal')
 
   // Switch notation placement to outside
   await dialog.getByRole('radio', { name: 'Ngoài khung (phía trên)' }).click()
-  await expect(page.locator('.learn-cube-frame .step-notation-bar')).toHaveCount(0)
-  await expect(page.locator('.learn-viewport-card > .step-notation-bar')).toBeVisible()
-
-  // Switch panel placement to outside
-  await dialog.getByRole('radio', { name: 'Ngoài khung (trên/dưới khối)' }).click()
-  await expect(page.locator('.learn-panels-row')).toHaveClass(/placement-outside/)
-
   // Anti-lockout: hiding Prev disables hiding Next
-  const prevCheckbox = dialog.getByRole('checkbox', { name: 'Nút Lùi bước' })
-  const nextCheckbox = dialog.getByRole('checkbox', { name: 'Nút Tiến bước' })
+  const prevCheckbox = dialog.getByRole('checkbox', { name: /Nút Lùi nước/ })
+  const nextCheckbox = dialog.getByRole('checkbox', { name: /Nút Tiến nước/ })
   await prevCheckbox.uncheck()
   await expect(nextCheckbox).toBeDisabled()
 
-  await dialog.getByRole('button', { name: 'Đóng' }).click()
+  // Switch panel placement to outside
+  await dialog.getByRole('radio', { name: 'Ngoài khung (trên/dưới khối)' }).click()
+
+  // Save applies draft changes
+  await dialog.getByRole('button', { name: 'Lưu' }).click()
   await expect(dialog).toBeHidden()
+  await expect(page.locator('.learn-cube-frame .step-notation-bar')).toHaveCount(0)
+  await expect(page.locator('.learn-viewport-card > .step-notation-bar')).toBeVisible()
+  await expect(page.locator('.learn-panels-row')).toHaveClass(/placement-outside/)
   await expect(page.locator('.learn-rail-left .button-prev')).toHaveCount(0)
   await expect(page.locator('.learn-rail-right .button-next')).toBeVisible()
 
@@ -139,9 +139,9 @@ test('Learn customization modal: inside/outside placement, anti-lockout, persist
   await expect(page.locator('.learn-rail-left .button-prev')).toHaveCount(0)
 
   // Reset defaults
-  await page.getByRole('button', { name: 'Tuỳ chỉnh nút' }).click()
+  await page.getByRole('button', { name: 'Cài đặt nút' }).click()
   await dialog.getByRole('button', { name: 'Mặc định' }).click()
-  await dialog.getByRole('button', { name: 'Đóng' }).click()
+  await dialog.getByRole('button', { name: 'Lưu' }).click()
   await expect(page.locator('.learn-panels-row')).toHaveClass(/placement-inside/)
   await expect(page.locator('.learn-cube-frame .step-notation-bar')).toBeVisible()
   await expect(page.locator('.learn-rail-left .button-prev')).toBeVisible()
@@ -225,13 +225,11 @@ test('Learn backward seek animates and restores state, Play becomes Replay at en
   await expect(page.getByRole('button', { name: 'Bước trước', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Bước tiếp', exact: true })).toHaveCount(0)
 
-  // Step dropdown changes step
-  const stepSelect = page.locator('#lesson-step-select')
-  await expect(stepSelect).toBeVisible()
-  await stepSelect.selectOption('0')
-  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 1')
-  await stepSelect.selectOption('1')
-  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
+  // Step tabs change part on desktop
+  await page.locator('.lesson-step-tab').nth(0).click()
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Phần 1')
+  await page.locator('.lesson-step-tab').nth(1).click()
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Phần 2')
 
   const viewportState = () => page.locator('.cube-viewport').first().getAttribute('data-cube-state')
   const initialState = await viewportState()
@@ -262,7 +260,8 @@ test('Learn backward seek animates and restores state, Play becomes Replay at en
   await moveChips.nth(chipCount - 1).click()
   await expect(nextBtn).toBeEnabled({ timeout: 10_000 })
   await nextBtn.click()
-  await expect(page.locator('.step-notation-token')).toContainText('✓ Xong', { timeout: 5_000 })
+  await expect(page.locator('.step-notation-bar')).toContainText('Đã xong ✓', { timeout: 5_000 })
+  await expect(page.locator('.step-notation-token')).toContainText('Khối trở về như cũ')
   const replayBtn = page.locator('.learn-rail-left .button-play')
   await expect(replayBtn).toContainText('Chơi lại')
   await replayBtn.click()
@@ -288,7 +287,7 @@ test('Learn mobile 375x812: collapsible panel, hidden AlgoDemoMedia, visible Res
 
   // Visible Reset and Random buttons on mobile
   const mobileQuick = page.locator('.learn-mobile-quick-actions')
-  await expect(mobileQuick.getByRole('button', { name: /Đặt lại/ })).toBeVisible()
+  await expect(mobileQuick.getByRole('button', { name: /Làm lại từ đầu/ })).toBeVisible()
   await expect(mobileQuick.getByRole('button', { name: /Ngẫu nhiên/ })).toBeVisible()
 
   // Expand Learn panel and pick a lesson with AlgorithmDemoMedia -> hidden on mobile
@@ -324,8 +323,9 @@ test('Freeplay mobile 360x800 & 375x812: ControlBar visible >=44px and solved cu
 
     await controlBar.getByRole('button', { name: /Ngẫu nhiên/ }).click()
     await page.getByRole('button', { name: /Giải khối/ }).click()
-    await expect(page.locator('.solutions-panel')).toBeVisible()
-    await expect(page.getByRole('tab', { name: /Nhanh/ })).toContainText(/\d+ HTM/, {
+    await expect(page.locator('.solutions-panel.collapsed')).toBeVisible()
+    await page.getByRole('button', { name: /Mở bảng giải/ }).click()
+    await expect(page.getByRole('tab', { name: /Nhanh/ })).toContainText(/\d+ nước/, {
       timeout: 15_000,
     })
 
@@ -424,9 +424,9 @@ test('Learn mobile 360x800: Đặt lại/Ngẫu nhiên luôn hiện >=44px, khô
   await expect(panelToggle).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('#learn-panel-body')).toBeHidden()
 
-  // Đặt lại + Ngẫu nhiên luôn hiện (không nằm trong "Thêm nút & cài đặt"), chạm >=44px
+  // Làm lại từ đầu + Ngẫu nhiên luôn hiện (không nằm trong "Thêm nút & cài đặt"), chạm >=44px
   const mobileQuick = page.locator('.learn-mobile-quick-actions')
-  const resetBtn = mobileQuick.getByRole('button', { name: /Đặt lại/ })
+  const resetBtn = mobileQuick.getByRole('button', { name: /Làm lại từ đầu/ })
   const randomBtn = mobileQuick.getByRole('button', { name: /Ngẫu nhiên/ })
   await expect(resetBtn).toBeVisible()
   await expect(randomBtn).toBeVisible()

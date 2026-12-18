@@ -535,7 +535,7 @@ export default function FreeSolvePage({
               className="button cube-hint-reset"
               onClick={() => controllerRef.current?.resetView()}
             >
-              ↺ Nhìn lại
+              ↺ Về góc nhìn ban đầu
             </button>
           </div>
         )}

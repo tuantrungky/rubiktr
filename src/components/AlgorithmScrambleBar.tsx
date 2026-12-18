@@ -35,8 +35,13 @@ export default function AlgorithmScrambleBar({
 
       {tokens.length > 0 && (
         <div className="algorithm-block">
-          <span className="row-label">Thuật toán</span>
-          <div className="algorithm-row" role="group" aria-label="Các bước của thuật toán">
+          <div className="step-summary">
+            <span className="row-label">Thuật toán</span>
+            <span aria-live="polite">
+              {activeIndex >= tokens.length ? 'Hoàn thành!' : `${activeIndex} / ${tokens.length} nước`}
+            </span>
+          </div>
+          <div className="algorithm-row" role="group" aria-label="Các nước của thuật toán">
             {tokens.map((token, index) => {
               const state =
                 index < activeIndex ? ' done' : index === activeIndex ? ' active' : ''
@@ -44,7 +49,8 @@ export default function AlgorithmScrambleBar({
                 <button
                   key={`${token}-${index}`}
                   type="button"
-                  className={`move-chip${state}`}
+                  className={`move-chip step-dot${state}`}
+                  aria-label={`Tới nước ${index + 1}: ${token}`}
                   aria-current={index === activeIndex ? 'step' : undefined}
                   onClick={() => onStepClick?.(index)}
                   disabled={!onStepClick}

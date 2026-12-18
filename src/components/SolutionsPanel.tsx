@@ -11,11 +11,6 @@ const PLAN_TAB_ORDER: readonly { kind: PlanKind; label: string }[] = [
   { kind: 'impossible', label: 'Không tưởng ≤21' },
 ]
 
-function formatDurationChip(elapsedMs: number): string {
-  if (elapsedMs < 100) return `${Math.max(1, Math.round(elapsedMs))}ms`
-  return `${(elapsedMs / 1000).toFixed(1)}s`
-}
-
 function findStageForIndex(
   explanations: readonly StepExplanation[],
   index: number,
@@ -77,7 +72,9 @@ export default function SolutionsPanel({
   onOpenLesson,
 }: SolutionsPanelProps) {
   const [explanationOpen, setExplanationOpen] = useState(false)
-  const [sheetCollapsed, setSheetCollapsed] = useState(false)
+  const [sheetCollapsed, setSheetCollapsed] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
+  )
 
   if (!visible) return null
 
@@ -96,9 +93,27 @@ export default function SolutionsPanel({
       aria-label="Các phương án giải khối"
     >
       <div className="solutions-sheet-header">
-        <div>
-          <p className="eyebrow">Cách giải gợi ý</p>
-          <h2>{current ? current.name : 'Đang tính lời giải…'}</h2>
+        <div className="solutions-sheet-summary">
+          {sheetCollapsed && current ? (
+            <div className="solutions-collapsed-bar">
+              <button
+                type="button"
+                className="button primary solutions-collapsed-play"
+                disabled={busy}
+                onClick={onTogglePlay}
+              >
+                {isPlaying ? 'Tạm dừng' : 'Phát'}
+              </button>
+              <span className="solutions-collapsed-step">
+                Bước {currentIndex}/{current.moves.length}
+              </span>
+            </div>
+          ) : (
+            <>
+              <p className="eyebrow">Cách giải gợi ý</p>
+              <h2>{current ? current.name : 'Đang tính lời giải…'}</h2>
+            </>
+          )}
         </div>
         <button
           type="button"
@@ -129,7 +144,7 @@ export default function SolutionsPanel({
                   <span className="solution-pill-name">{label}</span>
                   <span className="solution-pill-meta">
                     {plan
-                      ? `${plan.length} HTM • ${formatDurationChip(plan.elapsedMs)}`
+                      ? `${plan.length} nước`
                       : isLoading
                         ? 'Đang tìm…'
                         : '—'}
@@ -143,9 +158,9 @@ export default function SolutionsPanel({
             <div className="solutions-active-body">
               <div className="solutions-chip-row">
                 <span className="solutions-stat-chip">
-                  {current.length} HTM • {formatDurationChip(current.elapsedMs)}
+                  {current.length} nước
                   {current.kind === 'impossible' && current.meta.guaranteedUnder22
-                    ? ' • ≤21 bước'
+                    ? ' • ≤21 nước'
                     : ''}
                 </span>
                 {showExtendButton && (

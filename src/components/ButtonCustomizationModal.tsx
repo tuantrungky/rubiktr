@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
+  DEFAULT_LEARN_UI_PREFS,
   LEARN_BUTTON_KEYS,
   type LearnButtonKey,
   type LearnPlacement,
@@ -15,12 +16,12 @@ interface ButtonCustomizationModalProps {
 }
 
 const BUTTON_LABELS: Record<LearnButtonKey, string> = {
-  prev: 'Nút Lùi bước',
-  next: 'Nút Tiến bước',
+  prev: 'Nút Lùi nước',
+  next: 'Nút Tiến nước',
   play: 'Nút Phát / Tạm dừng',
-  reset: 'Nút Đặt lại',
+  reset: 'Nút Làm lại từ đầu',
   random: 'Nút Ngẫu nhiên',
-  faceLabels: 'Công tắc nhãn mặt U D L R F B',
+  faceLabels: 'Hiện chữ trên mặt khối (U D L R F B)',
   speed: 'Chọn tốc độ xoay',
   glossary: 'Từ điển thuật ngữ',
 }
@@ -29,10 +30,18 @@ export default function ButtonCustomizationModal({
   open,
   prefs,
   onChange,
-  onResetDefaults,
   onClose,
 }: ButtonCustomizationModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const [draft, setDraft] = useState<LearnUiPrefs>(prefs)
+  const [lockNotice, setLockNotice] = useState('')
+
+  useEffect(() => {
+    if (open) {
+      setDraft(prefs)
+      setLockNotice('')
+    }
+  }, [open, prefs])
 
   useEffect(() => {
     const el = dialogRef.current
@@ -47,25 +56,36 @@ export default function ButtonCustomizationModal({
   if (!open) return null
 
   const updatePanelPlacement = (panelPlacement: LearnPlacement) => {
-    onChange({ ...prefs, panelPlacement })
+    setDraft((prev) => ({ ...prev, panelPlacement }))
   }
 
   const updateNotationPlacement = (notationPlacement: LearnPlacement) => {
-    onChange({ ...prefs, notationPlacement })
+    setDraft((prev) => ({ ...prev, notationPlacement }))
   }
 
   const toggleButton = (key: LearnButtonKey, checked: boolean) => {
     // Anti-lockout: không bao giờ ẩn cùng lúc cả Lùi và Tiến.
-    if (key === 'prev' && !checked && !prefs.visibleButtons.next) return
-    if (key === 'next' && !checked && !prefs.visibleButtons.prev) return
-
-    onChange({
-      ...prefs,
+    if (key === 'prev' && !checked && !draft.visibleButtons.next) {
+      setLockNotice('Không thể ẩn nút Lùi khi nút Tiến đang tắt.')
+      return
+    }
+    if (key === 'next' && !checked && !draft.visibleButtons.prev) {
+      setLockNotice('Không thể ẩn nút Tiến khi nút Lùi đang tắt.')
+      return
+    }
+    setLockNotice('')
+    setDraft((prev) => ({
+      ...prev,
       visibleButtons: {
-        ...prefs.visibleButtons,
+        ...prev.visibleButtons,
         [key]: checked,
       },
-    })
+    }))
+  }
+
+  const handleSave = () => {
+    onChange(draft)
+    onClose()
   }
 
   return (
@@ -77,11 +97,8 @@ export default function ButtonCustomizationModal({
         e.preventDefault()
         onClose()
       }}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) onClose()
-      }}
     >
-      <h2 id="learn-customize-title">Tuỳ chỉnh nút màn Học</h2>
+      <h2 id="learn-customize-title">Sắp xếp nút (cho người lớn)</h2>
 
       <div className="learn-customize-section">
         <p className="learn-customize-label">Vị trí thanh nút điều khiển:</p>
@@ -95,7 +112,7 @@ export default function ButtonCustomizationModal({
               type="radio"
               name="learn-panel-placement"
               value="inside"
-              checked={prefs.panelPlacement === 'inside'}
+              checked={draft.panelPlacement === 'inside'}
               onChange={() => updatePanelPlacement('inside')}
             />
             <span>Hai bên khung khối</span>
@@ -105,7 +122,7 @@ export default function ButtonCustomizationModal({
               type="radio"
               name="learn-panel-placement"
               value="outside"
-              checked={prefs.panelPlacement === 'outside'}
+              checked={draft.panelPlacement === 'outside'}
               onChange={() => updatePanelPlacement('outside')}
             />
             <span>Ngoài khung (trên/dưới khối)</span>
@@ -114,7 +131,7 @@ export default function ButtonCustomizationModal({
       </div>
 
       <div className="learn-customize-section">
-        <p className="learn-customize-label">Vị trí thanh công thức bước:</p>
+        <p className="learn-customize-label">Vị trí thanh công thức:</p>
         <div
           className="learn-customize-radio-group"
           role="radiogroup"
@@ -125,7 +142,7 @@ export default function ButtonCustomizationModal({
               type="radio"
               name="step-notation-pos"
               value="inside"
-              checked={prefs.notationPlacement === 'inside'}
+              checked={draft.notationPlacement === 'inside'}
               onChange={() => updateNotationPlacement('inside')}
             />
             <span>Trong khung Rubik (ngay trên khối)</span>
@@ -135,7 +152,7 @@ export default function ButtonCustomizationModal({
               type="radio"
               name="step-notation-pos"
               value="outside"
-              checked={prefs.notationPlacement === 'outside'}
+              checked={draft.notationPlacement === 'outside'}
               onChange={() => updateNotationPlacement('outside')}
             />
             <span>Ngoài khung (phía trên)</span>
@@ -147,10 +164,10 @@ export default function ButtonCustomizationModal({
         <p className="learn-customize-label">Ẩn hoặc hiện từng nút:</p>
         <div className="learn-customize-grid">
           {LEARN_BUTTON_KEYS.map((key) => {
-            const isChecked = prefs.visibleButtons[key]
+            const isChecked = draft.visibleButtons[key]
             const lockedByAntiLockout =
-              (key === 'prev' && isChecked && !prefs.visibleButtons.next) ||
-              (key === 'next' && isChecked && !prefs.visibleButtons.prev)
+              (key === 'prev' && isChecked && !draft.visibleButtons.next) ||
+              (key === 'next' && isChecked && !draft.visibleButtons.prev)
 
             return (
               <label key={key} className="learn-customize-toggle">
@@ -160,22 +177,40 @@ export default function ButtonCustomizationModal({
                   disabled={lockedByAntiLockout}
                   onChange={(e) => toggleButton(key, e.target.checked)}
                 />
-                <span>{BUTTON_LABELS[key]}</span>
+                <span>
+                  {BUTTON_LABELS[key]}
+                  {lockedByAntiLockout ? ' (đang khoá để tránh kẹt)' : ''}
+                </span>
               </label>
             )
           })}
         </div>
+        {lockNotice && (
+          <p className="learn-customize-note" role="status">
+            {lockNotice}
+          </p>
+        )}
         <p className="learn-customize-note">
           An toàn: luôn giữ lại ít nhất nút Lùi hoặc nút Tiến để bé không bị kẹt.
         </p>
       </div>
 
       <div className="learn-customize-actions">
-        <button type="button" className="button" onClick={onResetDefaults}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setDraft(DEFAULT_LEARN_UI_PREFS)
+            setLockNotice('')
+          }}
+        >
           Mặc định
         </button>
-        <button type="button" className="button primary" onClick={onClose}>
-          Đóng
+        <button type="button" className="button" onClick={onClose}>
+          Huỷ
+        </button>
+        <button type="button" className="button primary" onClick={handleSave}>
+          Lưu
         </button>
       </div>
     </dialog>

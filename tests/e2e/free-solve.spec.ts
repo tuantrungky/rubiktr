@@ -37,13 +37,13 @@ test('Free Solve desktop 1280x900: random -> 4 plans (impossible <= 21) -> stepp
   const easyTab = page.getByRole('tab', { name: /Dễ làm/ })
   const impossibleTab = page.getByRole('tab', { name: /Không tưởng/ })
 
-  await expect(fastTab).toContainText(/\d+ HTM/, { timeout: 15_000 })
-  await expect(lessonTab).toContainText(/\d+ HTM/, { timeout: 15_000 })
-  await expect(easyTab).toContainText(/\d+ HTM/, { timeout: 15_000 })
-  await expect(impossibleTab).toContainText(/\d+ HTM/, { timeout: 15_000 })
+  await expect(fastTab).toContainText(/\d+ nước/, { timeout: 15_000 })
+  await expect(lessonTab).toContainText(/\d+ nước/, { timeout: 15_000 })
+  await expect(easyTab).toContainText(/\d+ nước/, { timeout: 15_000 })
+  await expect(impossibleTab).toContainText(/\d+ nước/, { timeout: 15_000 })
 
   const impText = (await impossibleTab.innerText()).trim()
-  const impCountMatch = /(\d+)\s*HTM/.exec(impText)
+  const impCountMatch = /(\d+)\s*nước/.exec(impText)
   expect(impCountMatch).not.toBeNull()
   expect(Number(impCountMatch![1])).toBeLessThanOrEqual(21)
 
@@ -51,11 +51,11 @@ test('Free Solve desktop 1280x900: random -> 4 plans (impossible <= 21) -> stepp
 
   // Chọn phương án Không tưởng -> Stepper Next / Prev / ExplanationPanel
   await impossibleTab.click()
-  await expect(page.locator('.stepper-stage-btn')).toContainText(/^Bước 0\//)
+  await expect(page.locator('.stepper-stage-btn')).toContainText(/^Nước 0\//)
   await page.getByRole('button', { name: 'Tiến một bước' }).click()
-  await expect(page.locator('.stepper-stage-btn')).toContainText(/^Bước 1\//)
+  await expect(page.locator('.stepper-stage-btn')).toContainText(/^Nước 1\//)
   await page.getByRole('button', { name: 'Lùi một bước' }).click()
-  await expect(page.locator('.stepper-stage-btn')).toContainText(/^Bước 0\//)
+  await expect(page.locator('.stepper-stage-btn')).toContainText(/^Nước 0\//)
 
   // ExplanationPanel ẩn mặc định, bấm vào nút Bước để mở
   await expect(page.locator('.explanation-panel')).toHaveCount(0)

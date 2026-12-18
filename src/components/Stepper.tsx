@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { SPEEDS, type Speed } from '../cube3d/constants'
+import type { Speed } from '../cube3d/constants'
 
 export interface StepperProps {
   moves: readonly string[]
@@ -26,7 +26,7 @@ export default function Stepper({
   currentIndex,
   stageTitle,
   isPlaying,
-  speed,
+  speed: _speed,
   disabled = false,
   explanationOpen,
   onPrev,
@@ -34,7 +34,7 @@ export default function Stepper({
   onSeek,
   onTogglePlay,
   onReplay,
-  onSpeedChange,
+  onSpeedChange: _onSpeedChange,
   onToggleExplanation,
 }: StepperProps) {
   const activeChipRef = useRef<HTMLButtonElement | null>(null)
@@ -76,7 +76,7 @@ export default function Stepper({
           aria-expanded={explanationOpen}
           onClick={onToggleExplanation}
         >
-          Bước {currentIndex}/{total}
+          Nước {currentIndex}/{total}
           {stageTitle ? `: ${stageTitle}` : ''}
         </button>
 
@@ -98,28 +98,6 @@ export default function Stepper({
         >
           {isPlaying ? 'Tạm dừng' : total > 0 && currentIndex >= total ? 'Chơi lại' : 'Phát'}
         </button>
-
-        <div className="stepper-speed">
-          <label htmlFor="free-solve-speed" className="visually-hidden">
-            Tốc độ phát
-          </label>
-          <select
-            id="free-solve-speed"
-            className="stepper-speed-select"
-            aria-label="Tốc độ phát"
-            value={speed}
-            onChange={(e) => {
-              const parsed = Number(e.target.value) as Speed
-              if (SPEEDS.includes(parsed)) onSpeedChange(parsed)
-            }}
-          >
-            {SPEEDS.map((value) => (
-              <option key={value} value={value}>
-                {`Tốc độ: ${String(value).replace('.', ',')}×`}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {total > 0 && (
@@ -134,7 +112,7 @@ export default function Stepper({
                 type="button"
                 className={`move-chip${isDone ? ' done' : ''}${isCurrent ? ' active' : ''}`}
                 aria-current={isCurrent ? 'step' : undefined}
-                aria-label={`Bước ${index + 1}: ${token}`}
+                aria-label={`Nước ${index + 1}: ${token}`}
                 onClick={() => onSeek(index)}
               >
                 {token}

@@ -35,39 +35,47 @@ export const StepNotationBar = ({
 
   return (
     <div
-      className="step-notation-bar"
+      className={`step-notation-bar${isDone ? ' is-done' : ''}`}
       role="region"
-      aria-label={`Công thức bước ${displayStep}`}
+      aria-label={`Công thức nước ${displayStep}`}
     >
       <div className="step-notation-current">
-        <span className="step-notation-label">{isDone ? 'Hoàn thành:' : 'Bước tiếp:'}</span>
-        <button
-          type="button"
-          className="step-notation-token"
-          disabled={busy || isDone || !activeToken}
-          onClick={() => {
-            if (activeToken) onNotationClick?.(activeToken)
-          }}
-          title={isDone ? 'Đã xong các bước trong phần này' : `Bấm để xoay bước ${activeToken}`}
-          aria-label={isDone ? 'Hoàn thành ✓ Xong' : `Xoay bước tiếp theo ${activeToken}`}
-        >
-          {isDone ? '✓ Xong' : activeToken}
-        </button>
+        <span className="step-notation-label">{isDone ? 'Đã xong ✓' : 'Nước tiếp:'}</span>
+        {isDone ? (
+          <span className="step-notation-token done" role="status">
+            Khối trở về như cũ
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="step-notation-token"
+            disabled={busy || !activeToken}
+            onClick={() => {
+              if (activeToken) onNotationClick?.(activeToken)
+            }}
+            title={`Bấm để xoay nước ${activeToken}`}
+            aria-label={`Xoay nước tiếp theo ${activeToken}`}
+          >
+            {activeToken}
+          </button>
+        )}
       </div>
 
-      <div className="step-notation-sequence" aria-hidden="true">
-        {learnMoves.map((move, index) => {
-          const stateClass =
-            index < moveIndex ? 'done' : index === moveIndex ? 'active' : 'upcoming'
-          return (
-            <span key={`${index}-${move.token}`} className={`step-notation-seq-item ${stateClass}`}>
+      {!isDone && learnMoves.length > moveIndex + 1 && (
+        <div className="step-notation-sequence" aria-hidden="true">
+          <span className="step-notation-after-label">Sau đó:</span>
+          {learnMoves.slice(moveIndex + 1, moveIndex + 6).map((move, index) => (
+            <span key={`${moveIndex + 1 + index}-${move.token}`} className="step-notation-seq-item upcoming">
               {move.token}
             </span>
-          )
-        })}
-      </div>
+          ))}
+          {learnMoves.length > moveIndex + 6 && (
+            <span className="step-notation-seq-more">…</span>
+          )}
+        </div>
+      )}
 
-      <span className="step-notation-index">Bước {displayStep}</span>
+      <span className="step-notation-index">Nước {displayStep}</span>
     </div>
   )
 }
