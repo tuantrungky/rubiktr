@@ -96,7 +96,7 @@ export default function Stepper({
           disabled={total === 0}
           onClick={onTogglePlay}
         >
-          {isPlaying ? 'Tạm dừng' : 'Phát'}
+          {isPlaying ? 'Tạm dừng' : total > 0 && currentIndex >= total ? 'Chơi lại' : 'Phát'}
         </button>
 
         <div className="stepper-speed">

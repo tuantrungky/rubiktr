@@ -11,7 +11,7 @@ import {
   STAGE_LABELS,
   TOTAL_LESSONS,
 } from '../shared/curriculum'
-import { parseMoves } from '../shared/notation'
+import { invertMove, parseMoves } from '../shared/notation'
 import { formatTimeMs } from '../shared/stats'
 import {
   DEFAULT_LEARN_UI_PREFS,
@@ -36,7 +36,6 @@ import { SPEEDS, type Speed } from './cube3d/constants'
 import type { CubeSceneController } from './cube3d/CubeSceneController'
 import AlgorithmDemoMedia from './components/AlgorithmDemoMedia'
 import AlgorithmScrambleBar from './components/AlgorithmScrambleBar'
-import AxisDemoPanel from './components/AxisDemoPanel'
 import ButtonCustomizationModal from './components/ButtonCustomizationModal'
 import ControlBar from './components/ControlBar'
 import CubeViewport from './components/CubeViewport'
@@ -49,7 +48,6 @@ import FacePad, {
 import KeyMapEditor from './components/KeyMapEditor'
 import GlossaryPopover from './components/GlossaryPopover'
 import { LearnSidePanels } from './components/LearnSidePanels'
-import LessonQuiz from './components/LessonQuiz'
 import StepIndicator from './components/StepIndicator'
 import { StepNotationBar } from './components/StepNotationBar'
 import TimerDisplay from './components/TimerDisplay'
@@ -160,6 +158,7 @@ export default function App() {
   const [freeSolveView, setFreeSolveView] = useState<FreeSolveView>('3d')
   const [learnUiPrefs, setLearnUiPrefs] = useState<LearnUiPrefs>(DEFAULT_LEARN_UI_PREFS)
   const [customizeOpen, setCustomizeOpen] = useState(false)
+  const [learnPanelOpen, setLearnPanelOpen] = useState(false)
 
   const [stats, setStats] = useState<Stats | null>(null)
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
@@ -417,6 +416,7 @@ export default function App() {
     async (
       tokens: readonly string[],
       onProgress?: (completed: number, token: string) => void,
+      onBeforeStep?: (stepIndex: number, token: string) => void,
     ): Promise<boolean> => {
       if (tokens.length === 0) return true
       if (busyRef.current) return false
@@ -429,6 +429,7 @@ export default function App() {
         for (let index = 0; index < tokens.length; index += 1) {
           const token = tokens[index]
           if (job !== jobRef.current) return false
+          onBeforeStep?.(index, token)
 
           engineRef.current.applyMove(token)
           const controller = controllerRef.current
@@ -521,28 +522,59 @@ export default function App() {
   }, [pendingResult, prepareTimerScramble, route, timerRunning])
 
   const seekLearnMove = useCallback(
-    (target: number) => {
-      jobRef.current += 1
-      busyRef.current = false
-      setBusy(false)
-      setIsPlaying(false)
-
+    (target: number, options?: { immediate?: boolean }) => {
       const clamped = Math.max(0, Math.min(learnMoves.length, target))
-      const cube = createSolvedCube()
-      if (currentDemo.setupMoves) cube.applyMoves(currentDemo.setupMoves)
-      if (clamped > 0) cube.applyMoves(learnMoves.slice(0, clamped))
+      const shouldJump =
+        Boolean(options?.immediate) ||
+        busyRef.current ||
+        freeCube ||
+        halfTurnPending !== null ||
+        clamped === moveIndex
 
-      engineRef.current = cube
-      const nextState = cube.getStateString()
-      controllerRef.current?.setCubeState(nextState)
-      setStateString(nextState)
-      setMoveIndex(clamped)
+      if (shouldJump) {
+        jobRef.current += 1
+        busyRef.current = false
+        setBusy(false)
+        setIsPlaying(false)
+
+        const cube = createSolvedCube()
+        if (currentDemo.setupMoves) cube.applyMoves(currentDemo.setupMoves)
+        if (clamped > 0) cube.applyMoves(learnMoves.slice(0, clamped))
+
+        engineRef.current = cube
+        const nextState = cube.getStateString()
+        controllerRef.current?.setCubeState(nextState)
+        setStateString(nextState)
+        setMoveIndex(clamped)
+        setHalfTurnPending(null)
+        setFreeCube(false)
+        // Tua công thức không dùng scramble của màn Bấm giờ.
+        setTimerScramble('')
+        return
+      }
+
+      setIsPlaying(false)
       setHalfTurnPending(null)
       setFreeCube(false)
-      // Tua công thức không dùng scramble của màn Bấm giờ.
       setTimerScramble('')
+
+      const startIndex = moveIndex
+      if (clamped < startIndex) {
+        const inverseTokens = learnMoves
+          .slice(clamped, startIndex)
+          .reverse()
+          .map((move) => invertMove(move).token)
+        void runMoves(inverseTokens, undefined, (stepOffset) => {
+          setMoveIndex(startIndex - stepOffset - 1)
+        })
+      } else {
+        const forwardTokens = learnMoves.slice(startIndex, clamped).map((move) => move.token)
+        void runMoves(forwardTokens, (completed) => {
+          setMoveIndex(startIndex + completed)
+        })
+      }
     },
-    [currentDemo.setupMoves, learnMoves],
+    [currentDemo.setupMoves, freeCube, halfTurnPending, learnMoves, moveIndex, runMoves],
   )
 
   const advanceMove = useCallback(() => {
@@ -825,12 +857,22 @@ export default function App() {
   )
 
   const handleTogglePlayPause = useCallback(() => {
-    // Tween đang chạy: Phát/Tạm dừng phải dừng animation thay
-    // vì bị khóa bởi busy; seekLearnMove tăng jobRef để ngắt
-    // tween và dựng lại khối ở đúng bước hiện tại.
-    if (busyRef.current) seekLearnMove(moveIndex)
-    setIsPlaying((prev) => !prev)
-  }, [moveIndex, seekLearnMove])
+    if (isPlaying) {
+      // Tween đang chạy: Tạm dừng phải ngắt animation thay vì chờ;
+      // seekLearnMove({ immediate: true }) dựng lại khối ở đúng bước hiện tại.
+      if (busyRef.current) seekLearnMove(moveIndex, { immediate: true })
+      else setIsPlaying(false)
+      return
+    }
+    if (learnMoves.length === 0) return
+    if (moveIndex >= learnMoves.length) {
+      seekLearnMove(0, { immediate: true })
+      setIsPlaying(true)
+      return
+    }
+    if (busyRef.current) seekLearnMove(moveIndex, { immediate: true })
+    setIsPlaying(true)
+  }, [isPlaying, learnMoves.length, moveIndex, seekLearnMove])
 
   const selectLesson = useCallback(
     (lessonId: string) => {
@@ -940,10 +982,6 @@ export default function App() {
       showKeyboardHints={false}
       keymap={keymap}
     />
-  )
-
-  const axisDemoPanel = (
-    <AxisDemoPanel onMove={handleFaceMove} disabled={busy} />
   )
 
   const themePicker = (
@@ -1096,7 +1134,6 @@ export default function App() {
             <section className="home-workspace">
               <div className="viewport-card">
                 {viewport}
-                {cubeHint}
                 {isSolvedCube && wasScrambled && (
                   <p className="solved-banner" role="status">
                     <span aria-hidden="true">🎉</span> Đã giải xong!
@@ -1204,15 +1241,11 @@ export default function App() {
                   </div>
                 }
               >
-                {cubeHint}
-
-                <div className="learn-utility-row">
-                  <details className="axis-demo-details">
-                    <summary>Xem cách xoay từng trục</summary>
-                    {axisDemoPanel}
-                  </details>
-                  {learnUiPrefs.visibleButtons.glossary && <GlossaryPopover />}
-                </div>
+                {learnUiPrefs.visibleButtons.glossary && (
+                  <div className="learn-utility-row">
+                    <GlossaryPopover />
+                  </div>
+                )}
 
                 <p className="muted learn-goal-note">
                   {currentStep.body.startsWith('Mục tiêu:')
@@ -1266,107 +1299,121 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="lesson-stage-list">
-                {(Object.keys(LESSONS_BY_STAGE) as Stage[]).map((stage) => {
-                  const cards = LESSONS_BY_STAGE[stage].map((lesson) => {
-                    const progress = progressMap[lesson.id]
-                    const active = lesson.id === currentLesson.id
-                    const status = progress?.completed
-                      ? '✓ Đã học'
-                      : progress
-                        ? `Bước ${Math.min(progress.stepIndex + 1, lesson.steps.length)}`
-                        : 'Chưa học'
+              <button
+                type="button"
+                className="button learn-panel-toggle"
+                aria-expanded={learnPanelOpen}
+                aria-controls="learn-panel-body"
+                onClick={() => setLearnPanelOpen((prev) => !prev)}
+              >
+                <span>
+                  Học công thức · Bước {lessonStepIndex + 1}/{currentLesson.steps.length}
+                </span>
+                <span aria-hidden="true">{learnPanelOpen ? '▲' : '▼'}</span>
+              </button>
+
+              <div
+                id="learn-panel-body"
+                className={`learn-panel-body${learnPanelOpen ? '' : ' collapsed'}`}
+              >
+                <div className="lesson-stage-list">
+                  {(Object.keys(LESSONS_BY_STAGE) as Stage[]).map((stage) => {
+                    const cards = LESSONS_BY_STAGE[stage].map((lesson) => {
+                      const progress = progressMap[lesson.id]
+                      const active = lesson.id === currentLesson.id
+                      const status = progress?.completed
+                        ? '✓ Đã học'
+                        : progress
+                          ? `Bước ${Math.min(progress.stepIndex + 1, lesson.steps.length)}`
+                          : 'Chưa học'
+                      return (
+                        <button
+                          key={lesson.id}
+                          type="button"
+                          className={`lesson-card${active ? ' active' : ''}`}
+                          aria-current={active ? 'true' : undefined}
+                          onClick={() => selectLesson(lesson.id)}
+                        >
+                          <span className="lesson-card-order">{lesson.order}</span>
+                          <span className="lesson-card-title">{lesson.title}</span>
+                          <span className="lesson-card-meta">{status}</span>
+                        </button>
+                      )
+                    })
+                    if (stage === currentLesson.stage) {
+                      return (
+                        <div key={stage} className="lesson-stage">
+                          <h3>{STAGE_LABELS[stage]}</h3>
+                          <div className="lesson-grid">{cards}</div>
+                        </div>
+                      )
+                    }
                     return (
-                      <button
-                        key={lesson.id}
-                        type="button"
-                        className={`lesson-card${active ? ' active' : ''}`}
-                        aria-current={active ? 'true' : undefined}
-                        onClick={() => selectLesson(lesson.id)}
-                      >
-                        <span className="lesson-card-order">{lesson.order}</span>
-                        <span className="lesson-card-title">{lesson.title}</span>
-                        <span className="lesson-card-meta">{status}</span>
-                      </button>
-                    )
-                  })
-                  if (stage === currentLesson.stage) {
-                    return (
-                      <div key={stage} className="lesson-stage">
-                        <h3>{STAGE_LABELS[stage]}</h3>
+                      <details key={stage} className="lesson-stage lesson-stage-other">
+                        <summary>{STAGE_LABELS[stage]} — chọn bài khác</summary>
                         <div className="lesson-grid">{cards}</div>
-                      </div>
+                      </details>
                     )
-                  }
-                  return (
-                    <details key={stage} className="lesson-stage lesson-stage-other">
-                      <summary>{STAGE_LABELS[stage]} — chọn bài khác</summary>
-                      <div className="lesson-grid">{cards}</div>
-                    </details>
-                  )
-                })}
-              </div>
-
-              <div className="lesson-detail">
-                <p>{currentLesson.description}</p>
-
-                <div className="lesson-step-tabs" role="group" aria-label="Các bước bài học">
-                  {currentLesson.steps.map((step, index) => (
-                    <button
-                      key={step.id}
-                      type="button"
-                      className={`lesson-step-tab${index === lessonStepIndex ? ' active' : ''}`}
-                      aria-current={index === lessonStepIndex ? 'step' : undefined}
-                      onClick={() => selectLessonStep(index)}
-                    >
-                      Bước {index + 1}: {step.title}
-                    </button>
-                  ))}
+                  })}
                 </div>
 
-                <div className="lesson-step-body">
-                  <h3>{currentStep.title}</h3>
-                  <p>{currentStep.body}</p>
-                  {currentStep.tip && <p className="tip-text">💡 {currentStep.tip}</p>}
-                  {currentDemo.algorithm?.fingerTrick && (
-                    <p className="muted">🖐️ {currentDemo.algorithm.fingerTrick}</p>
-                  )}
-                  {currentDemo.algorithm &&
-                    (!currentStep.moves ||
-                      currentStep.moves.replace(/\s+/g, ' ') ===
-                        currentDemo.algorithm.notation.replace(/\s+/g, ' ')) && (
-                      <AlgorithmDemoMedia
-                        key={currentDemo.algorithm.id}
-                        algorithmId={currentDemo.algorithm.id}
-                        name={currentDemo.algorithm.name}
-                        notation={currentDemo.algorithm.notation}
-                        lessonAlgorithms={currentLesson.algorithmIds
-                          .map((id) => ALGORITHMS_BY_ID.get(id))
-                          .filter((item): item is NonNullable<typeof item> => Boolean(item))}
-                      />
+                <div className="lesson-detail">
+                  <p>{currentLesson.description}</p>
+
+                  <div className="lesson-step-tabs" role="group" aria-label="Các bước bài học">
+                    {currentLesson.steps.map((step, index) => (
+                      <button
+                        key={step.id}
+                        type="button"
+                        className={`lesson-step-tab${index === lessonStepIndex ? ' active' : ''}`}
+                        aria-current={index === lessonStepIndex ? 'step' : undefined}
+                        onClick={() => selectLessonStep(index)}
+                      >
+                        Bước {index + 1}: {step.title}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="lesson-step-body">
+                    <h3>{currentStep.title}</h3>
+                    <p>{currentStep.body}</p>
+                    {currentStep.tip && <p className="tip-text">💡 {currentStep.tip}</p>}
+                    {currentDemo.algorithm?.fingerTrick && (
+                      <p className="muted">🖐️ {currentDemo.algorithm.fingerTrick}</p>
                     )}
-                  {currentLesson.quiz.length > 0 && (
-                    <LessonQuiz key={currentLesson.id} quiz={currentLesson.quiz} />
-                  )}
-                </div>
+                    {currentDemo.algorithm &&
+                      (!currentStep.moves ||
+                        currentStep.moves.replace(/\s+/g, ' ') ===
+                          currentDemo.algorithm.notation.replace(/\s+/g, ' ')) && (
+                        <AlgorithmDemoMedia
+                          key={currentDemo.algorithm.id}
+                          algorithmId={currentDemo.algorithm.id}
+                          name={currentDemo.algorithm.name}
+                          notation={currentDemo.algorithm.notation}
+                          lessonAlgorithms={currentLesson.algorithmIds
+                            .map((id) => ALGORITHMS_BY_ID.get(id))
+                            .filter((item): item is NonNullable<typeof item> => Boolean(item))}
+                        />
+                      )}
+                  </div>
 
-                <div className="button-row">
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={lessonStepIndex === 0}
-                    onClick={() => selectLessonStep(lessonStepIndex - 1)}
-                  >
-                    Bước trước
-                  </button>
-                  <button
-                    type="button"
-                    className="button primary"
-                    disabled={lessonStepIndex >= currentLesson.steps.length - 1}
-                    onClick={() => selectLessonStep(lessonStepIndex + 1)}
-                  >
-                    Bước tiếp
-                  </button>
+                  <div className="lesson-step-dropdown">
+                    <label htmlFor="lesson-step-select" className="lesson-step-dropdown-label">
+                      Bước: {lessonStepIndex + 1}/{currentLesson.steps.length}
+                    </label>
+                    <select
+                      id="lesson-step-select"
+                      className="lesson-step-select"
+                      value={lessonStepIndex}
+                      onChange={(event) => selectLessonStep(Number(event.target.value))}
+                    >
+                      {currentLesson.steps.map((step, index) => (
+                        <option key={step.id} value={index}>
+                          Bước {index + 1}/{currentLesson.steps.length}: {step.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
             </aside>

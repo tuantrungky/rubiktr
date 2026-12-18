@@ -27,6 +27,10 @@ async function openLearnStep2(page: Page) {
   await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+  const panelToggle = page.locator('.learn-panel-toggle')
+  if ((await panelToggle.isVisible()) && (await panelToggle.getAttribute('aria-expanded')) === 'false') {
+    await panelToggle.click()
+  }
   await page.locator('.lesson-card').first().click()
   await page.locator('.lesson-step-tab').nth(1).click()
   await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
@@ -202,6 +206,235 @@ test('Learn tablet 820x900: fallback outside rails, no overflow, 0px canvas over
   expect(boxesOverlap(leftBox, canvasBox)).toBe(false)
   expect(boxesOverlap(rightBox, canvasBox)).toBe(false)
 
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth,
+  )
+  expect(overflow).toBe(true)
+})
+
+test('Learn backward seek animates and restores state, Play becomes Replay at end, cleanup & dropdown work', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openLearnStep2(page)
+
+  // Removed elements in Learn
+  await expect(page.locator('.learn-viewport-card .cube-hint')).toHaveCount(0)
+  await expect(page.getByText('Xem cách xoay từng trục')).toHaveCount(0)
+  await expect(page.locator('.lesson-quiz')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Bước trước', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Bước tiếp', exact: true })).toHaveCount(0)
+
+  // Step dropdown changes step
+  const stepSelect = page.locator('#lesson-step-select')
+  await expect(stepSelect).toBeVisible()
+  await stepSelect.selectOption('0')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 1')
+  await stepSelect.selectOption('1')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
+
+  const viewportState = () => page.locator('.cube-viewport').first().getAttribute('data-cube-state')
+  const initialState = await viewportState()
+  expect(initialState).toHaveLength(54)
+
+  // Step forward twice, then seek back twice
+  const nextBtn = page.locator('.learn-rail-right .button-next')
+  const prevBtn = page.locator('.learn-rail-left .button-prev')
+  await nextBtn.click()
+  await expect(nextBtn).toBeEnabled({ timeout: 5_000 })
+  const stateAfterOne = await viewportState()
+  expect(stateAfterOne).not.toBe(initialState)
+
+  await nextBtn.click()
+  await expect(nextBtn).toBeEnabled({ timeout: 5_000 })
+  const stateAfterTwo = await viewportState()
+  expect(stateAfterTwo).not.toBe(stateAfterOne)
+
+  // Multi-step backward seek via StepIndicator dot 0 -> animates back to initialState
+  await page.locator('.step-dot').first().click()
+  await expect.poll(viewportState, { timeout: 5_000 }).toBe(initialState)
+  await expect(prevBtn).toBeDisabled()
+
+  // Set speed 2× so forward/replay sequence runs quickly, seek near end then step to final move
+  await page.locator('.learn-rail-right .speed-button', { hasText: '2×' }).click()
+  const moveChips = page.locator('.algorithm-row .move-chip')
+  const chipCount = await moveChips.count()
+  await moveChips.nth(chipCount - 1).click()
+  await expect(nextBtn).toBeEnabled({ timeout: 10_000 })
+  await nextBtn.click()
+  await expect(page.locator('.step-notation-token')).toContainText('✓ Xong', { timeout: 5_000 })
+  const replayBtn = page.locator('.learn-rail-left .button-play')
+  await expect(replayBtn).toContainText('Chơi lại')
+  await replayBtn.click()
+  await expect(page.locator('.step-summary span').last()).not.toHaveText('Hoàn thành!', {
+    timeout: 5_000,
+  })
+  await expect(replayBtn).toContainText('Tạm dừng')
+  await replayBtn.click()
+})
+
+test('Learn mobile 375x812: collapsible panel, hidden AlgoDemoMedia, visible Reset/Random >=44px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Học', exact: true }).click()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  const panelToggle = page.locator('.learn-panel-toggle')
+  await expect(panelToggle).toBeVisible()
+  await expect(panelToggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#learn-panel-body')).toBeHidden()
+
+  // Visible Reset and Random buttons on mobile
+  const mobileQuick = page.locator('.learn-mobile-quick-actions')
+  await expect(mobileQuick.getByRole('button', { name: /Đặt lại/ })).toBeVisible()
+  await expect(mobileQuick.getByRole('button', { name: /Ngẫu nhiên/ })).toBeVisible()
+
+  // Expand Learn panel and pick a lesson with AlgorithmDemoMedia -> hidden on mobile
+  await panelToggle.click()
+  await expect(panelToggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#learn-panel-body')).toBeVisible()
+  await page.locator('.lesson-card').nth(1).click()
+  await page.locator('.lesson-step-tab').nth(1).click()
+  const algoMediaCount = await page.locator('.algo-media').count()
+  if (algoMediaCount > 0) {
+    await expect(page.locator('.algo-media')).toBeHidden()
+  }
+})
+
+test('Freeplay mobile 360x800 & 375x812: ControlBar visible >=44px and solved cube does not overflow or expand', async ({
+  page,
+  request,
+}) => {
+  await request.put('/api/state', { data: { key: 'free_solve_view', value: '3d' } })
+  for (const [width, height] of [
+    [360, 800],
+    [375, 812],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.locator('.app-nav').getByRole('button', { name: 'Tự do', exact: true }).click()
+    await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+    const controlBar = page.locator('.free-solve-stage .control-bar')
+    await expect(controlBar.getByRole('button', { name: /Ngẫu nhiên/ })).toBeVisible()
+    await expect(controlBar.getByRole('button', { name: 'Đặt lại', exact: true })).toBeVisible()
+    await expect(controlBar.getByRole('button', { name: '1×', exact: true })).toBeVisible()
+
+    await controlBar.getByRole('button', { name: /Ngẫu nhiên/ }).click()
+    await page.getByRole('button', { name: /Giải khối/ }).click()
+    await expect(page.locator('.solutions-panel')).toBeVisible()
+    await expect(page.getByRole('tab', { name: /Nhanh/ })).toContainText(/\d+ HTM/, {
+      timeout: 15_000,
+    })
+
+    const metrics = await page.evaluate(() => {
+      const cubeRect = document.querySelector('.cube-viewport')?.getBoundingClientRect()
+      const shortButtons = [...document.querySelectorAll('.control-bar button')]
+        .filter((btn) => {
+          const box = btn.getBoundingClientRect()
+          return box.width > 0 && box.height > 0 && box.height < 44
+        })
+        .map((btn) => (btn.textContent ?? '').trim())
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        cubeWidth: cubeRect?.width ?? 0,
+        shortButtons,
+      }
+    })
+    expect(metrics.scrollWidth, `overflow at ${width}x${height}`).toBeLessThanOrEqual(
+      metrics.innerWidth,
+    )
+    expect(metrics.cubeWidth, `cube width at ${width}x${height}`).toBeLessThanOrEqual(
+      metrics.innerWidth,
+    )
+    expect(metrics.shortButtons, `short ControlBar buttons at ${width}x${height}`).toEqual([])
+  }
+})
+
+test('Learn backward seek ANIMATES move-by-move (no jump): intermediate states + busy window observed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openLearnStep2(page)
+
+  // 0.5x speed -> ~760ms per move: đủ thời gian bắt intermediate state khi seek ngược
+  await page.locator('.learn-rail-right .speed-button', { hasText: '0,5' }).click()
+
+  const stateNow = () => page.locator('.cube-viewport').first().getAttribute('data-cube-state')
+  const nextBtn = page.locator('.learn-rail-right .button-next')
+  const prevBtn = page.locator('.learn-rail-left .button-prev')
+
+  const initialState = await stateNow()
+  expect(initialState).toHaveLength(54)
+
+  // basic-1 bước 2 = "R R' U ..." -> cần 3 nước để khối khác initialState (R R' triệt tiêu)
+  await nextBtn.click()
+  await expect(nextBtn).toBeEnabled({ timeout: 8_000 })
+  const stateAfterOne = await stateNow()
+  expect(stateAfterOne).not.toBe(initialState)
+
+  await nextBtn.click()
+  await expect(nextBtn).toBeEnabled({ timeout: 8_000 })
+
+  await nextBtn.click()
+  await expect(nextBtn).toBeEnabled({ timeout: 8_000 })
+  const stateAfterThree = await stateNow()
+  expect(stateAfterThree).not.toBe(stateAfterOne)
+
+  // Seek ngược về bước 1 qua step dot -> PHẢI animate từng nước ngược, không jump
+  await page.locator('.step-dot').first().click()
+
+  const observed: string[] = []
+  let sawBusy = false
+  let finalState: string | null = null
+  const deadline = Date.now() + 15_000
+  while (Date.now() < deadline) {
+    const [state, nextDisabled] = await Promise.all([stateNow(), nextBtn.isDisabled()])
+    if (nextDisabled) sawBusy = true
+    if (state && observed[observed.length - 1] !== state) observed.push(state)
+    finalState = state
+    if (state === initialState && !nextDisabled && observed.length >= 3) break
+    await page.waitForTimeout(60)
+  }
+
+  // Chứng minh animation: quan sát >=3 trạng thái nối tiếp (jump chỉ có 2: đầu -> cuối)
+  expect(observed.length, 'backward seek must pass intermediate states').toBeGreaterThanOrEqual(3)
+  expect(observed, 'must pass through the state after 1 move').toContain(stateAfterOne)
+  expect(finalState).toBe(initialState)
+  expect(sawBusy, 'Next must stay locked (busy) during backward animation').toBe(true)
+
+  // Về bước 1: Prev disabled
+  await expect(prevBtn).toBeDisabled()
+})
+
+test('Learn mobile 360x800: Đặt lại/Ngẫu nhiên luôn hiện >=44px, không tràn ngang, panel gập mặc định', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Học', exact: true }).click()
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  // Panel "Học công thức" gập mặc định trên mobile
+  const panelToggle = page.locator('.learn-panel-toggle')
+  await expect(panelToggle).toBeVisible()
+  await expect(panelToggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#learn-panel-body')).toBeHidden()
+
+  // Đặt lại + Ngẫu nhiên luôn hiện (không nằm trong "Thêm nút & cài đặt"), chạm >=44px
+  const mobileQuick = page.locator('.learn-mobile-quick-actions')
+  const resetBtn = mobileQuick.getByRole('button', { name: /Đặt lại/ })
+  const randomBtn = mobileQuick.getByRole('button', { name: /Ngẫu nhiên/ })
+  await expect(resetBtn).toBeVisible()
+  await expect(randomBtn).toBeVisible()
+  const [resetBox, randomBox] = await Promise.all([mustBox(resetBtn), mustBox(randomBtn)])
+  expect(resetBox.height).toBeGreaterThanOrEqual(44)
+  expect(randomBox.height).toBeGreaterThanOrEqual(44)
+
+  // Không tràn ngang
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth <= window.innerWidth,
   )

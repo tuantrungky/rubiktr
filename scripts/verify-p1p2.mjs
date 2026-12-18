@@ -100,7 +100,7 @@ await page.locator('.lesson-grid .lesson-card').first().waitFor()
 check('curriculum có 16 bài', (await page.locator('.lesson-grid .lesson-card').count()) === 16)
 check('bài mặc định basic-1', (await page.locator('.lesson-card.active .lesson-card-title').innerText()).includes('Làm quen'))
 const activeStepBefore = Number(((await page.locator('.lesson-step-tab.active').innerText()).match(/Bước\s+(\d+)/)?.[1]) ?? '1')
-await page.getByRole('button', { name: 'Bước tiếp', exact: true }).click()
+await page.locator('#lesson-step-select').selectOption(String(activeStepBefore))
 await page.waitForTimeout(500)
 const expectedStep = activeStepBefore + 1
 const progress = await apiJson('/api/progress?lessonId=basic-1-notation')
@@ -126,7 +126,7 @@ const pausedSummary = await summary()
 await page.waitForTimeout(900)
 check('Pause dừng tiến bước', (await summary()) === pausedSummary, pausedSummary)
 await page.getByRole('button', { name: /Lùi/ }).click()
-await page.waitForTimeout(300)
+await page.waitForTimeout(500)
 check('Lùi bước giảm tiến độ', (await summary()) !== pausedSummary, `${pausedSummary} -> ${await summary()}`)
 
 // Nhãn mặt + glossary
@@ -301,10 +301,9 @@ for (const [width, height] of [[360, 800], [375, 812], [1280, 800]]) {
   await homePage.locator('.cube-viewport canvas').waitFor()
   await homePage.waitForTimeout(700)
   const randomVisible = await homePage.getByRole('button', { name: /Ngẫu nhiên/ }).isVisible()
-  const cubeHintVisible = await homePage.locator('.cube-hint').isVisible()
+  const cubeHintCount = await homePage.locator('.cube-hint').count()
   const metrics = await homePage.evaluate(() => {
     const rect = document.querySelector('.cube-viewport')?.getBoundingClientRect()
-    const hintRect = document.querySelector('.cube-hint')?.getBoundingClientRect()
     const shortButtons = [...document.querySelectorAll('button')]
       .filter((button) => {
         const box = button.getBoundingClientRect()
@@ -318,16 +317,15 @@ for (const [width, height] of [[360, 800], [375, 812], [1280, 800]]) {
       viewportTop: rect?.top ?? -1,
       viewportBottom: rect?.bottom ?? -1,
       viewportHeight: rect?.height ?? 0,
-      hintTop: hintRect?.top ?? -1,
       shortButtons,
     }
   })
   const minCubeHeight = width <= 640 ? 280 : 320
   check(`home ${width}x${height} khối đầy đủ trong màn trước click`, metrics.viewportTop >= 0 && metrics.viewportBottom <= metrics.innerHeight && metrics.viewportHeight >= minCubeHeight, JSON.stringify(metrics))
-  check(`home ${width}x${height} gợi ý cube-hint đầu trong màn trước click`, metrics.hintTop >= 0 && metrics.hintTop < metrics.innerHeight, JSON.stringify(metrics))
+  check(`home ${width}x${height} không còn cube-hint trên trang chủ`, cubeHintCount === 0, `count=${cubeHintCount}`)
   check(`home ${width}x${height} không tràn ngang`, metrics.scrollWidth <= metrics.innerWidth, JSON.stringify(metrics))
   check(`home ${width}x${height} nút >=44px`, metrics.shortButtons.length === 0, JSON.stringify(metrics.shortButtons))
-  check(`home ${width}x${height} nút Ngẫu nhiên + gợi ý hiện trước click`, randomVisible && cubeHintVisible)
+  check(`home ${width}x${height} nút Ngẫu nhiên hiện trước click`, randomVisible)
   await homePage.close()
 }
 

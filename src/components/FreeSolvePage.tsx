@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createSolvedCube, CubeEngine, SOLVED_STATE_STRING } from '../../shared/cubeEngine'
+import { invertMove, parseMoves } from '../../shared/notation'
 import { generateScramble } from '../../shared/scramble'
 import type { Speed } from '../cube3d/constants'
 import type { CubeSceneController } from '../cube3d/CubeSceneController'
 import { createMultiPlanClient, type MultiPlanClient } from '../solver/planClient'
 import type { PlanKind, SolvePlan } from '../solver/multiplan'
 import { deriveScheme, SolveError, validateAndCanonicalize } from '../solver/solve'
+import ControlBar from './ControlBar'
 import CubeNet2D from './CubeNet2D'
 import CubeViewport from './CubeViewport'
 import FacePad, { moveForKey, type KeyMap } from './FacePad'
@@ -342,8 +344,24 @@ export default function FreeSolvePage({
 
   const stepBackwardOnce = useCallback(() => {
     if (!activePlanObj || stepIndex <= 0) return
-    seekToStep(stepIndex - 1)
-  }, [activePlanObj, seekToStep, stepIndex])
+    if (busyRef.current) {
+      seekToStep(stepIndex - 1)
+      return
+    }
+    const prevToken = activePlanObj.moves[stepIndex - 1]
+    const inverseToken = invertMove(parseMoves(prevToken)[0]).token
+    const job = ++jobRef.current
+    busyRef.current = true
+    setBusy(true)
+    setIsPlaying(false)
+    setStepIndex((prev) => Math.max(0, prev - 1))
+    void animateSingleMove(inverseToken, job).finally(() => {
+      if (job === jobRef.current) {
+        busyRef.current = false
+        setBusy(false)
+      }
+    })
+  }, [activePlanObj, animateSingleMove, seekToStep, stepIndex])
 
   const handleReplay = useCallback(() => {
     if (!activePlanObj) return
@@ -486,15 +504,6 @@ export default function FreeSolvePage({
               Tô màu 2D
             </button>
           </div>
-
-          <div className="free-solve-quick-actions">
-            <button type="button" className="button" onClick={handleRandom}>
-              🎲 Ngẫu nhiên
-            </button>
-            <button type="button" className="button" onClick={handleReset}>
-              Xoá
-            </button>
-          </div>
         </div>
 
         {!is2DShown ? (
@@ -530,6 +539,15 @@ export default function FreeSolvePage({
             </button>
           </div>
         )}
+
+        <ControlBar
+          speed={speed}
+          onSpeedChange={onSpeedChange}
+          onScramble={handleRandom}
+          onReset={handleReset}
+          disabled={busy}
+          resetLabel={inputMode === 'paint' ? 'Xoá' : 'Đặt lại'}
+        />
 
         {isSolved && showSolutions && (
           <p className="solved-banner" role="status">

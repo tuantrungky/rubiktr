@@ -141,6 +141,15 @@ export const LearnSidePanels = ({
   const nextToken = !freeCube ? (learnMoves[moveIndex]?.token ?? null) : null
   const upcomingMoves = !freeCube ? learnMoves.slice(moveIndex, moveIndex + 4) : []
   const { visibleButtons } = prefs
+  const isAtEnd = totalMoves > 0 && moveIndex >= totalMoves && !isPlaying
+  const playLabel = isPlaying ? 'Tạm dừng' : isAtEnd ? 'Chơi lại' : 'Phát'
+  const playTitle = isPlaying
+    ? 'Tạm dừng phát tự động'
+    : isAtEnd
+      ? 'Chơi lại công thức từ đầu'
+      : 'Phát tự động từng bước'
+  const hasMobileMoreSettings =
+    (showFaceLabelsToggle && visibleButtons.faceLabels) || visibleButtons.speed
 
   return (
     <div className="learn-stage">
@@ -185,11 +194,11 @@ export const LearnSidePanels = ({
                 className="button button-action button-play learn-rail-btn"
                 disabled={totalMoves === 0 || freeCube}
                 onClick={onPlayPause}
-                title={isPlaying ? 'Tạm dừng phát tự động' : 'Phát tự động từng bước'}
-                aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
+                title={playTitle}
+                aria-label={playLabel}
               >
-                {isPlaying ? <IconPause /> : <IconPlay />}
-                <span className="learn-rail-label">{isPlaying ? 'Tạm dừng' : 'Phát'}</span>
+                {isPlaying ? <IconPause /> : isAtEnd ? <IconReset /> : <IconPlay />}
+                <span className="learn-rail-label">{playLabel}</span>
               </button>
             )}
 
@@ -314,63 +323,68 @@ export const LearnSidePanels = ({
       {/* Nội dung bên dưới khung khối (gợi ý, từ điển, FacePad, chip công thức...) */}
       <div className="learn-below-stage">{children}</div>
 
-      {/* Mobile ≤768px — công cụ phụ thu gọn */}
-      <details className="learn-mobile-more">
-        <summary>Thêm nút &amp; cài đặt</summary>
-        <div className="learn-mobile-more-body">
-          <div className="learn-mobile-more-actions">
-            {visibleButtons.reset && (
-              <button
-                type="button"
-                className="button button-action button-reset"
-                onClick={onResetLesson}
-              >
-                <IconReset />
-                <span>Đặt lại</span>
-              </button>
-            )}
-            {visibleButtons.random && (
-              <button
-                type="button"
-                className="button button-action button-random"
-                onClick={onRandom}
-              >
-                <IconRandom />
-                <span>Ngẫu nhiên</span>
-              </button>
-            )}
-          </div>
-
-          {showFaceLabelsToggle && visibleButtons.faceLabels && (
-            <label className="label-toggle learn-rail-toggle-setting">
-              <input
-                type="checkbox"
-                checked={effectiveFaceLabels}
-                onChange={onFaceLabelsToggle}
-                aria-label="Hiện nhãn mặt U D L R F B"
-              />
-              <span>Hiện nhãn mặt U D L R F B</span>
-            </label>
+      {/* Mobile ≤768px — nút Đặt lại / Ngẫu nhiên luôn hiện, không bị ẩn khi co chiều ngang */}
+      {(visibleButtons.reset || visibleButtons.random) && (
+        <div className="learn-mobile-quick-actions">
+          {visibleButtons.reset && (
+            <button
+              type="button"
+              className="button button-action button-reset"
+              onClick={onResetLesson}
+            >
+              <IconReset />
+              <span>Đặt lại</span>
+            </button>
           )}
-
-          {visibleButtons.speed && (
-            <div className="speed-group learn-speed-setting" role="group" aria-label="Tốc độ xoay">
-              {speeds.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`speed-button${value === speed ? ' active' : ''}`}
-                  aria-pressed={value === speed}
-                  onClick={() => onSpeedChange(value)}
-                  disabled={busy}
-                >
-                  {`${String(value).replace('.', ',')}×`}
-                </button>
-              ))}
-            </div>
+          {visibleButtons.random && (
+            <button
+              type="button"
+              className="button button-action button-random"
+              onClick={onRandom}
+            >
+              <IconRandom />
+              <span>Ngẫu nhiên</span>
+            </button>
           )}
         </div>
-      </details>
+      )}
+
+      {/* Mobile ≤768px — công cụ phụ thu gọn */}
+      {hasMobileMoreSettings && (
+        <details className="learn-mobile-more">
+          <summary>Thêm nút &amp; cài đặt</summary>
+          <div className="learn-mobile-more-body">
+            {showFaceLabelsToggle && visibleButtons.faceLabels && (
+              <label className="label-toggle learn-rail-toggle-setting">
+                <input
+                  type="checkbox"
+                  checked={effectiveFaceLabels}
+                  onChange={onFaceLabelsToggle}
+                  aria-label="Hiện nhãn mặt U D L R F B"
+                />
+                <span>Hiện nhãn mặt U D L R F B</span>
+              </label>
+            )}
+
+            {visibleButtons.speed && (
+              <div className="speed-group learn-speed-setting" role="group" aria-label="Tốc độ xoay">
+                {speeds.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`speed-button${value === speed ? ' active' : ''}`}
+                    aria-pressed={value === speed}
+                    onClick={() => onSpeedChange(value)}
+                    disabled={busy}
+                  >
+                    {`${String(value).replace('.', ',')}×`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </details>
+      )}
 
       {/* Mobile ≤768px — thanh tab dưới màn hình */}
       <nav className="learn-mobile-bar" aria-label="Điều khiển bước (di động)">
@@ -393,9 +407,10 @@ export const LearnSidePanels = ({
             className="button button-action button-play"
             disabled={totalMoves === 0 || freeCube}
             onClick={onPlayPause}
-            aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
+            aria-label={playLabel}
+            title={playTitle}
           >
-            {isPlaying ? <IconPause /> : <IconPlay />}
+            {isPlaying ? <IconPause /> : isAtEnd ? <IconReset /> : <IconPlay />}
           </button>
         )}
 

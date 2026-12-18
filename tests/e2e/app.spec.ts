@@ -52,10 +52,11 @@ test('home loads and cube canvas renders with WebGL', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Học bài' })).toBeVisible()
 
-  // Plan §6.2: khối + gợi ý hiện ngay trên Trang chủ, không cần bấm Bấm giờ.
+  // Khối Rubik hiện ngay trên Trang chủ, không còn thanh gợi ý cube-hint thừa.
   const canvas = page.locator('.cube-viewport canvas')
   await expect(canvas).toBeVisible()
-  await expect(page.locator('.cube-hint')).toBeVisible()
+  await expect(page.locator('.cube-hint')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Ngẫu nhiên/ })).toBeVisible()
 
   const info = await canvas.evaluate((element) => {
     const canvasElement = element as HTMLCanvasElement

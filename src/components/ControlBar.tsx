@@ -6,6 +6,7 @@ export interface ControlBarProps {
   onScramble: () => void
   onReset: () => void
   disabled?: boolean
+  resetLabel?: string
 }
 
 /** Thanh điều khiển: khối ngẫu nhiên, đặt lại và chọn tốc độ animation. */
@@ -15,6 +16,7 @@ export default function ControlBar({
   onScramble,
   onReset,
   disabled = false,
+  resetLabel = 'Đặt lại',
 }: ControlBarProps) {
   return (
     <div className="control-bar">
@@ -23,7 +25,7 @@ export default function ControlBar({
           🎲 Ngẫu nhiên
         </button>
         <button type="button" className="button" onClick={onReset} disabled={disabled}>
-          Đặt lại
+          {resetLabel}
         </button>
       </div>
 
