@@ -100,8 +100,8 @@
   },
   "renders": {
     "latest": {
-      "id": "1d181edc-6654-4ab9-8f4f-87619fd263f3",
-      "completedAt": 1797380864344,
+      "id": "b60dc069-5a17-43ec-8e4b-aac1c5197795",
+      "completedAt": 1797410028438,
       "output": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-left-hand.mp4",
       "status": "completed",
       "revision": null

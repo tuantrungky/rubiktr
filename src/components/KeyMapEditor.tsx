@@ -17,7 +17,7 @@ export interface KeyMapEditorProps {
 
 const KEY_PATTERN = /^[a-z0-9]$/
 
-/** Bảng cài đặt gán phím xoay cho 6 mặt (mặc định WASDFX). */
+/** Bảng cài đặt gán phím xoay cho 6 mặt (mặc định WASD+FX). */
 export default function KeyMapEditor({ keymap, onChange, disabled = false }: KeyMapEditorProps) {
   const [editingFace, setEditingFace] = useState<FaceKey | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -92,7 +92,7 @@ export default function KeyMapEditor({ keymap, onChange, disabled = false }: Key
   }
 
   return (
-    <section className="keymap-editor" aria-labelledby="keymap-title" aria-busy={false}>
+    <section className="keymap-editor" aria-labelledby="keymap-title">
       <h3 id="keymap-title">Phím tắt xoay mặt</h3>
       <p className="muted">
         Chọn phím cho từng mặt. Bấm phím thường để xoay theo chiều kim đồng hồ, giữ Shift để

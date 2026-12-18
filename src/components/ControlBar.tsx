@@ -37,7 +37,7 @@ export default function ControlBar({
             onClick={() => onSpeedChange(value)}
             disabled={disabled}
           >
-            {value}x
+            {`${String(value).replace('.', ',')}×`}
           </button>
         ))}
       </div>

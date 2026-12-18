@@ -36,7 +36,7 @@ export default function AlgorithmScrambleBar({
       {tokens.length > 0 && (
         <div className="algorithm-block">
           <span className="row-label">Thuật toán</span>
-          <div className="algorithm-row" role="list" aria-label="Các bước của thuật toán">
+          <div className="algorithm-row" role="group" aria-label="Các bước của thuật toán">
             {tokens.map((token, index) => {
               const state =
                 index < activeIndex ? ' done' : index === activeIndex ? ' active' : ''
@@ -44,7 +44,6 @@ export default function AlgorithmScrambleBar({
                 <button
                   key={`${token}-${index}`}
                   type="button"
-                  role="listitem"
                   className={`move-chip${state}`}
                   aria-current={index === activeIndex ? 'step' : undefined}
                   onClick={() => onStepClick?.(index)}

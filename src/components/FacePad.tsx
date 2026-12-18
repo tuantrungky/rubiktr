@@ -37,7 +37,8 @@ export const FACE_KEY_NAMES: Record<FaceKey, string> = {
 export type KeyMap = Record<FaceMoveToken, string>
 
 /**
- * Bảng phím mặc định WASDFX: 6 phím W A S D F X ứng với U F L B R D.
+ * Bảng phím mặc định WASD+FX: W A S D F X ứng với U L F R B D
+ * (W=trên, A=trái, S=trước, D=phải, F=sau, X=dưới).
  * Chữ thường = xoay theo chiều kim đồng hồ; giữ Shift = xoay ngược (prime).
  */
 export const DEFAULT_KEYMAP: KeyMap = {
@@ -45,14 +46,14 @@ export const DEFAULT_KEYMAP: KeyMap = {
   "U'": 'w',
   D: 'x',
   "D'": 'x',
-  L: 's',
-  "L'": 's',
-  R: 'f',
-  "R'": 'f',
-  F: 'a',
-  "F'": 'a',
-  B: 'd',
-  "B'": 'd',
+  L: 'a',
+  "L'": 'a',
+  R: 'd',
+  "R'": 'd',
+  F: 's',
+  "F'": 's',
+  B: 'f',
+  "B'": 'f',
 }
 
 const KEY_PATTERN = /^[a-z0-9]$/
@@ -176,6 +177,16 @@ export default function FacePad({
                 {isPrime ? '↺' : '↻'}
               </span>
               <span className="face-pad-name">{FACE_NAMES[face]}</span>
+              {isPrime ? (
+                <span className="face-pad-prime-label" aria-hidden="true">
+                  ngược
+                </span>
+              ) : null}
+              {isExpected ? (
+                <span className="face-pad-expected-badge" aria-hidden="true">
+                  Làm bước này
+                </span>
+              ) : null}
               {showKeyboardHints ? (
                 <kbd aria-hidden="true">{isPrime ? `Shift+${hintKey}` : hintKey}</kbd>
               ) : null}
@@ -184,14 +195,16 @@ export default function FacePad({
         })}
       </div>
 
-      <details className="keyboard-help">
-        <summary>⌨️ Phím tắt bàn phím</summary>
-        <p>
-          Bấm {hintKeys.join(' ')} để xoay 6 mặt theo chiều kim đồng hồ; giữ Shift + phím để
-          xoay ngược như R&apos;. Bấm cùng một phím hai lần = xoay nửa vòng. Trên điện thoại,
-          bấm các nút mặt. Có thể đổi phím trong mục Phím tắt xoay mặt.
-        </p>
-      </details>
+      {showKeyboardHints ? (
+        <details className="keyboard-help">
+          <summary>⌨️ Phím tắt bàn phím</summary>
+          <p>
+            Bấm {hintKeys.join(' ')} để xoay 6 mặt theo chiều kim đồng hồ; giữ Shift + phím để
+            xoay ngược như R&apos;. Bấm cùng một phím hai lần = xoay nửa vòng. Trên điện thoại,
+            bấm các nút mặt. Có thể đổi phím trong mục Phím tắt xoay mặt.
+          </p>
+        </details>
+      ) : null}
     </div>
   )
 }

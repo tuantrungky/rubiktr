@@ -13,3 +13,6 @@
   Static: /home/tpine/Documents/13-12-2026/rubik-trainer/dist
   DB:     /home/tpine/Documents/13-12-2026/rubik-trainer/server/data/app.db
 
+
+[server] Nhận SIGTERM, đang dừng an toàn...
+[server] Đã dừng.

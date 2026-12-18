@@ -7,6 +7,9 @@
  * Mỗi thuật toán khai báo `setupMoves` + `notation` + `expectedCheck`. Quy ước:
  *  - Với thuật toán giải một thế cụ thể, `setupMoves` là nghịch đảo của `notation`
  *    (đưa khối từ solved về đúng thế bài toán), sau đó chạy `notation`.
+ *  - Ngoại lệ 4 drill chu kỳ (right-hand, left-hand, niklas, final-corners):
+ *    `setupMoves` lấy đúng thế case ở mục 3 của audit (khối CHƯA solved sau setup),
+ *    `expectedCheck` dạng order/preserves vẫn pass `runAlgorithmCheck`.
  *  - Không gán `solved` cho thuật toán chỉ định hướng/hoán vị tầng cuối; dùng
  *    `yellowFace`, `preservesOll` hoặc `preservesFirstTwoLayers` đúng bản chất.
  *  - Mọi entry đều phải pass `runAlgorithmCheck` trong unit test.
@@ -38,7 +41,9 @@ export const ALGORITHMS = [
         englishName: 'Notation demo',
         category: 'demo',
         notation: "R R' U U' F F' L L' D D' B B' R2",
-        setupMoves: '',
+        // §3 "chuỗi demo order-2": nghịch đảo của chính chuỗi = cùng thế (bậc 2) nên
+        // sau setup khối CHƯA solved; chạy notation một lần là về solved.
+        setupMoves: inverseSetup("R R' U U' F F' L L' D D' B B' R2"),
         expectedCheck: check.order(2),
         order: 2,
         fingerTrick: 'Xoay chậm từng mặt, nhìn kỹ chiều mũi tên trước khi xoay.',
@@ -53,7 +58,8 @@ export const ALGORITHMS = [
         englishName: 'Right trigger',
         category: 'trigger',
         notation: "R U R' U'",
-        setupMoves: '',
+        // §3 basic-3 "góc bị twist, chu kỳ trigger phải": thế case thật (bậc 6).
+        setupMoves: "R U R' U'",
         expectedCheck: check.order(6),
         order: 6,
         fingerTrick: 'Ngón trỏ phải đẩy U, cổ tay phải xoay R, rồi đẩy U\' và R\'.',
@@ -68,7 +74,8 @@ export const ALGORITHMS = [
         englishName: 'Left trigger',
         category: 'trigger',
         notation: "L' U' L U",
-        setupMoves: '',
+        // §3 basic-3 "góc bị twist, chu kỳ trigger trái": thế case thật (bậc 6).
+        setupMoves: "L' U' L U",
         expectedCheck: check.order(6),
         order: 6,
         fingerTrick: 'Ngón trỏ trái đẩy U\', cổ tay trái xoay L\'.',
@@ -293,7 +300,8 @@ export const ALGORITHMS = [
         englishName: 'Niklas',
         category: 'pll-corners',
         notation: "U R U' L' U R' U' L",
-        setupMoves: '',
+        // §3 basic-6 "3 góc vàng bị đổi vị trí": thế case thật (Niklas bậc 3).
+        setupMoves: "U R U' L' U R' U' L",
         expectedCheck: check.preservesFirstTwoLayers,
         order: 3,
         fingerTrick: 'Giữ tay trái cho L\', tay phải cho R; không xoay cả khối.',
@@ -308,7 +316,8 @@ export const ALGORITHMS = [
         englishName: 'Corner twist',
         category: 'oll-corners',
         notation: "R' D' R D",
-        setupMoves: '',
+        // §3 basic-7 "góc cuối bị twist": thế case thật (bậc 6).
+        setupMoves: "R' D' R D",
         expectedCheck: check.order(6),
         order: 6,
         fingerTrick: 'Chỉ xoay R và D, tuyệt đối không xoay cả khối; U để đổi góc.',
@@ -479,6 +488,7 @@ export const LESSONS = [
                 title: 'Ba loại viên của khối Rubik',
                 body: "Mục tiêu: nhận ra ba loại viên trên khối. Cách làm: 1) Tìm viên giữa mỗi mặt chỉ có 1 màu — đó là viên tâm. 2) Tìm viên có 2 màu nằm giữa hai tâm — đó là viên cạnh. 3) Tìm viên ở góc khối có 3 màu — đó là viên góc. Kiểm tra: chỉ vào khối thật và gọi đúng tên 1 tâm, 1 cạnh, 1 góc.",
                 hint: "Con gọi đúng tên mà không cần nhìn màu.",
+                setup: 'U',
                 tip: 'Tâm vàng luôn đối diện tâm trắng — đây là la bàn của khối.',
             },
             {
@@ -496,6 +506,62 @@ export const LESSONS = [
                 body: "Mục tiêu: thấy một bước và bước ngược của nó triệt tiêu nhau. Cách làm: 1) Xoay R 90° theo chiều kim đồng hồ khi nhìn vào mặt phải. 2) Xoay R' 90° ngược chiều kim đồng hồ khi nhìn vào mặt phải. 3) Làm lại với U, F, L, D, B. Kiểm tra: khối trở về đúng như lúc đầu, không lệch màu nào.",
                 hint: "Sáu mặt vẫn đồng màu như trước khi thử.",
                 moves: "R R'",
+            },
+            {
+                id: 'basic-1-case-u',
+                title: 'Case: xoay mặt U sai hướng',
+                body: "Mục tiêu: sửa một bước xoay sai ở mặt U. Thế mở bài: mặt U đã bị xoay lệch (U). Cách làm: 1) Nhìn thẳng mặt U. 2) Chạy U' để xoay ngược lại. Kiểm tra: khối về solved, 6 mặt đồng màu.",
+                hint: "Chỉ cần1 bước U' là khối về như cũ.",
+                setup: 'U',
+                moves: "U'",
+            },
+            {
+                id: 'basic-1-case-d',
+                title: 'Case: xoay mặt D sai hướng',
+                body: "Mục tiêu: sửa một bước xoay sai ở mặt D. Thế mở bài: mặt D đã bị xoay lệch (D). Cách làm: 1) Nhìn thẳng mặt D. 2) Chạy D' để xoay ngược lại. Kiểm tra: khối về solved, 6 mặt đồng màu.",
+                hint: "Mặt D trở lại đồng màu chỉ sau1 bước.",
+                setup: 'D',
+                moves: "D'",
+            },
+            {
+                id: 'basic-1-case-l',
+                title: 'Case: xoay mặt L sai hướng',
+                body: "Mục tiêu: sửa một bước xoay sai ở mặt L. Thế mở bài: mặt L đã bị xoay lệch (L). Cách làm: 1) Nhìn thẳng mặt L. 2) Chạy L' để xoay ngược lại. Kiểm tra: khối về solved, 6 mặt đồng màu.",
+                hint: "Mặt L trở lại đồng màu chỉ sau1 bước.",
+                setup: 'L',
+                moves: "L'",
+            },
+            {
+                id: 'basic-1-case-r',
+                title: 'Case: xoay mặt R sai hướng',
+                body: "Mục tiêu: sửa một bước xoay sai ở mặt R. Thế mở bài: mặt R đã bị xoay lệch (R). Cách làm: 1) Nhìn thẳng mặt R. 2) Chạy R' để xoay ngược lại. Kiểm tra: khối về solved, 6 mặt đồng màu.",
+                hint: "Mặt R trở lại đồng màu chỉ sau1 bước.",
+                setup: 'R',
+                moves: "R'",
+            },
+            {
+                id: 'basic-1-case-f',
+                title: 'Case: xoay mặt F sai hướng',
+                body: "Mục tiêu: sửa một bước xoay sai ở mặt F. Thế mở bài: mặt F đã bị xoay lệch (F). Cách làm: 1) Nhìn thẳng mặt F. 2) Chạy F' để xoay ngược lại. Kiểm tra: khối về solved, 6 mặt đồng màu.",
+                hint: "Mặt F trở lại đồng màu chỉ sau1 bước.",
+                setup: 'F',
+                moves: "F'",
+            },
+            {
+                id: 'basic-1-case-b',
+                title: 'Case: xoay mặt B sai hướng',
+                body: "Mục tiêu: sửa một bước xoay sai ở mặt B. Thế mở bài: mặt B đã bị xoay lệch (B). Cách làm: 1) Nhìn thẳng mặt B. 2) Chạy B' để xoay ngược lại. Kiểm tra: khối về solved, 6 mặt đồng màu.",
+                hint: "Mặt B trở lại đồng màu chỉ sau1 bước.",
+                setup: 'B',
+                moves: "B'",
+            },
+            {
+                id: 'basic-1-case-demo',
+                title: 'Case: chuỗi minh hoạ bậc 2',
+                body: "Mục tiêu: thấy chuỗi 14 nước của bài có bậc 2. Thế mở bài: khối đã bị chính chuỗi minh hoạ làm lệch. Cách làm: 1) Chạy lại đúng chuỗi R R' U U' F F' L L' D D' B B' R2 một lần nữa. Kiểm tra: khối về solved như lúc đầu.",
+                hint: "Lặp chuỗi lần thứ hai thì khối về như cũ.",
+                setup: inverseSetup("R R' U U' F F' L L' D D' B B' R2"),
+                moves: "R R' U U' F F' L L' D D' B B' R2",
             },
         ],
         tips: [
@@ -545,6 +611,7 @@ export const LESSONS = [
                 title: 'Bông hoa cúc',
                 body: "Mục tiêu: đưa 4 cạnh trắng lên quanh tâm vàng. Cách làm: 1) Giữ mặt vàng ở trên (mặt U). 2) Tìm một cạnh trắng ở bất kỳ đâu. 3) Xoay để mặt trắng của cạnh hướng lên trên và cạnh nằm cạnh tâm vàng. 4) Làm đủ 4 cạnh. Kiểm tra: mặt trên có 4 cánh trắng quanh tâm vàng, giống bông hoa cúc.",
                 hint: "Con đếm được đủ 4 cánh trắng hướng lên.",
+                setup: "U L U' F",
                 tip: 'Cứ để tâm vàng ở trên cho dễ nhìn; chưa cần quan tâm màu hông.',
             },
             {
@@ -562,6 +629,22 @@ export const LESSONS = [
                 hint: "Chữ thập trắng ở mặt dưới và 4 màu hông đúng tâm.",
                 algorithmId: 'algo-cross-land',
                 tip: 'Kiểm tra: 4 cạnh trắng trên mặt D phải tạo thành dấu cộng và 4 màu hông đúng tâm.',
+            },
+            {
+                id: 'basic-2-case-flip',
+                title: 'Case: cạnh trắng bị lật',
+                body: "Mục tiêu: lật một cạnh trắng bị ngược ở tầng giữa. Thế mở bài: cạnh trắng nằm ở tầng giữa, mặt trắng hướng ra hông (U L U' F). Cách làm: 1) Đưa cạnh về mặt trước (mặt F). 2) Chạy F' U L' U' để lật cạnh lên. Kiểm tra: chữ thập trắng đủ 4 cánh và màu hông khớp tâm.",
+                hint: "Cạnh trắng hướng lên quanh tâm vàng.",
+                setup: "U L U' F",
+                moves: "F' U L' U'",
+            },
+            {
+                id: 'basic-2-case-land',
+                title: 'Case: hạ cánh sai chỗ (bước 180°)',
+                body: "Mục tiêu: đưa4 cánh trắng xuống mặt D bằng bước 180°. Thế mở bài: các cạnh trắng chưa xuống đúng chỗ (L2 B2 R2 F2). Cách làm: 1) Căn màu hông của cạnh với tâm. 2) Chạy F2 R2 B2 L2 để hạ cánh. Kiểm tra: mặt D có dấu cộng trắng, 4 màu hông đúng tâm.",
+                hint: "4 cạnh trắng nằm trên mặt D đúng màu.",
+                setup: 'L2 B2 R2 F2',
+                moves: 'F2 R2 B2 L2',
             },
         ],
         tips: [
@@ -616,6 +699,7 @@ export const LESSONS = [
                 title: 'Tìm góc trắng',
                 body: "Mục tiêu: tìm góc trắng và biết nó thuộc khe nào. Cách làm: 1) Tìm một viên góc có màu trắng ở tầng trên. 2) Đọc 2 màu còn lại của góc. 3) Tìm hai tâm cùng hai màu đó; khe giữa chúng là nhà của góc. Kiểm tra: chỉ đúng khe mà góc sẽ về.",
                 hint: "Con nói được tên hai tâm tạo thành khe của góc.",
+                setup: "R U R' U'",
             },
             {
                 id: 'basic-3-step-2',
@@ -631,6 +715,30 @@ export const LESSONS = [
                 body: "Mục tiêu: đưa góc bên trái xuống bằng tay trái. Cách làm: 1) Xoay U đưa góc về phía trước–trái. 2) Chạy L' U' L U. 3) Lặp đến khi góc vào đúng khe. Kiểm tra: góc vào đúng khe mà không cần xoay cả khối.",
                 hint: "Góc vào đúng khe mà khối vẫn giữ nguyên hướng.",
                 algorithmId: 'algo-left-hand',
+            },
+            {
+                id: 'basic-3-case-right-twist',
+                title: 'Case: góc twist — chu kỳ Tay phải',
+                body: "Mục tiêu: đưa góc trắng về nhà bằng Tay phải. Thế mở bài: góc đã bị1 lần Tay phải làm lệch (R U R' U'). Cách làm: 1) Chạy R U R' U' đủ5 lần (cộng1 lần setup = đúng bậc6). Kiểm tra: khối về solved, mặt trắng hướng xuống dưới.",
+                hint: "Lặp Tay phải đủ chu kỳ bậc6 là khối về.",
+                setup: "R U R' U'",
+                moves: "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'",
+            },
+            {
+                id: 'basic-3-case-left-twist',
+                title: 'Case: góc twist — chu kỳ Tay trái',
+                body: "Mục tiêu: đưa góc trắng về nhà bằng Tay trái. Thế mở bài: góc đã bị1 lần Tay trái làm lệch (L' U' L U). Cách làm: 1) Chạy L' U' L U đủ5 lần (cộng1 lần setup = đúng bậc6). Kiểm tra: khối về solved mà không xoay cả khối.",
+                hint: "Tay trái chạy đủ chu kỳ bậc6 là khối về.",
+                setup: "L' U' L U",
+                moves: "L' U' L U L' U' L U L' U' L U L' U' L U L' U' L U",
+            },
+            {
+                id: 'basic-3-case-slot',
+                title: 'Case: góc chưa vào đúng nhà',
+                body: "Mục tiêu: đưa một góc trắng ở tầng trên xuống đúng khe. Thế mở bài: góc trắng đã nằm ngay trên khe đích (R U R'). Cách làm: 1) Chạy R U' R'. Kiểm tra: góc nằm trong khe tầng 1, hai tầng dưới khớp màu.",
+                hint: "Góc vào khe chỉ với3 bước R U' R'.",
+                setup: "R U R'",
+                moves: "R U' R'",
             },
         ],
         tips: [
@@ -675,6 +783,7 @@ export const LESSONS = [
                 title: 'Tìm cạnh không vàng',
                 body: "Mục tiêu: tìm cạnh thuộc tầng 2 và căn chữ T ngược. Cách làm: 1) Nhìn tầng trên, tìm cạnh không có màu vàng. 2) Xoay U cho màu hông của cạnh khớp tâm cùng màu. 3) Cạnh và tâm tạo thành chữ T ngược. Kiểm tra: màu hông khớp tâm và cạnh đứng ngay trên khe cần đi.",
                 hint: "Chữ T ngược hiện rõ ở mặt trước.",
+                setup: "F' U' F U R U R' U'",
             },
             {
                 id: 'basic-4-step-2',
@@ -690,6 +799,22 @@ export const LESSONS = [
                 body: "Mục tiêu: đưa cạnh vào khe bên trái ở tầng 2. Cách làm: 1) Đặt cạnh đã căn chữ T ở mặt trước (mặt F). 2) Nhìn màu trên cùng: nếu khớp tâm trái thì cạnh đi sang trái. 3) Chạy U' L' U L U F U' F'. Kiểm tra: cạnh nằm ở tầng 2 bên trái, hai màu khớp hai tâm.",
                 hint: "Hàng giữa bên trái đồng màu với tâm.",
                 algorithmId: 'algo-second-layer-left',
+            },
+            {
+                id: 'basic-4-case-right',
+                title: 'Case: cạnh tầng 2 — sai nhà, rẽ phải',
+                body: "Mục tiêu: đưa cạnh tầng 2 vào khe bên phải. Thế mở bài: cạnh sai nhà đã căn chữ T ngược (F' U' F U R U R' U'). Cách làm: 1) Chạy U R U' R' U' F' U F. Kiểm tra: cạnh nằm ở tầng 2 bên phải, hai màu khớp hai tâm.",
+                hint: "Cạnh phải vào khe mà chữ thập trắng vẫn nguyên.",
+                setup: "F' U' F U R U R' U'",
+                moves: "U R U' R' U' F' U F",
+            },
+            {
+                id: 'basic-4-case-left',
+                title: 'Case: cạnh tầng 2 — sai nhà, rẽ trái',
+                body: "Mục tiêu: đưa cạnh tầng 2 vào khe bên trái. Thế mở bài: cạnh sai nhà đã căn chữ T ngược (F U F' U' L' U' L U). Cách làm: 1) Chạy U' L' U L U F U' F'. Kiểm tra: cạnh nằm ở tầng 2 bên trái, hai màu khớp hai tâm.",
+                hint: "Cạnh trái vào khe mà không xoay cả khối.",
+                setup: "F U F' U' L' U' L U",
+                moves: "U' L' U L U F U' F'",
             },
         ],
         tips: [
@@ -744,6 +869,7 @@ export const LESSONS = [
                 title: 'Nhìn mặt vàng',
                 body: "Mục tiêu: nhận ra hình của 4 cạnh vàng trên mặt trên (mặt U). Cách làm: 1) Nhìn mặt trên, chỉ quan tâm 4 cạnh vàng. 2) Chấm = chưa có cạnh vàng nào hướng lên. 3) Chữ L = 2 cạnh vàng kề nhau. 4) Thanh ngang = 2 cạnh vàng đối nhau. Kiểm tra: gọi đúng tên hình đang có mà không cần chạm tay vào khối.",
                 hint: "Con chỉ đúng hình mà không cần chạm tay vào khối.",
+                setup: "F U R U' R' F'",
             },
             {
                 id: 'basic-5-step-2',
@@ -758,6 +884,30 @@ export const LESSONS = [
                 title: 'Kiểm tra chữ thập',
                 body: "Mục tiêu: chắc chắn chữ thập vàng đã xong. Cách làm: 1) Nhìn 4 cạnh của mặt trên (mặt U). 2) Kiểm tra cả 4 cạnh đều vàng. 3) Bỏ qua 4 góc, chưa cần vàng. Kiểm tra: mặt trên có hình chữ thập vàng.",
                 hint: "Đủ 4 cạnh vàng, góc có thể còn màu khác.",
+            },
+            {
+                id: 'basic-5-case-line',
+                title: 'Case: chữ thập vàng — thế thanh ngang',
+                body: "Mục tiêu: biến thanh ngang thành chữ thập vàng. Thế mở bài:2 cạnh vàng đối nhau, chưa có chữ thập (F U R U' R' F'). Cách làm: 1) Đặt thanh ngang nằm ngang. 2) Chạy F R U R' U' F'. Kiểm tra:4 cạnh vàng hướng lên, hai tầng dưới nguyên.",
+                hint: "Một công thức là xong, hai tầng dưới không đổi.",
+                setup: "F U R U' R' F'",
+                moves: "F R U R' U' F'",
+            },
+            {
+                id: 'basic-5-case-l',
+                title: 'Case: chữ thập vàng — thế chữ L',
+                body: "Mục tiêu: biến thế chữ L thành chữ thập vàng. Thế mở bài:2 cạnh vàng kề nhau, chưa có chữ thập (f U R U' R' f'). Cách làm: 1) Đặt chữ L ở góc9 giờ. 2) Chạy f R U R' U' f'. Kiểm tra: chữ L thành thanh ngang rồi thành chữ thập.",
+                hint: "Đặt chữ L góc 9 giờ rồi chạy công thức rộng f.",
+                setup: "f U R U' R' f'",
+                moves: "f R U R' U' f'",
+            },
+            {
+                id: 'basic-5-case-dot',
+                title: 'Case: chữ thập vàng — thế chấm',
+                body: "Mục tiêu: biến thế chấm thành chữ thập vàng. Thế mở bài: chưa có cạnh vàng nào hướng lên (f U R U' R' f' F U R U' R' F'). Cách làm: 1) Chạy công thức thanh ngang. 2) Chạy công thức chữ L. Kiểm tra: mặt U có dấu cộng vàng.",
+                hint: "Ghép hai công thức: thanh ngang trước, chữ L sau.",
+                setup: "f U R U' R' f' F U R U' R' F'",
+                moves: "F R U R' U' F' f R U R' U' f'",
             },
         ],
         tips: [
@@ -819,6 +969,22 @@ export const LESSONS = [
                 body: "Mục tiêu: kiểm tra đã sẵn sàng sang bài 7. Cách làm: 1) Nhìn 4 góc xem đã đúng khe chưa. 2) Nhìn 4 cạnh xem đã khớp màu hông chưa. 3) Nếu sai, quay lại bước 1 hoặc bước 2. Kiểm tra: chỉ còn các góc chưa lật vàng.",
                 hint: "Chỉ còn góc cần lật, cạnh đã xong.",
             },
+            {
+                id: 'basic-6-case-sune',
+                title: 'Case: góc vàng sai định hướng (Sune)',
+                body: "Mục tiêu: định hướng góc vàng bằng Sune. Thế mở bài:3 góc vàng sai định hướng (R U2 R' U' R U' R'). Cách làm: 1) Đặt thế Sune đúng hướng. 2) Chạy R U R' U R U2 R'. Kiểm tra: cả mặt vàng hướng lên.",
+                hint: "Một lần Sune là mặt vàng hoàn chỉnh.",
+                setup: "R U2 R' U' R U' R'",
+                moves: "R U R' U R U2 R'",
+            },
+            {
+                id: 'basic-6-case-niklas',
+                title: 'Case: 3 góc vàng bị đổi vị trí (Niklas)',
+                body: "Mục tiêu: đưa 3 góc vàng về đúng nhà. Thế mở bài:3 góc bị đổi vị trí,1 góc đã đúng (U R U' L' U R' U' L). Cách làm: 1) Đặt góc đúng ở sau–phải. 2) Chạy Niklas U R U' L' U R' U' L đủ2 lần (cộng1 lần setup = bậc3). Kiểm tra:4 góc đúng khe, hai tầng dưới nguyên.",
+                hint: "Niklas lặp đúng bậc3 thì4 góc về đúng nhà.",
+                setup: "U R U' L' U R' U' L",
+                moves: "U R U' L' U R' U' L U R U' L' U R' U' L",
+            },
         ],
         tips: [
             'Đừng lo nếu góc vàng chưa hướng lên — bài 7 sẽ lật chúng.',
@@ -872,6 +1038,7 @@ export const LESSONS = [
                 title: 'Giữ vàng ở trên',
                 body: "Mục tiêu: đưa góc sai hướng đầu tiên vào vị trí trước–phải. Cách làm: 1) Giữ mặt vàng ở trên (mặt U). 2) Tìm góc chưa có vàng hướng lên. 3) Xoay U đưa góc đó về trước–phải (vị trí UFR). Kiểm tra: góc sai nằm ngay trước–phải.",
                 hint: "Góc sai nằm ở vị trí trước–phải, sẵn sàng lật.",
+                setup: "R' D' R D",
             },
             {
                 id: 'basic-7-step-2',
@@ -887,6 +1054,22 @@ export const LESSONS = [
                 body: "Mục tiêu: đổi sang góc kế tiếp mà không phá góc đã lật. Cách làm: 1) Chỉ xoay U. 2) Đưa góc sai kế tiếp về trước–phải. 3) Lặp R' D' R D. 4) Không xoay cả khối. Kiểm tra: cả 4 góc vàng hướng lên; xoay U là khối solved.",
                 hint: "Xoay U một vòng, bốn mặt hông đồng màu.",
                 tip: 'Cảnh báo lớn: xoay cả khối ở bước này sẽ làm lệch các góc đã lật.',
+            },
+            {
+                id: 'basic-7-case-twist',
+                title: 'Case: góc cuối bị twist (R\' D\' R D)',
+                body: "Mục tiêu: lật góc vàng bằng R' D' R D. Thế mở bài:1 góc vàng bị lật sai hướng (R' D' R D). Cách làm: 1) Chạy R' D' R D đủ5 lần (cộng1 lần setup = đúng bậc6). Kiểm tra: khối về solved, cả6 mặt đồng màu.",
+                hint: "Lật xong góc thì chạy đủ chu kỳ bậc6 để khối về.",
+                setup: "R' D' R D",
+                moves: "R' D' R D R' D' R D R' D' R D R' D' R D R' D' R D",
+            },
+            {
+                id: 'basic-7-case-ua',
+                title: 'Case: đổi vị trí 3 góc bằng U-Perm',
+                body: "Mục tiêu: hoán vị 3 góc tầng cuối mà giữ nguyên OLL. Thế mở bài:3 góc sai vị trí, mặt vàng vẫn hướng lên (R2 U R U R' U' R' U' R' U R'). Cách làm: 1) Chạy R U' R U R U R U' R' U' R2. Kiểm tra:4 góc đúng vị trí, mặt vàng giữ nguyên.",
+                hint: "U-Perm giữ nguyên mặt vàng, chỉ đổi3 góc.",
+                setup: "R2 U R U R' U' R' U' R' U R'",
+                moves: "R U' R U R U R U' R' U' R2",
             },
         ],
         tips: [
@@ -931,6 +1114,7 @@ export const LESSONS = [
                 title: 'Bản đồ ngón tay',
                 body: "Mục tiêu: biết ngón nào đẩy mặt nào. Cách làm: 1) U bằng ngón trỏ phải. 2) U' bằng ngón trỏ trái. 3) R và R' bằng cổ tay phải. 4) D và D' bằng ngón áp út. 5) F bằng ngón trỏ phải. Kiểm tra: làm từng bước chậm mà khối không bị tuột.",
                 hint: "Mỗi bước xoay đúng mặt, tay không phải đổi cách cầm.",
+                setup: "R U R' U'",
             },
             {
                 id: 'inter-1-step-2',
@@ -995,6 +1179,7 @@ export const LESSONS = [
                 title: 'Cặp F2L là gì?',
                 body: "Mục tiêu: hiểu một cặp F2L là gì. Cách làm: 1) Chọn một góc trắng. 2) Tìm cạnh không vàng cùng khe với góc. 3) Hai viên này là một cặp F2L. Ghép cặp giúp giải hai tầng đầu cùng lúc thay vì làm tầng 1 rồi tầng 2 riêng. Kiểm tra: chỉ ra được góc và cạnh của cùng một khe.",
                 hint: "Góc và cạnh có chung hai màu, cùng thuộc một khe.",
+                setup: "R U R'",
             },
             {
                 id: 'inter-2-step-2',
@@ -1071,6 +1256,7 @@ export const LESSONS = [
                 title: 'Chậm mà đều',
                 body: "Mục tiêu: hiểu lookahead là nhìn trước. Cách làm: 1) Giảm tốc tay một chút. 2) Trong lúc tay xoay, mắt tìm cặp tiếp theo. 3) Cố không dừng tay. Kiểm tra: giải 2 cặp liền mà không dừng giữa chừng.",
                 hint: "Tay chậm hơn nhưng không có khoảng dừng.",
+                setup: "R U' R'",
             },
             {
                 id: 'inter-3-step-2',
@@ -1139,6 +1325,7 @@ export const LESSONS = [
                 title: 'Đừng xoay khối quá nhiều',
                 body: "Mục tiêu: bớt xoay cả khối. Cách làm: 1) Trước khi xoay cả khối, thử xoay U. 2) Đưa viên cần dùng ra trước mặt. 3) Chỉ xoay khối khi thật cần. Xoay cả khối tốn thời gian và dễ mất dấu viên. Kiểm tra: một lần giải dùng ít lần xoay khối hơn lần trước.",
                 hint: "Con đếm được số lần xoay khối giảm xuống.",
+                setup: "F' U F",
             },
             {
                 id: 'inter-4-step-2',
@@ -1271,6 +1458,7 @@ export const LESSONS = [
                 title: 'Bốn bước của CFOP',
                 body: "Mục tiêu: nhớ 4 bước của CFOP. Cách làm: 1) C = Cross (chữ thập). 2) F = F2L (hai tầng đầu). 3) O = OLL (định hướng tầng cuối). 4) P = PLL (hoán vị tầng cuối). Kiểm tra: đọc đúng 4 chữ theo thứ tự.",
                 hint: "Con đọc C–F–O–P không cần nhìn giấy.",
+                setup: "L' U' L U",
                 algorithmId: 'algo-right-hand',
             },
             {
@@ -1335,6 +1523,7 @@ export const LESSONS = [
                 title: 'Nhìn thẳng vào mặt D',
                 body: "Mục tiêu: nhìn thẳng vào mặt dưới (mặt D) để lập kế hoạch. Cách làm: 1) Trong 15 giây Inspection, tìm 4 cạnh trắng. 2) Tưởng tượng đường đi của từng cạnh xuống mặt dưới. 3) Không cần đưa lên tâm vàng. Kiểm tra: nói được bước đầu tiên trước khi xoay.",
                 hint: "Con có kế hoạch cho ít nhất 2 cạnh trắng.",
+                setup: "U L U' F",
             },
             {
                 id: 'adv-2-step-2',
@@ -1473,6 +1662,7 @@ export const LESSONS = [
                 title: 'Tìm đèn pha',
                 body: "Mục tiêu: tìm đèn pha. Cách làm: 1) Nhìn 4 mặt bên của tầng cuối. 2) Tìm hai góc kề cùng màu hướng ra ngoài. 3) Đặt đèn pha bên trái. Kiểm tra: chỉ đúng cặp đèn pha.",
                 hint: "Con tìm được đèn pha trong vài giây.",
+                setup: "F R U' R' U R U R2 F' R U R U' R'",
                 tip: 'Không có đèn pha thì dùng Y-Perm để tạo ra đèn pha.',
             },
             {
@@ -1567,6 +1757,11 @@ export function stepExplicitMoves(step) {
         return step.moves;
     return (step.algorithmId ? ALGORITHMS_BY_ID.get(step.algorithmId)?.notation : undefined) ?? '';
 }
+/**
+ * Demo theo bước. Thế mở bài lấy theo thứ tự: `step.setup` (field bổ sung của
+ * CurriculumStep) thắng; nếu thiếu thì text/moves step dùng '' và algorithm step
+ * dùng `algorithm.setupMoves` (pattern f2l-pair hiện có).
+ */
 export function getStepDemo(lesson, stepIndex) {
     if (lesson.steps.length === 0) {
         return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false };
@@ -1575,10 +1770,11 @@ export function getStepDemo(lesson, stepIndex) {
     const step = lesson.steps[i];
     if (!step)
         return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false };
+    const stepSetup = step.setup ?? '';
     if (step.moves?.trim()) {
         return {
             notation: step.moves,
-            setupMoves: '',
+            setupMoves: stepSetup,
             algorithm: step.algorithmId ? (getAlgorithmById(step.algorithmId) ?? null) : null,
             hasExplicitMoves: parseMoves(step.moves).length > 0,
         };
@@ -1587,12 +1783,12 @@ export function getStepDemo(lesson, stepIndex) {
     if (algo) {
         return {
             notation: algo.notation,
-            setupMoves: algo.setupMoves,
+            setupMoves: stepSetup || algo.setupMoves,
             algorithm: algo,
             hasExplicitMoves: parseMoves(algo.notation).length > 0,
         };
     }
-    return { notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false }; // TEXT step
+    return { notation: '', setupMoves: stepSetup, algorithm: null, hasExplicitMoves: false }; // TEXT step
 }
 /**
  * Chỉ số resume: quét ngược từ chỉ số đã lưu (đã clamp), bước tường minh gần nhất thắng.

@@ -100,8 +100,8 @@
   },
   "renders": {
     "latest": {
-      "id": "8b89e462-5f76-4aed-8b5a-17f2e3ecd706",
-      "completedAt": 1797381000286,
+      "id": "48653ab1-a05c-478f-90d8-1004143f7af0",
+      "completedAt": 1797410040625,
       "output": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-final-corners.mp4",
       "status": "completed",
       "revision": null

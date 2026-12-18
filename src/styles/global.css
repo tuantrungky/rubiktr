@@ -1,38 +1,5 @@
-:root {
-  --bg-color: #ffffff;
-  --surface-color: #f3f4f6;
-  --surface-secondary: #e5e7eb;
-  --text-primary: #1f2937;
-  --text-secondary: #4b5563;
-  --text-accent: #dc2626;
-  --primary-color: #dc2626;
-  --primary-hover: #b91c1c;
-  --accent-color: #f97316;
-  --success-color: #10b981;
-  --success-strong: #047857;
-  --success-text: #047857;
-  --warning-color: #f59e0b;
-  --error-color: #dc2626;
-  --border-color: #d1d5db;
-  --focus-ring: #dc2626;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --transition-base: 150ms ease-in-out;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-color: #111827;
-    --surface-color: #1f2937;
-    --surface-secondary: #374151;
-    --text-primary: #f9fafb;
-    --text-secondary: #9ca3af;
-    --border-color: #4b5563;
-    --success-text: #10b981;
-  }
-}
+/* Semantic tokens + theme (light/dark/neon) đã chuyển sang tokens.css,
+   import trước global.css trong main.tsx. File này chỉ giữ reset & base. */
 
 * {
   box-sizing: border-box;

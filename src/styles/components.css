@@ -50,10 +50,9 @@
 .eyebrow {
   margin-bottom: 0.35rem;
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  line-height: 1.4;
 }
 
 .muted {
@@ -75,12 +74,13 @@
 }
 
 .button:hover:not(:disabled) {
-  filter: brightness(0.96);
+  filter: var(--hover-filter);
 }
 
 .button.primary {
   background: var(--primary-color);
-  color: #ffffff;
+  color: var(--on-primary);
+  box-shadow: var(--neon-glow);
 }
 
 .button.primary:hover:not(:disabled) {
@@ -116,11 +116,11 @@
 .cube-viewport {
   position: relative;
   width: 100%;
-  height: clamp(320px, 52vh, 540px);
   overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  background: radial-gradient(circle at 50% 35%, var(--bg-color) 0%, var(--surface-secondary) 82%);
+  background: radial-gradient(circle at 50% 35%, var(--cube-grad-center) 0%, var(--cube-grad-edge) 82%);
+  box-shadow: var(--neon-glow);
   touch-action: none;
 }
 
@@ -133,8 +133,8 @@
 .cube-viewport-error {
   padding: 0.6rem 0.75rem;
   border-radius: var(--radius-md);
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--error-bg);
+  color: var(--error-text);
   font-size: 0.85rem;
 }
 
@@ -180,7 +180,7 @@
 
 .speed-button.active {
   background: var(--primary-color);
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -252,10 +252,9 @@
 
 .row-label {
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1.4;
 }
 
 .scramble-row code {
@@ -300,7 +299,7 @@
 .move-chip.active {
   border-color: var(--primary-color);
   background: var(--primary-color);
-  color: #ffffff;
+  color: var(--on-primary);
   opacity: 1;
 }
 
@@ -343,7 +342,7 @@
 .step-dot.done {
   border-color: var(--success-strong);
   background: var(--success-strong);
-  color: #ffffff;
+  color: var(--on-success);
 }
 
 .step-dot.active {
@@ -391,6 +390,7 @@
 .timer-button.timer-ready {
   border-color: var(--success-color);
   background: color-mix(in srgb, var(--success-color) 14%, var(--bg-color));
+  box-shadow: var(--neon-glow);
 }
 
 .timer-button.timer-running {
@@ -471,6 +471,7 @@
 .face-move-grid button:focus-visible,
 .timer-button:focus-visible,
 .sound-toggle:focus-visible,
+.theme-button:focus-visible,
 .field select:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
@@ -555,10 +556,9 @@
 
 .lesson-stage h3 {
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1.4;
 }
 
 .lesson-grid {
@@ -594,19 +594,21 @@
 
 .lesson-card-order {
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .lesson-card-title {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.4;
 }
 
 .lesson-card-meta {
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 .lesson-detail {
@@ -641,7 +643,7 @@
 .lesson-step-tab.active {
   border-color: var(--primary-color);
   background: var(--primary-color);
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .lesson-step-body {
@@ -754,10 +756,6 @@
 /* -------------------------------------------------------------------------- */
 
 @media (max-width: 640px) {
-  .cube-viewport {
-    height: clamp(240px, 37vh, 300px);
-  }
-
   .control-bar {
     gap: 0.4rem;
   }
@@ -797,27 +795,27 @@
 /* Màu mặt khớp WCA_COLORS trong src/cube3d/constants.ts (đặt lại inline từ
    FacePad cho tile; khai báo ở đây để legend thuần CSS cũng có màu). */
 .face-u {
-  --face-color: #facc15;
+  --face-color: var(--color-u);
 }
 
 .face-d {
-  --face-color: #f8fafc;
+  --face-color: var(--color-d);
 }
 
 .face-l {
-  --face-color: #f97316;
+  --face-color: var(--color-l);
 }
 
 .face-r {
-  --face-color: #dc2626;
+  --face-color: var(--color-r);
 }
 
 .face-f {
-  --face-color: #16a34a;
+  --face-color: var(--color-f);
 }
 
 .face-b {
-  --face-color: #2563eb;
+  --face-color: var(--color-b);
 }
 
 .face-pad {
@@ -850,7 +848,7 @@
 }
 
 .face-pad-tile:hover:not(:disabled) {
-  filter: brightness(0.96);
+  filter: var(--hover-filter);
 }
 
 .face-pad-tile:disabled {
@@ -876,16 +874,33 @@
 }
 
 .face-pad-dir {
-  font-size: 0.95rem;
+  font-size: 1.35rem;
   line-height: 1;
   color: var(--text-secondary);
 }
 
 .face-pad-name {
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.3;
   color: var(--text-secondary);
+}
+
+.face-pad-prime-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-secondary);
+}
+
+.face-pad-expected-badge {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--warning-color);
+  color: #1f2937;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
 .face-pad-tile kbd {
@@ -896,15 +911,15 @@
   background: var(--bg-color);
   color: var(--text-secondary);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.68rem;
+  font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
-/* Ô bước tiếp theo (Learn): outline tĩnh, không glow. */
+/* Ô bước tiếp theo (Learn): viền 4px vàng cam khác focus đỏ + badge chữ. */
 .face-pad-tile.expected {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 1px;
+  outline: 4px solid var(--warning-color);
+  outline-offset: 2px;
 }
 
 .face-pad-tile:focus-visible,
@@ -916,7 +931,8 @@
 }
 
 .keyboard-help {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
   color: var(--text-secondary);
 }
 
@@ -954,8 +970,9 @@
 
 .axis-demo-title {
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .axis-demo-reverse {
@@ -998,7 +1015,7 @@
 }
 
 .axis-demo-button:hover:not(:disabled) {
-  filter: brightness(0.96);
+  filter: var(--hover-filter);
 }
 
 .axis-demo-button:disabled {
@@ -1069,8 +1086,9 @@
   border-radius: 999px;
   background: var(--surface-secondary);
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .cube-hint .button,
@@ -1105,8 +1123,9 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--face-color, var(--surface-secondary));
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  line-height: 1.3;
   text-align: center;
 }
 
@@ -1132,7 +1151,7 @@
 
 .face-legend-cell.face-f {
   grid-area: f;
-  color: #ffffff;
+  color: #052e16;
 }
 
 .face-legend-cell.face-b {
@@ -1211,7 +1230,7 @@
 .keymap-message {
   padding: 0.5rem 0.65rem;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--danger-color, #dc2626) 12%, var(--surface-color));
+  background: color-mix(in srgb, var(--error-color) 12%, var(--surface-color));
   color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 600;
@@ -1268,7 +1287,7 @@
 .palette-color {
   width: 1.15rem;
   height: 1.15rem;
-  border: 1px solid rgb(0 0 0 / 25%);
+  border: 1px solid var(--border-color);
   border-radius: 50%;
   background: var(--swatch, transparent);
 }
@@ -1277,10 +1296,10 @@
   background:
     repeating-linear-gradient(
       45deg,
-      #e5e7eb,
-      #e5e7eb 3px,
-      #ffffff 3px,
-      #ffffff 6px
+      var(--stripe-a),
+      var(--stripe-a) 3px,
+      var(--stripe-b) 3px,
+      var(--stripe-b) 6px
     );
 }
 
@@ -1325,10 +1344,10 @@
   background:
     repeating-linear-gradient(
       45deg,
-      #e5e7eb,
-      #e5e7eb 4px,
-      #ffffff 4px,
-      #ffffff 8px
+      var(--stripe-a),
+      var(--stripe-a) 4px,
+      var(--stripe-b) 4px,
+      var(--stripe-b) 8px
     );
 }
 
@@ -1346,7 +1365,7 @@
 .facelet-message {
   padding: 0.5rem 0.65rem;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--danger-color, #dc2626) 12%, var(--surface-color));
+  background: color-mix(in srgb, var(--error-color) 12%, var(--surface-color));
   color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 600;
@@ -1403,3 +1422,125 @@
 .algo-media figcaption { margin-top: 0.4rem; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.35; overflow-wrap: anywhere; }
 .algo-media-slow { margin-top: 0.5rem; }
 @media (max-width: 640px) { .algo-media { max-width: 100%; } .learn-panel { min-width: 0; } }
+
+/* Chọn giao diện: nhóm radio 3 nút, ≥44px cho bé/chuột. */
+.theme-group {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-color);
+}
+
+.theme-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.65rem;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.theme-button:hover {
+  color: var(--text-primary);
+  background: var(--bg-color);
+}
+
+.theme-button[aria-checked='true'] {
+  background: var(--primary-color);
+  color: var(--on-primary);
+}
+
+@media print {
+  .theme-group {
+    display: none;
+  }
+}
+
+/* UI audit trẻ 10 (STAGE 6): hero phụ, details gọn, banner giải xong, quiz điểm. */
+.hero-secondary {
+  margin-top: 0.75rem;
+}
+
+.hero-secondary-link {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--text-accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hero-secondary-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.home-advanced,
+.learn-settings,
+.axis-demo-details,
+.color-solver-details,
+.stats-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.home-advanced summary,
+.learn-settings summary,
+.axis-demo-details summary,
+.color-solver-details summary,
+.stats-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.solved-banner {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--success-color);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--success-color) 16%, var(--bg-color));
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.stats-details span {
+  display: block;
+  line-height: 1.4;
+}
+
+.lesson-stage-other summary,
+.lesson-stage-other .lesson-grid {
+  margin-top: 0.4rem;
+}
+
+.lesson-quiz-score {
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.learn-goal-note {
+  line-height: 1.4;
+}

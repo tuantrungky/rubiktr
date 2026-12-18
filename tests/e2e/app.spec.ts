@@ -6,7 +6,8 @@ const DESKTOP_SCREENSHOT = '/tmp/rubik-trainer-desktop-1280.png'
 async function openPractice(page: Page): Promise<void> {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
-  await page.getByRole('button', { name: 'Luyện tập', exact: true }).click()
+  // Hero có nút "Bấm giờ" trùng tên nav: scope vào .hero-actions như nút hero gốc.
+  await page.locator('.hero-actions').getByRole('button', { name: 'Bấm giờ', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 }
 
@@ -49,9 +50,9 @@ test('home loads and cube canvas renders with WebGL', async ({ page }) => {
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Luyện thuật toán' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Học bài' })).toBeVisible()
 
-  // Plan §6.2: khối + gợi ý hiện ngay trên Trang chủ, không cần bấm Luyện tập.
+  // Plan §6.2: khối + gợi ý hiện ngay trên Trang chủ, không cần bấm Bấm giờ.
   const canvas = page.locator('.cube-viewport canvas')
   await expect(canvas).toBeVisible()
   await expect(page.locator('.cube-hint')).toBeVisible()
@@ -77,7 +78,7 @@ test('scramble creates 20 tokens and changes the rendered cube', async ({ page, 
   await request.put('/api/state', { data: { key: 'animation_speed', value: 2 } })
 
   await openPractice(page)
-  await expect(page.getByRole('button', { name: '2x', exact: true })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: '2×', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -165,9 +166,9 @@ test('sound and speed settings persist on the server across reload', async ({ pa
   await soundToggle.click()
   await expect(soundToggle).toHaveAttribute('aria-pressed', 'true')
 
-  const speed1 = page.getByRole('button', { name: '1x', exact: true })
+  const speed1 = page.getByRole('button', { name: '1×', exact: true })
   await expect(speed1).toHaveAttribute('aria-pressed', 'true')
-  const speed2 = page.getByRole('button', { name: '2x', exact: true })
+  const speed2 = page.getByRole('button', { name: '2×', exact: true })
   await speed2.click()
   await expect(speed2).toHaveAttribute('aria-pressed', 'true')
 
@@ -184,8 +185,8 @@ test('sound and speed settings persist on the server across reload', async ({ pa
     'aria-pressed',
     'true',
   )
-  await page.getByRole('button', { name: 'Luyện tập', exact: true }).click()
-  await expect(page.getByRole('button', { name: '2x', exact: true })).toHaveAttribute(
+  await page.locator('.hero-actions').getByRole('button', { name: 'Bấm giờ', exact: true }).click()
+  await expect(page.getByRole('button', { name: '2×', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -209,7 +210,7 @@ test('never writes non-rubik-prefixed keys to localStorage/sessionStorage', asyn
   const soundToggle = page.getByRole('button', { name: /Âm thanh/ })
   await soundToggle.click()
   await soundToggle.click()
-  await page.getByRole('button', { name: '1x', exact: true }).click()
+  await page.getByRole('button', { name: '1×', exact: true }).click()
 
   await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Các lượt giải của bạn' })).toBeVisible()
@@ -233,7 +234,7 @@ test('localStorage progress persists across page reload', async ({ page }) => {
 
   // Chuyển sang Bước 2 (bấm tab bước thứ 2)
   await page.locator('.lesson-step-tab').nth(1).click()
-  await expect(page.locator('.lesson-step-tab.active')).toHaveText('Bước 2')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
 
   // Reload trang - localStorage effect sẽ khôi phục lessonStepIndex = 1
   await page.reload()
@@ -241,7 +242,40 @@ test('localStorage progress persists across page reload', async ({ page }) => {
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 
   // Verify: Bước 2 vẫn đang active sau reload (đã khôi phục từ localStorage)
-  await expect(page.locator('.lesson-step-tab.active')).toHaveText('Bước 2')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
+})
+
+test('theme light/dark/neon via header toggle persists across reload', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
+
+  const light = page.getByRole('radio', { name: 'Sáng' })
+  const dark = page.getByRole('radio', { name: 'Tối' })
+  const neon = page.getByRole('radio', { name: 'Neon' })
+  await expect(light).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+  await dark.click()
+  await expect(dark).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  await neon.click()
+  await expect(neon).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'neon')
+
+  // Reload: inline script đặt data-theme trước React, state đọc lại từ storage
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'neon')
+  await expect(page.getByRole('radio', { name: 'Neon' })).toHaveAttribute('aria-checked', 'true')
+
+  // Phím mũi tên: từ Neon bấm phải -> Sáng (vòng tròn 3 theme)
+  await neon.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(light).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+  // Trả về mặc định để test khác không bị ảnh hưởng
+  await light.click()
 })
 
 test('responsive at 375px and 1280px with screenshots', async ({ page }) => {
@@ -311,16 +345,16 @@ test('home keyboard f then Shift+F returns to uniform solved, Shift+F turns agai
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(true)
 
-  // Phím mặc định WASDFX: f = R (thuận), Shift+F = R' (ngược): cặp này triệt tiêu nhau.
+  // Phím mặc định WASD+FX: f = B (thuận), Shift+F = B' (ngược): cặp này triệt tiêu nhau.
   await page.keyboard.press('f')
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
-  await expect(faceTile(page, 'R')).toBeEnabled()
+  await expect(faceTile(page, 'B')).toBeEnabled()
 
   await page.keyboard.down('Shift')
   await page.keyboard.press('F')
   await page.keyboard.up('Shift')
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(true)
-  await expect(faceTile(page, 'R')).toBeEnabled()
+  await expect(faceTile(page, 'B')).toBeEnabled()
 
   await page.keyboard.press('f')
   await expect.poll(async () => isUniformSolved(await getCubeState(page))).toBe(false)
@@ -386,9 +420,9 @@ test('learn guided basic-1 step 2: expected R advances, wrong tile notice, Reset
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 
-  // Tab bước có role=listitem (ghi đè button) nên chọn bằng class + vị trí.
+  // Tab bước chọn bằng class + vị trí để chắc chắn đúng tab.
   await page.locator('.lesson-step-tab').nth(1).click()
-  await expect(page.locator('.lesson-step-tab.active')).toHaveText('Bước 2')
+  await expect(page.locator('.lesson-step-tab.active')).toContainText('Bước 2')
 
   const summary = page.locator('.step-summary span').last()
   await expect(summary).toHaveText('0 / 13 bước')
@@ -415,7 +449,7 @@ test('learn Random mid-Play shows free-cube notice and non-solved cube', async (
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
 
-  // Tab bước có role=listitem (ghi đè button) nên chọn bằng class + vị trí.
+  // Tab bước chọn bằng class + vị trí để chắc chắn đúng tab.
   await page.locator('.lesson-step-tab').nth(1).click()
   const summary = page.locator('.step-summary span').last()
   await expect(summary).toHaveText('0 / 13 bước')

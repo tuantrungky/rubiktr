@@ -16,7 +16,7 @@ import {
 } from '../../shared/curriculum';
 import type { Lesson, LessonStep } from '../../shared/types';
 import { GLOSSARY, GLOSSARY_SORTED, getGlossaryTerm } from '../../shared/glossary';
-import { runAlgorithmCheck } from '../../shared/cubeEngine';
+import { createSolvedCube, isSolved, runAlgorithmCheck } from '../../shared/cubeEngine';
 
 describe('curriculum', () => {
   it('has 16 lessons in 7/5/4 stages with unique ids and orders', () => {
@@ -60,6 +60,40 @@ describe('curriculum', () => {
     expect(lessonsForAlgorithm('does-not-exist')).toHaveLength(0);
   });
 
+  it('guard: mọi lesson step0 mở bằng thế CHƯA solved (setupMoves khác rỗng)', () => {
+    for (const lesson of LESSONS) {
+      const demo = getStepDemo(lesson, 0);
+      const cube = createSolvedCube();
+      if (demo.setupMoves) cube.applyMoves(demo.setupMoves);
+      const solvedAfterSetup = isSolved(cube);
+      // setupMoves khác rỗng → trạng thái sau setup phải CHƯA solved. Nếu setup rỗng
+      // thì nhánh "explicit moves" cũng thất bại: trạng thái sau setup chính là solved.
+      const ok = demo.setupMoves !== ''
+        ? !solvedAfterSetup
+        : demo.hasExplicitMoves && !solvedAfterSetup;
+      expect(
+        ok,
+        `${lesson.id}: setupMoves="${demo.setupMoves}" hasExplicitMoves=${demo.hasExplicitMoves} solvedAfterSetup=${solvedAfterSetup}`,
+      ).toBe(true);
+    }
+  });
+
+  it('guard: 21 case step (có cả setup lẫn moves) giải về solved bằng CubeEngine', () => {
+    let checked = 0;
+    for (const lesson of LESSONS) {
+      for (const step of lesson.steps) {
+        if (!step.setup || !step.moves?.trim()) continue;
+        checked += 1;
+        const cube = createSolvedCube().applyMoves(step.setup).applyMoves(step.moves);
+        expect(
+          isSolved(cube),
+          `${lesson.id}/${step.id}: setup="${step.setup}" moves="${step.moves}"`,
+        ).toBe(true);
+      }
+    }
+    expect(checked).toBe(21);
+  });
+
   it('stepExplicitMoves prefers own moves, then own algorithm, never lesson fallback', () => {
     const rightHand = getAlgorithmById('algo-right-hand')!;
     expect(stepExplicitMoves({ id: 's1', title: 't', body: 'b', moves: "R R'", algorithmId: 'algo-right-hand' })).toBe("R R'");
@@ -73,9 +107,10 @@ describe('curriculum', () => {
     const basic5 = getLessonById('basic-5-yellow-cross')!;
     // Text/check step: notation rỗng dù bài có algorithmIds[0] (không fallback như lessonDemo cũ).
     expect(getStepDemo(basic5, 2)).toEqual({ notation: '', setupMoves: '', algorithm: null, hasExplicitMoves: false });
+    // Step0 text của basic-1 mang thế mở bài `setup` (không mở bằng khối solved).
     expect(getStepDemo(getLessonById('basic-1-notation')!, 0)).toEqual({
       notation: '',
-      setupMoves: '',
+      setupMoves: 'U',
       algorithm: null,
       hasExplicitMoves: false,
     });
@@ -102,14 +137,18 @@ describe('curriculum', () => {
     expect(algoDemo.algorithm).toBe(crossFlip);
     expect(algoDemo.hasExplicitMoves).toBe(true);
 
-    // Algorithm setupMoves='' là hợp lệ (bắt đầu từ solved), vẫn là explicit-move.
+    // Algorithm step không khai setup riêng: lấy setupMoves của thuật toán —
+    // right-hand mang thế case §3 "R U R' U'" (không còn bắt đầu từ solved).
     const rightHandDemo = getStepDemo(getLessonById('basic-3-first-corners')!, 1);
-    expect(rightHandDemo.setupMoves).toBe('');
+    expect(rightHandDemo.setupMoves).toBe("R U R' U'");
     expect(rightHandDemo.notation).toBe(getAlgorithmById('algo-right-hand')!.notation);
     expect(rightHandDemo.hasExplicitMoves).toBe(true);
 
-    // Clamp/trunc ở biên.
-    expect(getStepDemo(basic5, 99).notation).toBe('');
+    // Clamp/trunc ở biên: index vượt trên kẹp về case cuối của bài.
+    expect(getStepDemo(basic5, 99).notation).toBe(
+      getStepDemo(basic5, basic5.steps.length - 1).notation,
+    );
+    expect(getStepDemo(basic5, 99).notation).not.toBe('');
     expect(getStepDemo(basic5, -3)).toEqual(getStepDemo(basic5, 0));
     expect(getStepDemo(basic5, Number.NaN)).toEqual(getStepDemo(basic5, 0));
     expect(getStepDemo(basic5, 1.9).notation).toBe(getAlgorithmById('algo-yellow-cross')!.notation);
@@ -131,13 +170,14 @@ function lessonWithSteps(steps: readonly LessonStep[]): Lesson {
 describe('resolveResumeStepIndex', () => {
   // Bảng §3.2 của plan: expected[saved] cho từng bài, saved chạy 0..steps.length-1.
   const RESUME_TABLE: readonly (readonly [string, readonly number[]])[] = [
-    ['basic-1-notation', [0, 1, 2]],
-    ['basic-2-white-cross', [0, 1, 2]],
-    ['basic-3-first-corners', [0, 1, 2]],
-    ['basic-4-second-edges', [0, 1, 2]],
-    ['basic-5-yellow-cross', [0, 1, 1]],
-    ['basic-6-yellow-align', [0, 1, 1]],
-    ['basic-7-final-solve', [0, 1, 1]],
+    // basic-1..7 có thêm case steps ở cuối (§3) — các bước text/alg cũ giữ nguyên chỉ số.
+    ['basic-1-notation', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
+    ['basic-2-white-cross', [0, 1, 2, 3, 4]],
+    ['basic-3-first-corners', [0, 1, 2, 3, 4, 5]],
+    ['basic-4-second-edges', [0, 1, 2, 3, 4]],
+    ['basic-5-yellow-cross', [0, 1, 1, 3, 4, 5]],
+    ['basic-6-yellow-align', [0, 1, 1, 3, 4]],
+    ['basic-7-final-solve', [0, 1, 1, 3, 4]],
     ['inter-1-finger-tricks', [0, 1, 2]],
     ['inter-2-f2l-intro', [0, 1, 2, 3]],
     ['inter-3-lookahead', [0, 1, 1]],

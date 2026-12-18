@@ -42,6 +42,7 @@ import KeyMapEditor from './components/KeyMapEditor'
 import FaceletEditor from './components/FaceletEditor'
 import { deriveScheme, solveCube } from './solver/solve'
 import GlossaryPopover from './components/GlossaryPopover'
+import LessonQuiz from './components/LessonQuiz'
 import StepIndicator from './components/StepIndicator'
 import TimerDisplay from './components/TimerDisplay'
 import HistoryPage from './pages/HistoryPage'
@@ -77,6 +78,37 @@ function loadFromLocalStorage<T>(key: string): T | null {
   } catch {
     return null
   }
+}
+
+type Theme = 'light' | 'dark' | 'neon'
+
+const THEME_OPTIONS = [
+  { id: 'light', label: 'Sáng' },
+  { id: 'dark', label: 'Tối' },
+  { id: 'neon', label: 'Neon' },
+] as const
+
+const THEME_META_COLORS: Record<Theme, string> = {
+  light: '#ffffff',
+  dark: '#111827',
+  neon: '#070A16',
+}
+
+/** Đọc theme đã chọn (namespace rubik-*, cùng keymap/lessonStepIndex). */
+function readTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem('rubik-theme')
+    return saved === 'dark' || saved === 'neon' ? saved : 'light'
+  } catch {
+    return 'light'
+  }
+}
+
+/** Gắn data-theme trên <html> và cập nhật meta theme-color. */
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme
+  const meta = document.querySelector('meta[name="theme-color"]')
+  meta?.setAttribute('content', THEME_META_COLORS[theme])
 }
 
 function parseSpeed(value: unknown): Speed | null {
@@ -125,6 +157,8 @@ export default function App() {
   const [freeCube, setFreeCube] = useState(false)
   /** Đồng hồ đang chạy một lượt giải thật ở màn Bấm giờ. */
   const [timerRunning, setTimerRunning] = useState(false)
+  /** Khối đã bị xáo trộn ở lượt này — để hiện băng "Đã giải xong!" khi bé giải lại được. */
+  const [wasScrambled, setWasScrambled] = useState(false)
 
   const [serverStatus, setServerStatus] = useState<ServerStatus>('checking')
   /** Đã đọc xong cài đặt lần đầu chưa — tránh nháy thẻ hướng dẫn đã ẩn. */
@@ -136,6 +170,7 @@ export default function App() {
   const [keymap, setKeymap] = useState<KeyMap>(
     () => parseKeyMap(loadFromLocalStorage<unknown>('keymap')) ?? DEFAULT_KEYMAP,
   )
+  const [theme, setTheme] = useState<Theme>(readTheme)
 
   /** Bảng "Giải theo màu": người dùng tô 54 viên rồi áp dụng/giải. */
   const [showColorSolver, setShowColorSolver] = useState(false)
@@ -155,8 +190,11 @@ export default function App() {
   const savingIdRef = useRef<string | null>(null)
   const stateQueueRef = useRef<Map<string, Promise<void>>>(new Map())
   const broadcastRef = useRef<BroadcastChannel | null>(null)
+  const themeButtonsRef = useRef<Partial<Record<Theme, HTMLButtonElement | null>>>({})
 
   const pendingWarning = pendingResult ? resultWarning(pendingResult.timeMs) : null
+  /** Khối 54 mặt đã về đúng trạng thái giải — chỉ để thông báo, không đụng data-cube-state. */
+  const isSolvedCube = stateString === SOLVED_STATE_STRING
 
   const currentLesson = LESSONS_BY_ID.get(selectedLessonId) ?? LESSONS[0]
   const currentStep = currentLesson.steps[lessonStepIndex] ?? currentLesson.steps[0]
@@ -253,6 +291,7 @@ export default function App() {
     setMoveIndex(0)
     setFreeCube(false)
     setSynced(true)
+    setWasScrambled(false)
   }, [])
 
   const loadLesson = useCallback(
@@ -347,6 +386,28 @@ export default function App() {
       if (broadcastRef.current === channel) broadcastRef.current = null
     }
   }, [applyStateValue])
+
+  /** Áp theme vào DOM và lưu lựa chọn (chỉ UI, không phải dữ liệu cá nhân). */
+  useEffect(() => {
+    applyTheme(theme)
+    try {
+      window.localStorage.setItem('rubik-theme', theme)
+    } catch {
+      /* ignore quota/private-mode */
+    }
+  }, [theme])
+
+  /** Đồng bộ theme sang tab khác (storage chỉ bắn ở tab khác, không lặp). */
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== 'rubik-theme') return
+      if (event.newValue === 'light' || event.newValue === 'dark' || event.newValue === 'neon') {
+        setTheme(event.newValue)
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   /** Đẩy tiến độ giao diện vào localStorage namespace rubik-* khi state thay đổi. */
   useEffect(() => {
@@ -452,6 +513,7 @@ export default function App() {
     setSynced(!controllerRef.current || controllerRef.current.getStickerColors() === next)
     setStateString(next)
     setTimerScramble(scramble)
+    setWasScrambled(true)
   }, [])
 
   /** Nút Ngẫu nhiên ở mọi màn có khối; màn Học chuyển sang khối tự do, các màn khác tự do = false. */
@@ -494,6 +556,7 @@ export default function App() {
     setMoveIndex(0)
     setFreeCube(false)
     setSynced(true)
+    setWasScrambled(false)
   }, [pendingResult, prepareTimerScramble, route, timerRunning])
 
   /** Đưa trạng thái 54 màu người dùng tô lên cả engine và khối 3D (không animation). */
@@ -756,6 +819,7 @@ export default function App() {
           setFreeCube(false)
           setTimerRunning(false)
           setSynced(true)
+          setWasScrambled(false)
         }
         if (next === 'learn') {
           applyLessonStep(currentLesson, lessonStepIndex)
@@ -769,6 +833,7 @@ export default function App() {
           setStateString(SOLVED_STATE_STRING)
           setFreeCube(false)
           setSynced(true)
+          setWasScrambled(false)
         }
         setRoute(next)
       }
@@ -902,9 +967,10 @@ export default function App() {
 
   const cubeHint = (
     <div className="cube-hint">
-      <span className="cube-hint-chip">🖐️ Kéo khối: nhìn quanh</span>
-      <span className="cube-hint-chip">↻ Bấm nút mặt: xoay mặt đó</span>
-      <span className="cube-hint-chip">🎲 Ngẫu nhiên: tráo khối mới</span>
+      <span className="cube-hint-chip">
+        <span aria-hidden="true">🖐️</span> Kéo khối để nhìn quanh · Bấm nút mặt để xoay ·{' '}
+        <span aria-hidden="true">🎲</span> Ngẫu nhiên để tráo khối mới
+      </span>
       <button
         type="button"
         className="button cube-hint-reset"
@@ -928,6 +994,18 @@ export default function App() {
     />
   )
 
+  // FacePad riêng cho trang Học: tắt hint phím (kbd + khối ⌨️ trợ giúp) vì trang
+  // chủ đã có KeyMapEditor; giữ nguyên default showKeyboardHints=true của prop.
+  const learnFacePad = (
+    <FacePad
+      onFaceMove={handleFaceMove}
+      disabled={busy}
+      expectedToken={!freeCube ? (learnMoves[moveIndex]?.token ?? null) : null}
+      showKeyboardHints={false}
+      keymap={keymap}
+    />
+  )
+
   const axisDemoPanel = (
     <AxisDemoPanel onMove={handleFaceMove} disabled={busy} />
   )
@@ -943,7 +1021,49 @@ export default function App() {
           onClick={() => handleSpeedChange(value)}
           disabled={busy}
         >
-          {value}x
+          {`${String(value).replace('.', ',')}×`}
+        </button>
+      ))}
+    </div>
+  )
+
+  const themePicker = (
+    <div
+      className="theme-group"
+      role="radiogroup"
+      aria-label="Giao diện"
+      onKeyDown={(event) => {
+        const index = THEME_OPTIONS.findIndex((option) => option.id === theme)
+        let nextTheme: Theme | null = null
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          nextTheme = THEME_OPTIONS[(index + 1) % THEME_OPTIONS.length].id
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          nextTheme = THEME_OPTIONS[(index - 1 + THEME_OPTIONS.length) % THEME_OPTIONS.length].id
+        } else if (event.key === 'Home') {
+          nextTheme = THEME_OPTIONS[0].id
+        } else if (event.key === 'End') {
+          nextTheme = THEME_OPTIONS[THEME_OPTIONS.length - 1].id
+        }
+        if (nextTheme) {
+          event.preventDefault()
+          setTheme(nextTheme)
+          themeButtonsRef.current[nextTheme]?.focus()
+        }
+      }}
+    >
+      {THEME_OPTIONS.map((option) => (
+        <button
+          key={option.id}
+          ref={(node) => {
+            themeButtonsRef.current[option.id] = node
+          }}
+          type="button"
+          role="radio"
+          aria-checked={theme === option.id}
+          className="theme-button"
+          onClick={() => setTheme(option.id)}
+        >
+          {option.label}
         </button>
       ))}
     </div>
@@ -988,6 +1108,7 @@ export default function App() {
           >
             {soundEnabled ? '🔊 Âm thanh' : '🔇 Âm thanh'}
           </button>
+          {themePicker}
         </div>
       </header>
 
@@ -1018,17 +1139,17 @@ export default function App() {
                   type="button"
                   className="button primary"
                   disabled={busy}
-                  onClick={() => navigate('timer')}
+                  onClick={() => navigate('learn')}
                 >
-                  Luyện tập
+                  Học bài
                 </button>
                 <button
                   type="button"
                   className="button"
                   disabled={busy}
-                  onClick={() => navigate('learn')}
+                  onClick={() => navigate('timer')}
                 >
-                  Luyện thuật toán
+                  Bấm giờ
                 </button>
                 <button
                   type="button"
@@ -1038,9 +1159,11 @@ export default function App() {
                 >
                   Chơi tự do
                 </button>
+              </div>
+              <p className="hero-secondary">
                 <button
                   type="button"
-                  className="button"
+                  className="hero-secondary-link"
                   disabled={busy || solvingByColor}
                   aria-expanded={showColorSolver}
                   aria-controls="color-solver-panel"
@@ -1048,14 +1171,35 @@ export default function App() {
                 >
                   Giải theo màu
                 </button>
-              </div>
+                <span className="muted"> — mục nâng cao, bé hãy học các bài cơ bản trước.</span>
+              </p>
             </div>
+
+            {stateLoaded && !guideDismissed && (
+              <article className="guide-card" aria-labelledby="guide-title">
+                <div>
+                  <h3 id="guide-title">3 điều bé cần biết trước khi bắt đầu</h3>
+                  <ol className="guide-list">
+                    <li>Chạm nút có viền đỏ và chữ “Làm bước này” để đi bước tiếp theo.</li>
+                    <li>Kéo khối bằng chuột hoặc ngón tay để nhìn các mặt.</li>
+                    <li>Làm sai thì bấm Đặt lại để làm lại bước đó.</li>
+                  </ol>
+                </div>
+                <button type="button" className="button primary" onClick={dismissGuide}>
+                  Tôi hiểu rồi
+                </button>
+              </article>
+            )}
 
             <section className="home-workspace">
               <div className="viewport-card">
                 {viewport}
                 {cubeHint}
-                {axisDemoPanel}
+                {isSolvedCube && wasScrambled && (
+                  <p className="solved-banner" role="status">
+                    <span aria-hidden="true">🎉</span> Đã giải xong!
+                  </p>
+                )}
                 <ControlBar
                   speed={speed}
                   onSpeedChange={handleSpeedChange}
@@ -1073,41 +1217,29 @@ export default function App() {
               </div>
 
               <aside className="panel">
-                <div className="face-legend">
-                  <div className="face-legend-net" aria-hidden="true">
-                    <span className="face-legend-cell face-u">U Trên</span>
-                    <span className="face-legend-cell face-l">L Trái</span>
-                    <span className="face-legend-cell face-f">F Trước</span>
-                    <span className="face-legend-cell face-r">R Phải</span>
-                    <span className="face-legend-cell face-b">B Sau</span>
-                    <span className="face-legend-cell face-d">D Dưới</span>
-                  </div>
-                  <p className="visually-hidden">
-                    U trên, D dưới, L trái, R phải, F trước, B sau
-                  </p>
-                </div>
-
-                {stateLoaded && !guideDismissed && (
-                  <article className="guide-card" aria-labelledby="guide-title">
-                    <div>
-                      <h3 id="guide-title">3 điều bé cần biết trước khi bắt đầu</h3>
-                      <ol className="guide-list">
-                        <li>⏱️ Nhấn và giữ nút đồng hồ, thả ra để bắt đầu.</li>
-                        <li>🎲 Chạm vào khối rồi kéo để xoay và nhìn các mặt.</li>
-                        <li>✅ Giải xong: chạm đồng hồ để dừng, chọn Lưu, +2 hoặc DNF.</li>
-                      </ol>
+                <details className="home-advanced">
+                  <summary>Cài đặt nâng cao</summary>
+                  <div className="face-legend">
+                    <div className="face-legend-net" aria-hidden="true">
+                      <span className="face-legend-cell face-u">U Trên</span>
+                      <span className="face-legend-cell face-l">L Trái</span>
+                      <span className="face-legend-cell face-f">F Trước</span>
+                      <span className="face-legend-cell face-r">R Phải</span>
+                      <span className="face-legend-cell face-b">B Sau</span>
+                      <span className="face-legend-cell face-d">D Dưới</span>
                     </div>
-                    <button type="button" className="button primary" onClick={dismissGuide}>
-                      Tôi hiểu rồi
-                    </button>
-                  </article>
-                )}
-
-                <KeyMapEditor keymap={keymap} onChange={setKeymap} disabled={busy} />
+                    <p className="visually-hidden">
+                      U trên, D dưới, L trái, R phải, F trước, B sau
+                    </p>
+                  </div>
+                  <KeyMapEditor keymap={keymap} onChange={setKeymap} disabled={busy} />
+                </details>
               </aside>
             </section>
 
             {showColorSolver && (
+              <details className="color-solver-details" open>
+                <summary>Nâng cao — Giải theo màu</summary>
               <section
                 id="color-solver-panel"
                 className="panel color-solver-panel"
@@ -1119,6 +1251,10 @@ export default function App() {
                   <p>
                     Chọn một màu rồi chạm vào từng viên để tô đúng màu bé đang thấy trên khối
                     thật. Màu ở giữa mỗi mặt (viên tâm) quy định sơ đồ màu của khối.
+                  </p>
+                  <p className="muted">
+                    Mục nâng cao: hãy học và chơi thoải mái với các bài cơ bản trước; mục này
+                    chỉ dành cho bé đã quen xoay khối.
                   </p>
                 </div>
                 <FaceletEditor
@@ -1172,6 +1308,7 @@ export default function App() {
                   </div>
                 )}
               </section>
+              </details>
             )}
 
             <div className="feature-grid">
@@ -1196,7 +1333,10 @@ export default function App() {
             <div className="viewport-card">
               {viewport}
               {cubeHint}
-              {axisDemoPanel}
+              <details className="axis-demo-details">
+                <summary>Xem cách xoay từng trục</summary>
+                {axisDemoPanel}
+              </details>
 
               <div className="learn-controls">
                 <div className="control-group">
@@ -1217,22 +1357,6 @@ export default function App() {
                   <button
                     type="button"
                     className="button"
-                    disabled={moveIndex === 0}
-                    onClick={() => seekLearnMove(moveIndex - 1)}
-                  >
-                    Lùi bước
-                  </button>
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={busy || freeCube || moveIndex >= learnMoves.length}
-                    onClick={advanceMove}
-                  >
-                    Tiến bước
-                  </button>
-                  <button
-                    type="button"
-                    className="button"
                     onClick={() => applyLessonStep(currentLesson, lessonStepIndex)}
                   >
                     Đặt lại
@@ -1243,18 +1367,28 @@ export default function App() {
                 </div>
 
                 <div className="learn-tools">
-                  {speedPicker}
-                  <label className="label-toggle">
-                    <input
-                      type="checkbox"
-                      checked={effectiveFaceLabels}
-                      onChange={handleFaceLabelsToggle}
-                    />
-                    <span>Hiện nhãn mặt U D L R F B</span>
-                  </label>
+                  <details className="learn-settings">
+                    <summary>Nhanh chậm &amp; nhãn mặt</summary>
+                    {speedPicker}
+                    <label className="label-toggle">
+                      <input
+                        type="checkbox"
+                        checked={effectiveFaceLabels}
+                        onChange={handleFaceLabelsToggle}
+                      />
+                      <span>Hiện nhãn mặt U D L R F B</span>
+                    </label>
+                  </details>
                   <GlossaryPopover />
                 </div>
               </div>
+
+              <p className="muted learn-goal-note">
+                {currentStep.body.startsWith('Mục tiêu:')
+                  ? `${currentStep.body.split('. ')[0]}. `
+                  : ''}
+                Đặt lại = làm lại bước này từ đầu.
+              </p>
 
               {freeCube && (
                 <p className="sync-badge warn" role="status">
@@ -1262,7 +1396,26 @@ export default function App() {
                 </p>
               )}
 
-              {facePad}
+              {learnFacePad}
+
+              <div className="learn-step-controls button-row">
+                <button
+                  type="button"
+                  className="button"
+                  disabled={moveIndex === 0}
+                  onClick={() => seekLearnMove(moveIndex - 1)}
+                >
+                  Lùi bước
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || freeCube || moveIndex >= learnMoves.length}
+                  onClick={advanceMove}
+                >
+                  Tiến bước
+                </button>
+              </div>
 
               {!freeCube && (
                 <AlgorithmScrambleBar
@@ -1293,51 +1446,59 @@ export default function App() {
               </div>
 
               <div className="lesson-stage-list">
-                {(Object.keys(LESSONS_BY_STAGE) as Stage[]).map((stage) => (
-                  <div key={stage} className="lesson-stage">
-                    <h3>{STAGE_LABELS[stage]}</h3>
-                    <div className="lesson-grid">
-                      {LESSONS_BY_STAGE[stage].map((lesson) => {
-                        const progress = progressMap[lesson.id]
-                        const active = lesson.id === currentLesson.id
-                        const status = progress?.completed
-                          ? '✓ Đã học'
-                          : progress
-                            ? `Bước ${Math.min(progress.stepIndex + 1, lesson.steps.length)}`
-                            : 'Chưa học'
-                        return (
-                          <button
-                            key={lesson.id}
-                            type="button"
-                            className={`lesson-card${active ? ' active' : ''}`}
-                            aria-current={active ? 'true' : undefined}
-                            onClick={() => selectLesson(lesson.id)}
-                          >
-                            <span className="lesson-card-order">{lesson.order}</span>
-                            <span className="lesson-card-title">{lesson.title}</span>
-                            <span className="lesson-card-meta">{status}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ))}
+                {(Object.keys(LESSONS_BY_STAGE) as Stage[]).map((stage) => {
+                  const cards = LESSONS_BY_STAGE[stage].map((lesson) => {
+                    const progress = progressMap[lesson.id]
+                    const active = lesson.id === currentLesson.id
+                    const status = progress?.completed
+                      ? '✓ Đã học'
+                      : progress
+                        ? `Bước ${Math.min(progress.stepIndex + 1, lesson.steps.length)}`
+                        : 'Chưa học'
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        className={`lesson-card${active ? ' active' : ''}`}
+                        aria-current={active ? 'true' : undefined}
+                        onClick={() => selectLesson(lesson.id)}
+                      >
+                        <span className="lesson-card-order">{lesson.order}</span>
+                        <span className="lesson-card-title">{lesson.title}</span>
+                        <span className="lesson-card-meta">{status}</span>
+                      </button>
+                    )
+                  })
+                  if (stage === currentLesson.stage) {
+                    return (
+                      <div key={stage} className="lesson-stage">
+                        <h3>{STAGE_LABELS[stage]}</h3>
+                        <div className="lesson-grid">{cards}</div>
+                      </div>
+                    )
+                  }
+                  return (
+                    <details key={stage} className="lesson-stage lesson-stage-other">
+                      <summary>{STAGE_LABELS[stage]} — chọn bài khác</summary>
+                      <div className="lesson-grid">{cards}</div>
+                    </details>
+                  )
+                })}
               </div>
 
               <div className="lesson-detail">
                 <p>{currentLesson.description}</p>
 
-                <div className="lesson-step-tabs" role="list" aria-label="Các bước bài học">
+                <div className="lesson-step-tabs" role="group" aria-label="Các bước bài học">
                   {currentLesson.steps.map((step, index) => (
                     <button
                       key={step.id}
                       type="button"
-                      role="listitem"
                       className={`lesson-step-tab${index === lessonStepIndex ? ' active' : ''}`}
                       aria-current={index === lessonStepIndex ? 'step' : undefined}
                       onClick={() => selectLessonStep(index)}
                     >
-                      Bước {index + 1}
+                      Bước {index + 1}: {step.title}
                     </button>
                   ))}
                 </div>
@@ -1360,6 +1521,9 @@ export default function App() {
                         notation={currentDemo.algorithm.notation}
                       />
                     )}
+                  {currentLesson.quiz.length > 0 && (
+                    <LessonQuiz key={currentLesson.id} quiz={currentLesson.quiz} />
+                  )}
                 </div>
 
                 <div className="button-row">
@@ -1390,7 +1554,11 @@ export default function App() {
             <div className="viewport-card">
               {viewport}
               {cubeHint}
-              {axisDemoPanel}
+              {isSolvedCube && wasScrambled && (
+                <p className="solved-banner" role="status">
+                  <span aria-hidden="true">🎉</span> Đã giải xong!
+                </p>
+              )}
               <ControlBar
                 speed={speed}
                 onSpeedChange={handleSpeedChange}
@@ -1422,6 +1590,7 @@ export default function App() {
                   Nhấn giữ nút đồng hồ, thả ra khi đèn xanh để bắt đầu. Giải xong thì chạm
                   đồng hồ để dừng.
                 </p>
+                <p className="muted">Đặt lại = xáo trộn mới cho lượt giải tiếp theo.</p>
               </div>
 
               <div className="timer-block">
@@ -1455,7 +1624,7 @@ export default function App() {
                         disabled={savingSolve}
                         onClick={() => void saveSolve('plus2')}
                       >
-                        +2
+                        +2 giây (lỗi)
                       </button>
                       <button
                         type="button"
@@ -1463,7 +1632,7 @@ export default function App() {
                         disabled={savingSolve}
                         onClick={() => void saveSolve('dnf')}
                       >
-                        DNF
+                        Không tính (DNF)
                       </button>
                       <button
                         type="button"
@@ -1473,7 +1642,10 @@ export default function App() {
                       >
                         Bỏ lượt
                       </button>
-                    </div>
+                      </div>
+                      <p className="muted rule-note">
+                      Luật WCA: +2 giây = thêm 2 giây vì lỗi nhỏ; Không tính (DNF) = lượt không được tính thành tích.
+                      </p>
                   </div>
                 )}
 
@@ -1483,12 +1655,15 @@ export default function App() {
                   </p>
                 )}
 
-                <div className="stat-row" aria-live="polite">
+                <div className="stat-row">
                   <span>Tốt nhất: {formatStat(stats?.bestMs)}</span>
-                  <span>Ao5: {formatStat(stats?.currentAo5Ms, stats?.currentAo5IsDnf)}</span>
-                  <span>Ao12: {formatStat(stats?.currentAo12Ms, stats?.currentAo12IsDnf)}</span>
-                  <span>Trung bình: {formatStat(stats?.meanMs)}</span>
-                  <span>Số lần: {stats?.totalSolves ?? '—'}</span>
+                  <span aria-live="polite">Số lần: {stats?.totalSolves ?? '—'}</span>
+                  <details className="stats-details">
+                    <summary>Thành tích chi tiết</summary>
+                    <span>Ao5: {formatStat(stats?.currentAo5Ms, stats?.currentAo5IsDnf)}</span>
+                    <span>Ao12: {formatStat(stats?.currentAo12Ms, stats?.currentAo12IsDnf)}</span>
+                    <span>Trung bình: {formatStat(stats?.meanMs)}</span>
+                  </details>
                 </div>
               </div>
             </aside>
@@ -1500,7 +1675,11 @@ export default function App() {
             <div className="viewport-card">
               {viewport}
               {cubeHint}
-              {axisDemoPanel}
+              {isSolvedCube && wasScrambled && (
+                <p className="solved-banner" role="status">
+                  <span aria-hidden="true">🎉</span> Đã giải xong!
+                </p>
+              )}
               <ControlBar
                 speed={speed}
                 onSpeedChange={handleSpeedChange}

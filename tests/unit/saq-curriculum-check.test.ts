@@ -9,7 +9,7 @@
  *     (lặp notation, tìm số lần nhỏ nhất n để isSolved), so với `order`
  *     khai báo; đồng thời áp đúng `order` lần thì phải về solved.
  *  B. Cấu trúc giáo trình: 16 bài, mỗi bài >= 3 steps + >= 2 quizzes,
- *     tổng steps/quizzes so với claim của opencode (51/32).
+ *     tổng steps/quizzes so với claim của opencode (72/32 — STAGE 2 thêm 21 case).
  *  C. Mọi step có `hint` không rỗng.
  *  D. Mọi quiz explanation dẫn ra đáp án đúng: đo 3 mức — nguyên văn,
  *     không phân biệt hoa/thường, hoặc paraphrase có mẫu "Đáp án đúng:".
@@ -92,10 +92,10 @@ describe('B — cấu trúc giáo trình', () => {
     expect(bad, bad.join('\n')).toEqual([]);
   });
 
-  it('tổng steps/quizzes khớp claim opencode (51/32) — kiểm chứng độc lập', () => {
+  it('tổng steps/quizzes khớp claim opencode (72/32) — kiểm chứng độc lập', () => {
     const totalSteps = LESSONS.reduce((acc, l) => acc + l.steps.length, 0);
     const totalQuizzes = LESSONS.reduce((acc, l) => acc + l.quiz.length, 0);
-    expect(totalSteps, `tổng steps thực tế = ${totalSteps}`).toBe(51);
+    expect(totalSteps, `tổng steps thực tế = ${totalSteps}`).toBe(72);
     expect(totalQuizzes, `tổng quizzes thực tế = ${totalQuizzes}`).toBe(32);
   });
 

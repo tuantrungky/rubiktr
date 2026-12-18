@@ -82,21 +82,21 @@ describe('FACE_MOVE_TOKENS', () => {
 });
 
 describe('moveForKey', () => {
-  it('keymap mặc định WASDFX: W A S D F X → U F L B R D', () => {
+  it('keymap mặc định WASD+FX: W A S D F X → U L F R B D', () => {
     expect(moveForKey('w')).toBe('U');
-    expect(moveForKey('a')).toBe('F');
-    expect(moveForKey('s')).toBe('L');
-    expect(moveForKey('d')).toBe('B');
-    expect(moveForKey('f')).toBe('R');
+    expect(moveForKey('a')).toBe('L');
+    expect(moveForKey('s')).toBe('F');
+    expect(moveForKey('d')).toBe('R');
+    expect(moveForKey('f')).toBe('B');
     expect(moveForKey('x')).toBe('D');
   });
 
   it('Shift (chữ hoa hoặc shiftKey=true) → prime', () => {
     expect(moveForKey('W')).toBe("U'");
-    expect(moveForKey('A')).toBe("F'");
-    expect(moveForKey('S')).toBe("L'");
-    expect(moveForKey('D')).toBe("B'");
-    expect(moveForKey('F')).toBe("R'");
+    expect(moveForKey('A')).toBe("L'");
+    expect(moveForKey('S')).toBe("F'");
+    expect(moveForKey('D')).toBe("R'");
+    expect(moveForKey('F')).toBe("B'");
     expect(moveForKey('X')).toBe("D'");
     expect(moveForKey('w', DEFAULT_KEYMAP, true)).toBe("U'");
     expect(moveForKey('W', DEFAULT_KEYMAP, false)).toBe('U');
@@ -119,7 +119,7 @@ describe('moveForKey', () => {
 
   it('parseKeyMap từ chối dữ liệu hỏng hoặc trùng phím', () => {
     expect(parseKeyMap(null)).toBeNull();
-    expect(parseKeyMap({ U: 'w', D: 'x', L: 's', R: 'f', F: 'a', B: 'd' })).toEqual(DEFAULT_KEYMAP);
+    expect(parseKeyMap({ U: 'w', D: 'x', L: 'a', R: 'd', F: 's', B: 'f' })).toEqual(DEFAULT_KEYMAP);
     expect(parseKeyMap({ U: 'w', D: 'w', L: 's', R: 'f', F: 'a', B: 'd' })).toBeNull();
     expect(parseKeyMap({ U: 'W!', D: 'x', L: 's', R: 'f', F: 'a', B: 'd' })).toBeNull();
   });
@@ -184,10 +184,10 @@ describe('FacePad render', () => {
     expect(hints).toEqual([
       'W', 'Shift+W',
       'X', 'Shift+X',
-      'S', 'Shift+S',
-      'F', 'Shift+F',
       'A', 'Shift+A',
       'D', 'Shift+D',
+      'S', 'Shift+S',
+      'F', 'Shift+F',
     ]);
 
     const hiddenHints = collect(FacePad({ onFaceMove: vi.fn(), showKeyboardHints: false })).filter(
@@ -195,10 +195,17 @@ describe('FacePad render', () => {
     );
     expect(hiddenHints).toHaveLength(0);
 
+    // showKeyboardHints=false cũng ẩn khối <details> trợ giúp phím (trang Học).
+    const hiddenHtml = renderToStaticMarkup(
+      createElement(FacePad, { onFaceMove: vi.fn(), showKeyboardHints: false }),
+    );
+    expect(hiddenHtml).not.toContain('keyboard-help');
+    expect(hiddenHtml).not.toContain('⌨️ Phím tắt bàn phím');
+
     const html = renderToStaticMarkup(createElement(FacePad, { onFaceMove: vi.fn() }));
     expect(html).toContain('keyboard-help');
     expect(html).toContain('⌨️ Phím tắt bàn phím');
-    expect(html).toContain('W X S F A D');
+    expect(html).toContain('W X A D S F');
     expect(html).toContain('giữ Shift + phím');
     expect(html).toContain('Trên điện thoại, bấm các nút mặt');
   });
@@ -262,7 +269,7 @@ describe('ControlBar label', () => {
     expect(labels).toContain('🎲 Ngẫu nhiên');
     expect(labels).not.toContain('Tráo khối');
     expect(labels).toContain('Đặt lại');
-    expect(labels).toEqual(expect.arrayContaining(['0.5x', '1x', '1.5x', '2x']));
+    expect(labels).toEqual(expect.arrayContaining(['0,5×', '1×', '1,5×', '2×']));
 
     const scrambleButton = buttons.find(
       (button) => textOf(button.props.children).trim() === '🎲 Ngẫu nhiên',

@@ -1,12 +1,163 @@
-/* Design tokens */
-:root {
-  color-scheme: light dark;
+/* Design tokens — semantic colors + theme (light mặc định, dark, neon).
+   Theme gắn qua <html data-theme="..."> ( xem App.tsx ). */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
   --color-u: #FACC15; /* Yellow */
   --color-d: #F8FAFC; /* White */
   --color-f: #16A34A; /* Green */
   --color-b: #2563EB; /* Blue */
   --color-r: #DC2626; /* Red */
   --color-l: #F97316; /* Orange */
+
+  /* Semantic — light */
+  --bg-color: #ffffff;
+  --surface-color: #f3f4f6;
+  --surface-secondary: #e5e7eb;
+  --text-primary: #1f2937;
+  --text-secondary: #4b5563;
+  --text-accent: #dc2626;
+  --primary-color: #dc2626;
+  --primary-hover: #b91c1c;
+  --accent-color: #f97316;
+  --success-color: #10b981;
+  --success-strong: #047857;
+  --success-text: #047857;
+  --warning-color: #f59e0b;
+  --error-color: #dc2626;
+  --error-bg: #fef2f2;
+  --error-text: #991b1b;
+  --border-color: #d1d5db;
+  --focus-ring: #dc2626;
+  --on-primary: #ffffff;
+  --on-success: #ffffff;
+  --stripe-a: #e5e7eb;
+  --stripe-b: #ffffff;
+  --hero-glow-a: rgb(220 38 38 / 0.12);
+  --hero-glow-b: rgb(37 99 235 / 0.1);
+  --shadow-nav: 0 -2px 10px rgb(0 0 0 / 0.08);
+  --hover-filter: brightness(0.96);
+  /* Glow neon: none ở light/dark, chỉ có giá trị khi data-theme="neon". */
+  --neon-glow: none;
+  --cube-grad-center: var(--bg-color);
+  --cube-grad-edge: var(--surface-secondary);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --transition-base: 150ms ease-in-out;
+}
+
+/* Dark — gộp từ @media (prefers-color-scheme: dark) cũ; chỉ override biến khác light. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-color: #111827;
+  --surface-color: #1f2937;
+  --surface-secondary: #374151;
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --border-color: #4b5563;
+  --success-text: #10b981;
+  --stripe-a: #374151;
+  --stripe-b: #1f2937;
+  --cube-grad-center: #1f2937;
+  --cube-grad-edge: #111827;
+  --error-bg: #2A0F1B;
+  --error-text: #FF9EB0;
+  --shadow-nav: 0 -2px 10px rgb(0 0 0 / 0.4);
+  --hover-filter: brightness(1.12);
+}
+
+/* Neon — nền tối, accent cyan/magenta; glow tĩnh bằng box-shadow (không pulse). */
+:root[data-theme="neon"] {
+  color-scheme: dark;
+  --bg-color: #070A16;
+  --surface-color: #0F152A;
+  --surface-secondary: #18213D;
+  --text-primary: #F1F5FF;
+  --text-secondary: #A5B4DF;
+  --text-accent: #FF4FD8;
+  --primary-color: #00E5FF;
+  --primary-hover: #38EEFF;
+  --accent-color: #FF2E97;
+  --success-strong: #059669;
+  --success-text: #4ADE80;
+  --error-color: #FF5C7C;
+  --error-bg: #2A0F1B;
+  --error-text: #FF9EB0;
+  --border-color: #2B3B6B;
+  --focus-ring: #FF4FD8;
+  --on-primary: #06101F;
+  --on-success: #06101F;
+  --stripe-a: #232F52;
+  --stripe-b: #18213D;
+  --shadow-nav: 0 -2px 10px rgb(0 0 0 / 0.5);
+  --hover-filter: brightness(1.12);
+  --neon-glow: 0 0 12px rgb(0 229 255 / 0.35);
+  --cube-grad-center: #141E3D;
+  --cube-grad-edge: #070A16;
+}
+
+/* FOUC fallback: chỉ áp BEFORE JS gắn data-theme (OS dark). Sau khi React
+   mount, <html> luôn có data-theme nên block này không còn hiệu lực. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg-color: #111827;
+    --surface-color: #1f2937;
+    --surface-secondary: #374151;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --border-color: #4b5563;
+    --success-text: #10b981;
+    --stripe-a: #374151;
+    --stripe-b: #1f2937;
+    --shadow-nav: 0 -2px 10px rgb(0 0 0 / 0.4);
+    --hover-filter: brightness(1.12);
+  }
+}
+
+/* In: ép token light + bỏ glow/shadow (selector liệt kê đủ để thắng specificity
+   của các block theme phía trên cùng file). */
+@media print {
+  :root,
+  :root:not([data-theme]),
+  :root[data-theme="light"],
+  :root[data-theme="dark"],
+  :root[data-theme="neon"] {
+    color-scheme: light;
+    --bg-color: #ffffff;
+    --surface-color: #f3f4f6;
+    --surface-secondary: #e5e7eb;
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --text-accent: #dc2626;
+    --primary-color: #dc2626;
+    --primary-hover: #b91c1c;
+    --accent-color: #f97316;
+    --success-color: #10b981;
+    --success-strong: #047857;
+    --success-text: #047857;
+    --warning-color: #f59e0b;
+    --error-color: #dc2626;
+    --error-bg: #fef2f2;
+    --error-text: #991b1b;
+    --border-color: #d1d5db;
+    --focus-ring: #dc2626;
+    --on-primary: #ffffff;
+    --on-success: #ffffff;
+    --stripe-a: #e5e7eb;
+    --stripe-b: #ffffff;
+    --hero-glow-a: rgb(220 38 38 / 0.12);
+    --hero-glow-b: rgb(37 99 235 / 0.1);
+    --shadow-nav: none;
+    --hover-filter: brightness(0.96);
+    --neon-glow: none;
+    --cube-grad-center: #ffffff;
+    --cube-grad-edge: #e5e7eb;
+    --shadow-sm: none;
+    --shadow-md: none;
+  }
 }
 
 /* WCA color utilities */
