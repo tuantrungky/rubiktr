@@ -21,7 +21,6 @@ import {
   type Stage,
 } from '../shared/types'
 import {
-  getHealth,
   getProgressList,
   getState,
   getStats,
@@ -57,7 +56,6 @@ import HistoryPage from './pages/HistoryPage'
 import { playChime } from './sound'
 
 type Route = 'home' | 'learn' | 'timer' | 'history' | 'freeplay'
-type ServerStatus = 'checking' | 'ok' | 'offline'
 
 interface PendingResult {
   /** Idempotency key sinh một lần cho mỗi lượt, giữ nguyên khi retry/double-click. */
@@ -147,7 +145,6 @@ export default function App() {
   /** Khối đã bị xáo trộn ở lượt này — để hiện băng "Đã giải xong!" khi bé giải lại được. */
   const [wasScrambled, setWasScrambled] = useState(false)
 
-  const [serverStatus, setServerStatus] = useState<ServerStatus>('checking')
   /** Đã đọc xong cài đặt lần đầu chưa — tránh nháy thẻ hướng dẫn đã ẩn. */
   const [stateLoaded, setStateLoaded] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(false)
@@ -207,10 +204,8 @@ export default function App() {
         await putState(key, value)
         // PUT thành công: gỡ trạng thái "mất kết nối" — không để banner offline
         // dính nguyên kể cả khi lần thử sau cùng thành công.
-        setServerStatus('ok')
       } catch (cause) {
         console.warn(`Không lưu được cài đặt "${key}":`, cause)
-        setServerStatus('offline')
       }
     })
     stateQueueRef.current.set(key, task)
@@ -303,17 +298,13 @@ export default function App() {
   )
 
   const loadServerSettings = useCallback(async () => {
-    setServerStatus('checking')
     try {
-      await getHealth()
     } catch (cause) {
       console.warn('Server chưa sẵn sàng:', cause)
-      setServerStatus('offline')
       setStateLoaded(true)
       return
     }
 
-    setServerStatus('ok')
     let values: Record<string, unknown> = {}
     try {
       const state = await getState()
@@ -1057,26 +1048,6 @@ export default function App() {
       </header>
 
       <main className="app-page">
-        {serverStatus === 'offline' && !offlineBannerDismissed && (
-          <div className="server-banner" role="alert">
-            <span>
-              Không kết nối được máy chủ lưu điểm. Bé vẫn xem bài và xoay khối được, nhưng
-              kết quả mới sẽ chưa được lưu. Nhờ bố mẹ kiểm tra Wi-Fi giúp bé nhé!
-            </span>
-            <button type="button" className="button" onClick={() => void loadServerSettings()}>
-              Thử kết nối lại
-            </button>
-            <button
-              type="button"
-              className="button"
-              aria-label="Đóng thông báo"
-              onClick={() => setOfflineBannerDismissed(true)}
-            >
-              ×
-            </button>
-          </div>
-        )}
-
         {route === 'home' && (
           <section className="home-page">
             <div className="hero-panel home-hero">

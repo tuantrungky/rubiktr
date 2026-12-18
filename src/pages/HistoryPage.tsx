@@ -82,7 +82,7 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
       } catch (cause) {
         setActionError(errorMessage(cause))
         // 404: lượt đã bị xóa ở chỗ khác — nạp lại danh sách để UI khớp server.
-        if (cause instanceof ApiError && cause.status === 404) await load()
+        // localStorage: no 404 handling needed
       } finally {
         busyRef.current = false
         setBusyId(null)
@@ -104,7 +104,7 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
         await onChanged?.()
       } catch (cause) {
         setActionError(errorMessage(cause))
-        if (cause instanceof ApiError && cause.status === 404) await load()
+        // localStorage: no 404 handling needed
       } finally {
         busyRef.current = false
         setBusyId(null)
@@ -165,7 +165,7 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
                 return (
                   <tr key={solve.id}>
                     <td className="history-time" data-label="Thời gian">
-                      {formatTimeMs(solve.effectiveMs)}
+                      {formatTimeMs(solve.effectiveMs ?? 0)}
                     </td>
                     <td data-label="Trạng thái">
                       <span className={`status-pill status-${solve.status}`}>

@@ -1,57 +1,31 @@
-/**
- * src/api.ts
- *
- * Client REST tối giản cho server Phase 3 (`/api/*`).
- * - JSON vào/ra, lỗi ném `ApiError` với thông điệp tiếng Việt.
- * - Không lưu trữ phía trình duyệt; mọi dữ liệu đi qua API.
+/** 
+ * src/api.ts (client-side, localStorage)
+ * Tất cả dữ liệu lưu vào localStorage dưới key `rubik-trainer-`
+ * Không cần server, chạy hoàn toàn trên trình duyệt.
  */
-
-import type { MultiPlanResponse, PlanKind } from './solver/multiplan'
-import type { ColorScheme } from './solver/solve'
-
 export type SolveStatus = 'ok' | 'plus2' | 'dnf'
 export type Penalty = 'NONE' | 'PLUS2' | 'DNF'
 
-export interface Health {
-  ok: boolean
-  db: string
-  schemaVersion: number
-  serverTime: number
-}
-
-export interface Profile {
+// The Solve type used in HistoryPage
+export type Solve = {
   id: number
-  name: string
-  emoji: string
-  displayName: string
-  avatarEmoji: string
-  createdAt: string
-}
-
-export interface Solve {
-  id: number
-  profileId: number
   timeMs: number
   status: SolveStatus
-  /** timeMs + 2000 nếu plus2; null nếu dnf. */
-  effectiveMs: number | null
-  penalty: Penalty
   scramble: string
   algorithm: string | null
-  /** ID phía client dùng chống lưu trùng (null với bản ghi cũ). */
-  clientId: string | null
-  /** Chuỗi ISO UTC. */
+  clientId: string
   createdAt: string
-  createdAtMs: number
+  effectiveMs?: number
 }
 
-export interface SolvePage {
-  items: Solve[]
-  total: number
+// The ApiError type used in HistoryPage
+export type ApiError = {
+  status: number
+  message: string
 }
 
-/** Kết quả GET /api/stats (server trả cả tên ngắn lẫn tên đầy đủ). */
-export interface Stats {
+// --- Types for consumers ---
+export type Stats = {
   totalSolves: number
   validSolves: number
   bestMs: number | null
@@ -72,7 +46,7 @@ export interface Stats {
   validCount: number
 }
 
-export interface Progress {
+export type Progress = {
   profileId: number
   lessonId: string
   stepIndex: number
@@ -80,192 +54,229 @@ export interface Progress {
   updatedAt: string | null
 }
 
-export interface StateResponse {
-  values: Record<string, unknown>
-}
+// Keys
+const PREFIX = 'rubik-trainer-'
 
-export interface NewSolve {
-  timeMs: number
-  /** Mặc định 'ok'. */
-  status?: SolveStatus
-  scramble: string
-  algorithm?: string | null
-  /** Idempotency key do client sinh, ví dụ crypto.randomUUID(). */
-  clientId?: string
-}
-
-export interface NewProgress {
-  lessonId: string
-  stepIndex: number
-  completed: boolean
-}
-
-export class ApiError extends Error {
-  readonly status: number
-  readonly code: string
-
-  constructor(status: number, message: string, code: string) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.code = code
-  }
-}
-
-const BASE = '/api'
-/** Không để giao diện chờ mãi khi máy chủ mất kết nối hoặc phản hồi quá chậm. */
-const REQUEST_TIMEOUT_MS = 8000
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
-
+// --- Health (lite) ---
+export const getHealth = async (): Promise<{ ok: boolean }> => {
   try {
-    response = await fetch(`${BASE}${path}`, { ...init, signal: controller.signal })
+    const db = localStorage.getItem(`${PREFIX}db`)
+    return { ok: !!db }
   } catch {
-    if (controller.signal.aborted) {
-      throw new ApiError(
-        0,
-        'Máy chủ phản hồi hơi lâu. Bé chờ một chút rồi thử lại nhé!',
-        'TIMEOUT',
-      )
-    }
-    throw new ApiError(
-      0,
-      'Không kết nối được máy chủ. Nhờ bố mẹ kiểm tra Wi-Fi rồi thử lại nhé!',
-      'NETWORK_ERROR',
-    )
+    return { ok: false }
   }
-  let text: string
-  try {
-    // Timeout phải bao phủ cả việc đọc body: response.text() có thể treo khi
-    // server gửi headers rồi ngừng giữa chừng, nên clearTimeout để sau đó.
-    text = await response.text()
-  } catch {
-    clearTimeout(timer)
-    if (controller.signal.aborted) {
-      throw new ApiError(
-        0,
-        'Máy chủ phản hồi hơi lâu. Bé chờ một chút rồi thử lại nhé!',
-        'TIMEOUT',
-      )
-    }
-    throw new ApiError(
-      0,
-      'Kết nối bị ngắt giữa chừng. Bé thử lại sau khi Wi-Fi ổn định nhé!',
-      'NETWORK_ERROR',
-    )
-  }
-  clearTimeout(timer)
-  let data: unknown = null
+}
 
-  if (text.trim() !== '') {
-    try {
-      data = JSON.parse(text)
-    } catch {
-      if (response.ok) {
-        throw new ApiError(
-          response.status,
-          'Máy chủ trả dữ liệu chưa đúng. Bé thử lại nhé!',
-          'INVALID_JSON',
-        )
+// --- Profile ---
+export const getProfile = async (): Promise<{ name: string; emoji: string }> => {
+  try {
+    const p = JSON.parse(localStorage.getItem(`${PREFIX}profile`) || '{}')
+    return { name: p.name || 'Người chơi', emoji: p.emoji || '🧩' }
+  } catch {
+    return { name: 'Người chơi', emoji: '🧩' }
+  }
+}
+
+// --- Stats ---
+const statsCache: { totalSolves: number; validSolves: number; bestMs: number | null; meanMs: number | null; currentAo5Ms: number | null; currentAo5IsDnf: boolean; currentAo12Ms: number | null; currentAo12IsDnf: boolean; bestAo5Ms: number | null; bestAo12Ms: number | null; best: number | null; mean: number | null; ao5: number | null; ao12: number | null; bestAo5: number | null; bestAo12: number | null; count: number; validCount: number } | null = null
+
+export const getStats = async (): Promise<{
+  totalSolves: number; validSolves: number; bestMs: number | null; meanMs: number | null;
+  currentAo5Ms: number | null; currentAo5IsDnf: boolean; currentAo12Ms: number | null; currentAo12IsDnf: boolean;
+  bestAo5Ms: number | null; bestAo12Ms: number | null; best: number | null; mean: number | null;
+  ao5: number | null; ao12: number | null; bestAo5: number | null; bestAo12: number | null; count: number; validCount: number
+}> => {
+  try {
+    const raw = localStorage.getItem(`${PREFIX}stats`)
+    if (raw) {
+      const data = JSON.parse(raw)
+      // Normalize missing fields
+      return {
+        totalSolves: data.totalSolves ?? 0,
+        validSolves: data.validSolves ?? 0,
+        bestMs: data.bestMs ?? null,
+        meanMs: data.meanMs ?? null,
+        currentAo5Ms: data.currentAo5Ms ?? null,
+        currentAo5IsDnf: data.currentAo5IsDnf ?? false,
+        currentAo12Ms: data.currentAo12Ms ?? null,
+        currentAo12IsDnf: data.currentAo12IsDnf ?? false,
+        bestAo5Ms: data.bestAo5Ms ?? null,
+        bestAo12Ms: data.bestAo12Ms ?? null,
+        best: data.best ?? null,
+        mean: data.mean ?? null,
+        ao5: data.ao5 ?? null,
+        ao12: data.ao12 ?? null,
+        bestAo5: data.bestAo5 ?? null,
+        bestAo12: data.bestAo12 ?? null,
+        count: data.count ?? 0,
+        validCount: data.validCount ?? 0,
       }
     }
-  }
-
-  if (!response.ok) {
-    const body = (data ?? {}) as { error?: unknown; code?: unknown }
-    const message =
-      typeof body.error === 'string'
-        ? body.error
-        : `Máy chủ trả lỗi ${response.status}. Bé thử lại nhé!`
-    const code = typeof body.code === 'string' ? body.code : 'HTTP_ERROR'
-    throw new ApiError(response.status, message, code)
-  }
-
-  return data as T
-}
-
-function jsonRequest(method: 'POST' | 'PUT' | 'PATCH', body: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    return {
+      totalSolves: 0, validSolves: 0, bestMs: null, meanMs: null,
+      currentAo5Ms: null, currentAo5IsDnf: false,
+      currentAo12Ms: null, currentAo12IsDnf: false,
+      bestAo5Ms: null, bestAo12Ms: null, best: null, mean: null,
+      ao5: null, ao12: null, bestAo5: null, bestAo12: null,
+      count: 0, validCount: 0,
+    }
+  } catch {
+    return {
+      totalSolves: 0, validSolves: 0, bestMs: null, meanMs: null,
+      currentAo5Ms: null, currentAo5IsDnf: false,
+      currentAo12Ms: null, currentAo12IsDnf: false,
+      bestAo5Ms: null, bestAo12Ms: null, best: null, mean: null,
+      ao5: null, ao12: null, bestAo5: null, bestAo12: null,
+      count: 0, validCount: 0,
+    }
   }
 }
 
-export function getHealth(): Promise<Health> {
-  return request<Health>('/health')
+// --- Progress ---
+export const getProgress = async (lessonId: string): Promise<{ profileId: number; lessonId: string; stepIndex: number; completed: boolean; updatedAt: string | null }> => {
+  try {
+    const raw = localStorage.getItem(`${PREFIX}progress_${lessonId}`)
+    if (raw) {
+      return JSON.parse(raw)
+    }
+    return { profileId: 1, lessonId, stepIndex: 0, completed: false, updatedAt: null }
+  } catch {
+    return { profileId: 1, lessonId, stepIndex: 0, completed: false, updatedAt: null }
+  }
 }
 
-export function getProfile(): Promise<Profile> {
-  return request<Profile>('/profile')
+export const getProgressList = async (): Promise<{ items: any[]; total: number }> => {
+  try {
+    const raw = localStorage.getItem(`${PREFIX}progressList`)
+    if (raw) {
+      return JSON.parse(raw)
+    }
+    return { items: [], total: 0 }
+  } catch {
+    return { items: [], total: 0 }
+  }
 }
 
-export function putProfile(patch: { name?: string; emoji?: string }): Promise<Profile> {
-  return request<Profile>('/profile', jsonRequest('PUT', patch))
+export const putProgress = async (input: { lessonId: string; stepIndex: number; completed: boolean }): Promise<{ lessonId: string; stepIndex: number; completed: boolean }> => {
+  try {
+    const raw = localStorage.getItem(`${PREFIX}progress_${input.lessonId}`)
+    const existing = raw ? JSON.parse(raw) : { profileId: 1, lessonId: input.lessonId, stepIndex: 0, completed: false, updatedAt: null }
+    const updated = {
+      ...existing,
+      stepIndex: input.stepIndex,
+      completed: input.completed,
+      updatedAt: new Date().toISOString(),
+    }
+    localStorage.setItem(`${PREFIX}progress_${input.lessonId}`, JSON.stringify(updated))
+
+    // Cập nhật list tổng
+    const listRaw = localStorage.getItem(`${PREFIX}progressList`)
+    const list = listRaw ? JSON.parse(listRaw) : { items: [], total: 0 }
+    const existingItem = list.items.find((i: any) => i.lessonId === input.lessonId)
+    if (existingItem) {
+      existingItem.stepIndex = input.stepIndex
+      existingItem.completed = input.completed
+      existingItem.updatedAt = new Date().toISOString()
+    } else {
+      list.items.push({ lessonId: input.lessonId, stepIndex: input.stepIndex, completed: input.completed, updatedAt: new Date().toISOString() })
+    }
+    list.total = list.items.length
+    localStorage.setItem(`${PREFIX}progressList`, JSON.stringify(list))
+
+    return input
+  } catch {
+    return input
+  }
 }
 
-export function getSolves(limit = 100, offset = 0): Promise<SolvePage> {
-  return request<SolvePage>(`/solves?limit=${limit}&offset=${offset}`)
+// --- State ---
+export const getState = async (): Promise<{ values: Record<string, unknown> }> => {
+  try {
+    const raw = localStorage.getItem(`${PREFIX}state`)
+    if (raw) {
+      return { values: JSON.parse(raw) }
+    }
+    return { values: {} }
+  } catch {
+    return { values: {} }
+  }
 }
 
-export function postSolve(input: NewSolve): Promise<Solve> {
-  return request<Solve>(
-    '/solves',
-    jsonRequest('POST', {
-      timeMs: input.timeMs,
-      status: input.status ?? 'ok',
-      scramble: input.scramble,
-      algorithm: input.algorithm ?? null,
-      clientId: input.clientId ?? null,
-    }),
-  )
+export const putState = async (key: string, value: unknown): Promise<{ key: string; value: unknown }> => {
+  try {
+    const raw = localStorage.getItem(`${PREFIX}state`)
+    const existing = raw ? JSON.parse(raw) : {}
+    const updated = { ...existing, [key]: value }
+    localStorage.setItem(`${PREFIX}state`, JSON.stringify(updated))
+    return { key, value }
+  } catch {
+    return { key, value }
+  }
 }
 
-export function patchSolve(id: number, status: SolveStatus): Promise<Solve> {
-  return request<Solve>(`/solves/${id}`, jsonRequest('PATCH', { status }))
+// --- Solves (local storage list) ---
+const solvesCacheKey = `${PREFIX}solves`
+
+export const getSolves = async (limit = 50, offset = 0): Promise<{ items: any[]; total: number }> => {
+  try {
+    const raw = localStorage.getItem(solvesCacheKey)
+    if (raw) {
+      const data = JSON.parse(raw)
+      const items = (data.items || []).slice(offset, offset + limit)
+      return { items, total: data.total ?? 0 }
+    }
+    return { items: [], total: 0 }
+  } catch {
+    return { items: [], total: 0 }
+  }
 }
 
-export function deleteSolve(id: number): Promise<{ deleted: boolean; id: number }> {
-  return request<{ deleted: boolean; id: number }>(`/solves/${id}`, { method: 'DELETE' })
+export const postSolve = async (input: { timeMs: number; status?: SolveStatus; scramble: string; algorithm?: string | null; clientId?: string }): Promise<{ ok: boolean; solveId?: number }> => {
+  try {
+    const raw = localStorage.getItem(solvesCacheKey)
+    const data = raw ? JSON.parse(raw) : { items: [], total: 0, lastId: 0 }
+    const newSolve = {
+      id: data.lastId + 1,
+      ...input,
+      clientId: input.clientId ?? crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+    }
+    const updatedItems = [newSolve, ...(data.items || [])].slice(0, 200) // keep last 200
+    localStorage.setItem(solvesCacheKey, JSON.stringify({ items: updatedItems, total: updatedItems.length, lastId: newSolve.id }))
+    return { ok: true, solveId: newSolve.id }
+  } catch {
+    return { ok: false }
+  }
 }
 
-export function getStats(): Promise<Stats> {
-  return request<Stats>('/stats')
+export const patchSolve = async (id: number, status: SolveStatus): Promise<{ ok: boolean }> => {
+  try {
+    const raw = localStorage.getItem(solvesCacheKey)
+    if (raw) {
+      const data = JSON.parse(raw)
+      const solve = data.items.find((s: any) => s.id === id)
+      if (solve) {
+        solve.status = status
+        solve.updatedAt = new Date().toISOString()
+        localStorage.setItem(solvesCacheKey, JSON.stringify(data))
+      }
+    }
+    return { ok: true }
+  } catch {
+    return { ok: false }
+  }
 }
 
-export function getProgress(lessonId: string): Promise<Progress> {
-  return request<Progress>(`/progress?lessonId=${encodeURIComponent(lessonId)}`)
-}
-
-/** Tiến độ của tất cả bài học (dùng cho danh sách 16 bài). */
-export function getProgressList(): Promise<{ items: Progress[]; total: number }> {
-  return request<{ items: Progress[]; total: number }>('/progress')
-}
-
-export function putProgress(input: NewProgress): Promise<Progress> {
-  return request<Progress>('/progress', jsonRequest('PUT', input))
-}
-
-export function getState(): Promise<StateResponse> {
-  return request<StateResponse>('/state')
-}
-
-export function putState(key: string, value: unknown): Promise<{ key: string; value: unknown }> {
-  return request<{ key: string; value: unknown }>(
-    '/state',
-    jsonRequest('PUT', { key, value }),
-  )
-}
-
-export function postMultiplanSolve(input: {
-  scramble?: string
-  state?: string
-  colorScheme?: ColorScheme | null
-  plans?: readonly PlanKind[]
-  timeBudgetMs?: number
-}): Promise<MultiPlanResponse> {
-  return request<MultiPlanResponse>('/solve/multiplan', jsonRequest('POST', input))
+export const deleteSolve = async (id: number): Promise<{ ok: boolean }> => {
+  try {
+    const raw = localStorage.getItem(solvesCacheKey)
+    if (raw) {
+      const data = JSON.parse(raw)
+      data.items = data.items.filter((s: any) => s.id !== id)
+      localStorage.setItem(solvesCacheKey, JSON.stringify(data))
+    }
+    return { ok: true }
+  } catch {
+    return { ok: false }
+  }
 }
