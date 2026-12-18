@@ -2,11 +2,13 @@ import { createElement, isValidElement, type ReactElement, type ReactNode } from
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import FacePad, {
+  createStripTapGuard,
   DEFAULT_KEYMAP,
   FACE_MOVE_TOKENS,
   makeKeyMap,
   moveForKey,
   parseKeyMap,
+  STRIP_MOVE_TOKENS,
 } from '../../src/components/FacePad';
 import KeyMapEditor from '../../src/components/KeyMapEditor';
 import ControlBar from '../../src/components/ControlBar';
@@ -289,5 +291,90 @@ describe('ControlBar label', () => {
     );
     expect(html).toContain('🎲 Ngẫu nhiên');
     expect(html).not.toContain('Tráo khối');
+  });
+});
+
+describe('FacePad mode="strip"', () => {
+  const EXPECTED_STRIP_LABELS = [
+    'Xoay mặt U Trên theo chiều kim đồng hồ',
+    'Xoay mặt D Dưới theo chiều kim đồng hồ',
+    'Xoay mặt L Trái theo chiều kim đồng hồ',
+    'Xoay mặt R Phải theo chiều kim đồng hồ',
+    'Xoay mặt F Trước theo chiều kim đồng hồ',
+    'Xoay mặt B Sau theo chiều kim đồng hồ',
+    "Xoay mặt U' Trên ngược chiều kim đồng hồ",
+    "Xoay mặt D' Dưới ngược chiều kim đồng hồ",
+    "Xoay mặt L' Trái ngược chiều kim đồng hồ",
+    "Xoay mặt R' Phải ngược chiều kim đồng hồ",
+    "Xoay mặt F' Trước ngược chiều kim đồng hồ",
+    "Xoay mặt B' Sau ngược chiều kim đồng hồ",
+  ];
+
+  it('render 12 nút đúng thứ tự thuận (U D L R F B) rồi ngược (U\'..B\') + aria-label', () => {
+    expect([...STRIP_MOVE_TOKENS]).toEqual([
+      'U', 'D', 'L', 'R', 'F', 'B',
+      "U'", "D'", "L'", "R'", "F'", "B'",
+    ]);
+    const html = renderToStaticMarkup(
+      createElement(FacePad, { mode: 'strip', onFaceMove: vi.fn() }),
+    );
+    expect(html).toContain('class="face-strip"');
+    expect(html).toContain('role="group"');
+    expect(html).toContain('aria-label="Nút xoay mặt"');
+    const ariaLabels = [...html.matchAll(/aria-label="([^"]+)"/g)]
+      .map((m) => m[1].replace(/&#x27;/g, "'"))
+      .filter((label) => label.startsWith('Xoay mặt '));
+    expect(ariaLabels).toEqual(EXPECTED_STRIP_LABELS);
+    expect(html).not.toContain('keyboard-help');
+  });
+
+  it('khi disabled (busy) dùng aria-disabled="true" + class is-busy, không dùng thuộc tính disabled', () => {
+    const html = renderToStaticMarkup(
+      createElement(FacePad, { mode: 'strip', onFaceMove: vi.fn(), disabled: true }),
+    );
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain('is-busy');
+    expect(html).not.toContain('disabled=""');
+  });
+
+  it('expectedToken render class expected, aria-current="step", dot và aria-live', () => {
+    const html = renderToStaticMarkup(
+      createElement(FacePad, { mode: 'strip', onFaceMove: vi.fn(), expectedToken: "R'" }),
+    );
+    expect(html).toContain('face-strip-tile face-r expected');
+    expect(html).toContain('aria-current="step"');
+    expect(html).toContain('face-strip-expected-dot');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain("Bước tiếp theo: R&#x27;");
+    expect(html).not.toContain('Làm bước này');
+  });
+
+  it('createStripTapGuard: ngưỡng drag 10px, busy và chống double-fire 30ms', () => {
+    const guard = createStripTapGuard();
+    // Click bình thường
+    guard.onPointerDown(100, 100);
+    expect(guard.consumeClick(false, 1000, true)).toBe(true);
+
+    // Move 4px <= 10px vẫn cho click
+    guard.onPointerDown(100, 100);
+    guard.onPointerMove(103, 102);
+    expect(guard.consumeClick(false, 1100, true)).toBe(true);
+
+    // Move 12px > 10px chặn click
+    guard.onPointerDown(100, 100);
+    guard.onPointerMove(112, 100);
+    expect(guard.consumeClick(false, 1200, true)).toBe(false);
+
+    // Busy chặn click
+    guard.onPointerDown(100, 100);
+    expect(guard.consumeClick(true, 1300, true)).toBe(false);
+
+    // Double-fire < 30ms bị chặn, >= 30ms cho qua
+    guard.onPointerDown(100, 100);
+    expect(guard.consumeClick(false, 2000, true)).toBe(true);
+    guard.onPointerDown(100, 100);
+    expect(guard.consumeClick(false, 2015, true)).toBe(false);
+    guard.onPointerDown(100, 100);
+    expect(guard.consumeClick(false, 2035, true)).toBe(true);
   });
 });

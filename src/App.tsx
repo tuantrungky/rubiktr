@@ -38,8 +38,10 @@ import AlgorithmDemoMedia from './components/AlgorithmDemoMedia'
 import AlgorithmScrambleBar from './components/AlgorithmScrambleBar'
 import ButtonCustomizationModal from './components/ButtonCustomizationModal'
 import ControlBar from './components/ControlBar'
+import CubeStage from './components/CubeStage'
 import CubeViewport from './components/CubeViewport'
-import FacePad, {
+import { useFaceMoveQueue } from './hooks/useFaceMoveQueue'
+import {
   DEFAULT_KEYMAP,
   moveForKey,
   parseKeyMap,
@@ -649,6 +651,15 @@ export default function App() {
     [advanceMove, freeCube, halfTurnPending, learnMoves, moveIndex, pendingResult, route, runMoves],
   )
 
+  const queueEnabled =
+    route === 'home' || (route === 'timer' && !pendingResult) || (route === 'learn' && freeCube)
+  const enqueueFaceMove = useFaceMoveQueue({
+    busy,
+    enabled: queueEnabled,
+    onMove: handleFaceMove,
+    resetKey: `${route}:${timerScramble}:${selectedLessonId}:${lessonStepIndex}:${freeCube}`,
+  })
+
   // Phím U/D/L/R/F/B (hoa thường) xoay mặt; chỉ chặn phím khi đã chắc chắn xoay được.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -934,35 +945,6 @@ export default function App() {
     />
   )
 
-  const cubeHint = (
-    <div className="cube-hint">
-      <span className="cube-hint-chip">
-        <span aria-hidden="true">🖐️</span> Kéo khối để nhìn quanh · Bấm nút mặt để xoay ·{' '}
-        <span aria-hidden="true">🎲</span> Ngẫu nhiên để tráo khối mới
-      </span>
-      <button
-        type="button"
-        className="button cube-hint-reset"
-        aria-label="Về góc nhìn ban đầu"
-        onClick={() => controllerRef.current?.resetView()}
-      >
-        ↺ Về góc nhìn ban đầu
-      </button>
-    </div>
-  )
-
-  const facePad = (
-    <FacePad
-      onFaceMove={handleFaceMove}
-      disabled={busy}
-      expectedToken={
-        route === 'learn' && !freeCube ? (learnMoves[moveIndex]?.token ?? null) : null
-      }
-      showKeyboardHints
-      keymap={keymap}
-    />
-  )
-
   const activeLearnExpectedToken = useMemo(() => {
     if (freeCube) return null
     const token = learnMoves[moveIndex]?.token ?? null
@@ -972,18 +954,6 @@ export default function App() {
     }
     return token
   }, [freeCube, halfTurnPending, learnMoves, moveIndex])
-
-  // FacePad riêng cho trang Học: tắt hint phím (kbd + khối ⌨️ trợ giúp) vì trang
-  // chủ đã có KeyMapEditor; giữ nguyên default showKeyboardHints=true của prop.
-  const learnFacePad = (
-    <FacePad
-      onFaceMove={handleFaceMove}
-      disabled={busy}
-      expectedToken={activeLearnExpectedToken}
-      showKeyboardHints={false}
-      keymap={keymap}
-    />
-  )
 
   const themePicker = (
     <div
@@ -1141,7 +1111,14 @@ export default function App() {
 
             <section className="home-workspace">
               <div className="viewport-card">
-                {viewport}
+                <CubeStage
+                  viewport={viewport}
+                  onFaceMove={enqueueFaceMove}
+                  faceMoveDisabled={false}
+                  showKeyboardHints
+                  keymap={keymap}
+                  onResetView={() => controllerRef.current?.resetView()}
+                />
                 {isSolvedCube && wasScrambled && (
                   <p className="solved-banner" role="status">
                     <span aria-hidden="true">🎉</span> Đã giải xong!
@@ -1154,7 +1131,6 @@ export default function App() {
                   onReset={handleReset}
                   disabled={busy}
                 />
-                {facePad}
                 {timerScramble && (
                   <div className="scramble-row">
                     <span className="row-label">Khối ngẫu nhiên</span>
@@ -1269,19 +1245,30 @@ export default function App() {
                 onOpenCustomize={() => setCustomizeOpen(true)}
                 cubeFrame={
                   <div className="learn-cube-frame">
-                    {learnUiPrefs.notationPlacement === 'inside' && (
-                      <StepNotationBar
-                        moveIndex={moveIndex}
-                        totalMoves={learnMoves.length}
-                        learnMoves={learnMoves}
-                        onNotationClick={() => {
-                          void advanceMove()
-                        }}
-                        freeCube={freeCube}
-                        busy={busy}
-                      />
-                    )}
-                    {viewport}
+                    <CubeStage
+                      sticky
+                      viewport={viewport}
+                      onFaceMove={enqueueFaceMove}
+                      faceMoveDisabled={!freeCube && busy}
+                      expectedToken={activeLearnExpectedToken}
+                      showKeyboardHints={false}
+                      keymap={keymap}
+                      onResetView={() => controllerRef.current?.resetView()}
+                      header={
+                        learnUiPrefs.notationPlacement === 'inside' ? (
+                          <StepNotationBar
+                            moveIndex={moveIndex}
+                            totalMoves={learnMoves.length}
+                            learnMoves={learnMoves}
+                            onNotationClick={() => {
+                              void advanceMove()
+                            }}
+                            freeCube={freeCube}
+                            busy={busy}
+                          />
+                        ) : undefined
+                      }
+                    />
                   </div>
                 }
               >
@@ -1303,8 +1290,6 @@ export default function App() {
                     Khối đã khác bài học — bấm Làm lại từ đầu để về nước {moveIndex + 1}.
                   </p>
                 )}
-
-                {learnFacePad}
 
                 {!freeCube && (
                   <AlgorithmScrambleBar
@@ -1452,8 +1437,14 @@ export default function App() {
         {route === 'timer' && (
           <section className="workspace timer-workspace">
             <div className="viewport-card">
-              {viewport}
-              {cubeHint}
+              <CubeStage
+                viewport={viewport}
+                onFaceMove={enqueueFaceMove}
+                faceMoveDisabled={pendingResult !== null}
+                showKeyboardHints
+                keymap={keymap}
+                onResetView={() => controllerRef.current?.resetView()}
+              />
               {isSolvedCube && wasScrambled && (
                 <p className="solved-banner" role="status">
                   <span aria-hidden="true">🎉</span> Đã giải xong!
@@ -1470,7 +1461,6 @@ export default function App() {
                     (timerRunning || pendingResult !== null))
                 }
               />
-              {facePad}
             </div>
 
             <aside className="panel timer-panel">

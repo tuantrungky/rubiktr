@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useRef, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { WCA_COLORS } from '../cube3d/constants'
 
 export const FACE_MOVE_TOKENS = [
@@ -13,6 +13,22 @@ export const FACE_MOVE_TOKENS = [
   'F',
   "F'",
   'B',
+  "B'",
+] as const
+
+/** Thứ tự strip: 6 mặt thuận (U D L R F B) rồi 6 mặt ngược (U' D' L' R' F' B'). */
+export const STRIP_MOVE_TOKENS = [
+  'U',
+  'D',
+  'L',
+  'R',
+  'F',
+  'B',
+  "U'",
+  "D'",
+  "L'",
+  "R'",
+  "F'",
   "B'",
 ] as const
 
@@ -125,8 +141,8 @@ export interface FacePadProps {
   expectedToken?: string | null
   showKeyboardHints?: boolean
   keymap?: KeyMap
-  /** 'full': 12 nút U..B'; 'compact': 6 nút gộp (1 click=R, 2 click=R2, giữ=R'). */
-  mode?: 'full' | 'compact'
+  /** 'full': 12 nút U..B' (3×4); 'strip': dải 2×6 mobile / 1×12 ≥641px. */
+  mode?: 'full' | 'strip'
 }
 
 const FACE_NAMES: Record<FaceKey, string> = {
@@ -138,133 +154,133 @@ const FACE_NAMES: Record<FaceKey, string> = {
   B: 'Sau',
 }
 
-const DOUBLE_CLICK_MS = 280
-const HOLD_PRIME_MS = 350
+const STRIP_DRAG_THRESHOLD_PX = 10
+const STRIP_DOUBLE_TAP_GUARD_MS = 30
 
-/** Bàn phím xoay mặt: 12 nút U/U' … B/B', hoặc 6 nút gộp khi mode='compact'. */
-function CompactFacePad({
+export interface StripTapGuard {
+  onPointerDown: (x: number, y: number) => void
+  onPointerMove: (x: number, y: number) => void
+  onPointerCancel: () => void
+  consumeClick: (disabled: boolean, now?: number, isPointerClick?: boolean) => boolean
+}
+
+/** Bộ lọc tap vs drag (>10px) và chống double-fire (<30ms) cho dải nút xoay. */
+export function createStripTapGuard(): StripTapGuard {
+  let start: { x: number; y: number } | null = null
+  let dragged = false
+  let lastTapTime = 0
+
+  return {
+    onPointerDown(x: number, y: number) {
+      start = { x, y }
+      dragged = false
+    },
+    onPointerMove(x: number, y: number) {
+      if (!start) return
+      if (Math.hypot(x - start.x, y - start.y) > STRIP_DRAG_THRESHOLD_PX) {
+        dragged = true
+      }
+    },
+    onPointerCancel() {
+      start = null
+      dragged = false
+    },
+    consumeClick(disabled: boolean, now = Date.now(), isPointerClick = true) {
+      const wasDragged = dragged
+      dragged = false
+      start = null
+      if (wasDragged || disabled) return false
+      if (isPointerClick && now - lastTapTime < STRIP_DOUBLE_TAP_GUARD_MS) {
+        return false
+      }
+      if (isPointerClick) {
+        lastTapTime = now
+      }
+      return true
+    },
+  }
+}
+
+function StripFacePad({
   onFaceMove,
   disabled = false,
   expectedToken = null,
   showKeyboardHints = true,
   keymap = DEFAULT_KEYMAP,
 }: Omit<FacePadProps, 'mode'>) {
-  const pendingClickRef = useRef<Partial<Record<FaceKey, number>>>({})
-  const holdTimerRef = useRef<Partial<Record<FaceKey, number>>>({})
-  const holdFiredRef = useRef<Partial<Record<FaceKey, boolean>>>({})
-
-  useEffect(
-    () => () => {
-      for (const timer of Object.values(pendingClickRef.current)) {
-        if (timer !== undefined) window.clearTimeout(timer)
-      }
-      for (const timer of Object.values(holdTimerRef.current)) {
-        if (timer !== undefined) window.clearTimeout(timer)
-      }
-    },
-    [],
-  )
-
-  const clearTimers = (face: FaceKey) => {
-    const clickTimer = pendingClickRef.current[face]
-    if (clickTimer !== undefined) {
-      window.clearTimeout(clickTimer)
-      delete pendingClickRef.current[face]
-    }
-    const holdTimer = holdTimerRef.current[face]
-    if (holdTimer !== undefined) {
-      window.clearTimeout(holdTimer)
-      delete holdTimerRef.current[face]
-    }
+  const tapGuardRef = useRef<StripTapGuard | null>(null)
+  if (!tapGuardRef.current) {
+    tapGuardRef.current = createStripTapGuard()
   }
 
-  const handleCompactPointerDown = (face: FaceKey, event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (disabled) return
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    holdFiredRef.current[face] = false
-    const existingHold = holdTimerRef.current[face]
-    if (existingHold !== undefined) window.clearTimeout(existingHold)
-    holdTimerRef.current[face] = window.setTimeout(() => {
-      delete holdTimerRef.current[face]
-      const pending = pendingClickRef.current[face]
-      if (pending !== undefined) {
-        window.clearTimeout(pending)
-        delete pendingClickRef.current[face]
-      }
-      holdFiredRef.current[face] = true
-      onFaceMove(`${face}'`)
-    }, HOLD_PRIME_MS)
+    tapGuardRef.current?.onPointerDown(event.clientX, event.clientY)
   }
 
-  const handleCompactPointerCancel = (face: FaceKey) => {
-    const holdTimer = holdTimerRef.current[face]
-    if (holdTimer !== undefined) {
-      window.clearTimeout(holdTimer)
-      delete holdTimerRef.current[face]
-    }
+  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    tapGuardRef.current?.onPointerMove(event.clientX, event.clientY)
   }
 
-  const handleCompactClick = (face: FaceKey, event: ReactMouseEvent<HTMLButtonElement>) => {
-    if (disabled) return
-    const holdTimer = holdTimerRef.current[face]
-    if (holdTimer !== undefined) {
-      window.clearTimeout(holdTimer)
-      delete holdTimerRef.current[face]
-    }
-    if (holdFiredRef.current[face]) {
-      holdFiredRef.current[face] = false
+  const handlePointerCancel = () => {
+    tapGuardRef.current?.onPointerCancel()
+  }
+
+  const handleClick = (token: FaceMoveToken, event: ReactMouseEvent<HTMLButtonElement>) => {
+    const isPointerClick = event.detail > 0
+    if (!tapGuardRef.current?.consumeClick(disabled, Date.now(), isPointerClick)) {
       return
     }
-    if (event.shiftKey) {
-      clearTimers(face)
-      onFaceMove(`${face}'`)
-      return
-    }
-    if (pendingClickRef.current[face] !== undefined) {
-      window.clearTimeout(pendingClickRef.current[face])
-      delete pendingClickRef.current[face]
-      onFaceMove(`${face}2`)
-      return
-    }
-    pendingClickRef.current[face] = window.setTimeout(() => {
-      delete pendingClickRef.current[face]
-      onFaceMove(face)
-    }, DOUBLE_CLICK_MS)
+    onFaceMove(token)
   }
 
   return (
-    <div className="face-pad face-pad-compact">
-      <div className="face-pad-grid face-pad-grid-compact" role="group" aria-label="Nút xoay mặt nhanh">
-        {FACE_KEY_ORDER.map((face) => {
-          const hintKey = keyForFace(keymap, face).toUpperCase()
-          const isExpected =
-            expectedToken === face || expectedToken === `${face}'` || expectedToken === `${face}2`
+    <div className="face-pad face-pad-strip">
+      <div className="face-strip" role="group" aria-label="Nút xoay mặt">
+        {STRIP_MOVE_TOKENS.map((token) => {
+          const face = faceForToken(token)
+          const isPrime = token.endsWith("'")
+          const isExpected = expectedToken === token
+          const direction = isPrime
+            ? 'ngược chiều kim đồng hồ'
+            : 'theo chiều kim đồng hồ'
+          const label = `Xoay mặt ${token} ${FACE_NAMES[face]} ${direction}${isExpected ? ', bước tiếp theo' : ''}`
+          const hintKey = (keymap[token] || DEFAULT_KEYMAP[token]).toUpperCase()
           return (
-            <div key={face} className="face-pad-tile-wrap">
+            <div key={token} className="face-strip-item">
               <button
                 type="button"
-                className={`face-pad-tile face-pad-tile-compact face-${face.toLowerCase()}${isExpected ? ' expected' : ''}`}
+                className={`face-pad-tile face-strip-tile face-${face.toLowerCase()}${isExpected ? ' expected' : ''}${disabled ? ' is-busy' : ''}`}
                 style={{ '--face-color': WCA_COLORS[face] } as CSSProperties}
-                aria-label={`Xoay mặt ${face} ${FACE_NAMES[face]} (1 chạm xoay thuận, 2 chạm 180°, giữ xoay ngược)`}
-                disabled={disabled}
-                onPointerDown={(e) => handleCompactPointerDown(face, e)}
-                onPointerUp={() => handleCompactPointerCancel(face)}
-                onPointerCancel={() => handleCompactPointerCancel(face)}
-                onPointerLeave={() => handleCompactPointerCancel(face)}
-                onClick={(e) => handleCompactClick(face, e)}
+                aria-label={label}
+                aria-disabled={disabled ? 'true' : undefined}
+                aria-current={isExpected ? 'step' : undefined}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerCancel={handlePointerCancel}
+                onClick={(event) => handleClick(token, event)}
               >
                 <span className="face-pad-dot" aria-hidden="true" />
-                <span className="face-pad-token">{face}</span>{' '}
-                <span className="face-pad-name">{FACE_NAMES[face]}</span>
+                <span className="face-strip-label">
+                  <span className="face-pad-token">{token}</span>
+                  <span className="face-pad-dir" aria-hidden="true">
+                    {isPrime ? '↺' : '↻'}
+                  </span>
+                </span>
+                {isExpected ? <span className="face-strip-expected-dot" aria-hidden="true" /> : null}
               </button>
-              {showKeyboardHints ? <kbd aria-hidden="true">{hintKey}</kbd> : null}
+              {showKeyboardHints ? (
+                <kbd className="face-strip-kbd" aria-hidden="true">
+                  {isPrime ? `⇧${hintKey}` : hintKey}
+                </kbd>
+              ) : null}
             </div>
           )
         })}
       </div>
-      <p className="muted face-pad-gesture-hint">
-        1 chạm = xoay thuận · 2 chạm nhanh = 180° (R2) · Giữ = xoay ngược (R&apos;)
-      </p>
+      <span className="sr-only" aria-live="polite">
+        {expectedToken ? `Bước tiếp theo: ${expectedToken}` : ''}
+      </span>
     </div>
   )
 }
@@ -277,9 +293,9 @@ export default function FacePad({
   keymap = DEFAULT_KEYMAP,
   mode = 'full',
 }: FacePadProps) {
-  if (mode === 'compact') {
+  if (mode === 'strip') {
     return (
-      <CompactFacePad
+      <StripFacePad
         onFaceMove={onFaceMove}
         disabled={disabled}
         expectedToken={expectedToken}

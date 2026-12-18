@@ -9,8 +9,10 @@ import type { PlanKind, SolvePlan } from '../solver/multiplan'
 import { deriveScheme, SolveError, validateAndCanonicalize } from '../solver/solve'
 import ControlBar from './ControlBar'
 import CubeNet2D from './CubeNet2D'
+import CubeStage from './CubeStage'
 import CubeViewport from './CubeViewport'
-import FacePad, { moveForKey, type KeyMap } from './FacePad'
+import { moveForKey, type KeyMap } from './FacePad'
+import { useFaceMoveQueue } from '../hooks/useFaceMoveQueue'
 import SolutionsPanel from './SolutionsPanel'
 
 export type FreeSolveView = '3d' | '2d'
@@ -61,7 +63,8 @@ export default function FreeSolvePage({
 
   const [stepIndex, setStepIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [padOpen, setPadOpen] = useState(true)
+  const [manualCancelToast, setManualCancelToast] = useState<string | null>(null)
+  const [queueResetCount, setQueueResetCount] = useState(0)
 
   const activePlanObj = plans[activePlan] ?? null
   const isSolved = stateString === SOLVED_STATE_STRING
@@ -134,13 +137,22 @@ export default function FreeSolvePage({
     [inputMode, reducedMotion, speed, view],
   )
 
+  useEffect(() => {
+    if (!manualCancelToast) return
+    const timer = window.setTimeout(() => setManualCancelToast(null), 3200)
+    return () => window.clearTimeout(timer)
+  }, [manualCancelToast])
+
   const handleFaceMove = useCallback(
     (token: string) => {
-      if (busyRef.current) return
+      if (busyRef.current || solving || isPlaying) return
       setSolveError(null)
       setStatusNotice(null)
-      // Nếu người dùng tự xoay tay khi đang mở lời giải, ẩn lời giải cũ để tính lại sạch sẽ.
-      if (showSolutions) clearSolutions()
+      // Nếu người dùng tự xoay tay khi đang mở lời giải, ẩn lời giải cũ và báo toast 1 dòng.
+      if (showSolutions) {
+        clearSolutions()
+        setManualCancelToast('Đã hủy lời giải vì bạn xoay thủ công.')
+      }
 
       const job = ++jobRef.current
       busyRef.current = true
@@ -153,26 +165,28 @@ export default function FreeSolvePage({
         }
       })
     },
-    [animateSingleMove, clearSolutions, showSolutions],
+    [animateSingleMove, clearSolutions, isPlaying, showSolutions, solving],
   )
 
   const handleRandom = useCallback(() => {
     setSolveError(null)
     setStatusNotice(null)
+    setManualCancelToast(null)
+    setQueueResetCount((count) => count + 1)
     clearSolutions()
     setInputMode('rotate')
     const scramble = generateScramble(20)
     const cube = createSolvedCube().applyMoves(scramble)
     applyImmediateState(cube.getStateString())
-    setPadOpen(true)
   }, [applyImmediateState, clearSolutions])
 
   const handleReset = useCallback(() => {
     setSolveError(null)
     setStatusNotice(null)
+    setManualCancelToast(null)
+    setQueueResetCount((count) => count + 1)
     clearSolutions()
     applyImmediateState(SOLVED_STATE_STRING)
-    setPadOpen(true)
   }, [applyImmediateState, clearSolutions])
 
   const handlePaintChange = useCallback(
@@ -236,7 +250,8 @@ export default function FreeSolvePage({
     setSolving(true)
     setExtendingImpossible(false)
     setProgressText('Đang tính 4 phương án giải…')
-    setPadOpen(false)
+    setManualCancelToast(null)
+    setQueueResetCount((count) => count + 1)
 
     cancelSolveRef.current = client.solve(
       {
@@ -429,6 +444,12 @@ export default function FreeSolvePage({
   )
 
   const is2DShown = view === '2d' || inputMode === 'paint'
+  const enqueueFaceMove = useFaceMoveQueue({
+    busy,
+    enabled: inputMode === 'rotate' && !solving && !isPlaying && !is2DShown,
+    onMove: handleFaceMove,
+    resetKey: `${queueResetCount}:${inputMode}:${view}`,
+  })
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -507,12 +528,23 @@ export default function FreeSolvePage({
         </div>
 
         {!is2DShown ? (
-          <CubeViewport
-            stateString={stateString}
-            speed={speed}
-            reducedMotion={reducedMotion}
-            controllerRef={controllerRef}
-            label="Khối Rubik 3D tự do"
+          <CubeStage
+            sticky
+            viewport={
+              <CubeViewport
+                stateString={stateString}
+                speed={speed}
+                reducedMotion={reducedMotion}
+                controllerRef={controllerRef}
+                label="Khối Rubik 3D tự do"
+              />
+            }
+            onFaceMove={enqueueFaceMove}
+            faceMoveDisabled={solving || isPlaying}
+            showStrip={inputMode === 'rotate'}
+            showKeyboardHints={false}
+            keymap={keymap}
+            onResetView={() => controllerRef.current?.resetView()}
           />
         ) : (
           <CubeNet2D
@@ -523,21 +555,6 @@ export default function FreeSolvePage({
             onFaceMove={handleFaceMove}
             onChangeState={handlePaintChange}
           />
-        )}
-
-        {!is2DShown && (
-          <div className="cube-hint">
-            <span className="cube-hint-chip">
-              <span aria-hidden="true">🖐️</span> Kéo khối để xoay góc nhìn · Bấm Ngẫu nhiên rồi Giải khối
-            </span>
-            <button
-              type="button"
-              className="button cube-hint-reset"
-              onClick={() => controllerRef.current?.resetView()}
-            >
-              ↺ Về góc nhìn ban đầu
-            </button>
-          </div>
         )}
 
         <ControlBar
@@ -552,6 +569,12 @@ export default function FreeSolvePage({
         {isSolved && showSolutions && (
           <p className="solved-banner" role="status">
             <span aria-hidden="true">🎉</span> Đã giải xong khối!
+          </p>
+        )}
+
+        {manualCancelToast && (
+          <p className="free-solve-toast" role="status">
+            {manualCancelToast}
           </p>
         )}
 
@@ -576,27 +599,7 @@ export default function FreeSolvePage({
           >
             {inputMode === 'paint' ? '✨ Áp dụng & Giải' : '✨ Giải khối'}
           </button>
-          {inputMode === 'rotate' && showSolutions && (
-            <button
-              type="button"
-              className="button"
-              aria-expanded={padOpen}
-              onClick={() => setPadOpen((prev) => !prev)}
-            >
-              {padOpen ? 'Ẩn nút xoay' : '🎮 Xoay mặt'}
-            </button>
-          )}
         </div>
-
-        {inputMode === 'rotate' && padOpen && (
-          <FacePad
-            mode="compact"
-            onFaceMove={handleFaceMove}
-            disabled={busy}
-            showKeyboardHints={false}
-            keymap={keymap}
-          />
-        )}
       </div>
 
       {showSolutions ? (
