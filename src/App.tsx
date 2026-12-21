@@ -21,6 +21,7 @@ import {
   type Stage,
 } from '../shared/types'
 import {
+  generateClientId,
   getProgressList,
   getState,
   getStats,
@@ -40,6 +41,7 @@ import ControlBar from './components/ControlBar'
 import CubeStage from './components/CubeStage'
 import CubeViewport from './components/CubeViewport'
 import { useFaceMoveQueue } from './hooks/useFaceMoveQueue'
+import { useMediaQuery } from './hooks/useMediaQuery'
 import {
   DEFAULT_KEYMAP,
   moveForKey,
@@ -49,6 +51,7 @@ import {
 import KeyMapEditor from './components/KeyMapEditor'
 import GlossaryPopover from './components/GlossaryPopover'
 import { LearnSidePanels } from './components/LearnSidePanels'
+import LessonQuiz from './components/LessonQuiz'
 import { StepNotationBar } from './components/StepNotationBar'
 import TimerDisplay from './components/TimerDisplay'
 import FreeSolvePage, { type FreeSolveView } from './pages/FreeSolvePage'
@@ -158,6 +161,9 @@ export default function App() {
   const [customizeOpen, setCustomizeOpen] = useState(false)
   const [learnPanelOpen, setLearnPanelOpen] = useState(false)
   const [mobileHeaderSettingsOpen, setMobileHeaderSettingsOpen] = useState(false)
+  const [selectedAlgorithmId, setSelectedAlgorithmId] = useState<string | null>(null)
+  const [leaveConfirmRoute, setLeaveConfirmRoute] = useState<Route | null>(null)
+  const isMobile = useMediaQuery('(max-width: 768px)')
 
   const [stats, setStats] = useState<Stats | null>(null)
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
@@ -180,7 +186,16 @@ export default function App() {
     () => getStepDemo(currentLesson, lessonStepIndex),
     [currentLesson, lessonStepIndex],
   )
-  const learnMoves = useMemo(() => parseMoves(currentDemo.notation), [currentDemo.notation])
+  const activeAlgorithm = useMemo(() => {
+    if (selectedAlgorithmId && currentLesson.algorithmIds.includes(selectedAlgorithmId)) {
+      const selected = ALGORITHMS_BY_ID.get(selectedAlgorithmId)
+      if (selected) return selected
+    }
+    return currentDemo.algorithm
+  }, [currentDemo.algorithm, currentLesson.algorithmIds, selectedAlgorithmId])
+  const activeNotation = activeAlgorithm?.notation ?? currentDemo.notation
+  const learnMoves = useMemo(() => parseMoves(activeNotation), [activeNotation])
+  const currentStepHint = (currentStep as { readonly hint?: string } | undefined)?.hint ?? null
 
   /** Chỉ bài Làm quen có công tắc nhãn mặt; mặc định bật ở đó, ẩn/tắt ở bài khác & Bấm giờ. */
   const isNotationLesson = route === 'learn' && selectedLessonId === 'basic-1-notation'
@@ -283,6 +298,7 @@ export default function App() {
     setLessonStepIndex(index)
     setMoveIndex(0)
     setHalfTurnPending(null)
+    setSelectedAlgorithmId(null)
     setFreeCube(false)
     setWasScrambled(false)
   }, [])
@@ -524,7 +540,8 @@ export default function App() {
         setIsPlaying(false)
 
         const cube = createSolvedCube()
-        if (currentDemo.setupMoves) cube.applyMoves(currentDemo.setupMoves)
+        const setupMoves = activeAlgorithm?.setupMoves ?? currentDemo.setupMoves
+        if (setupMoves) cube.applyMoves(setupMoves)
         if (clamped > 0) cube.applyMoves(learnMoves.slice(0, clamped))
 
         engineRef.current = cube
@@ -560,7 +577,7 @@ export default function App() {
         })
       }
     },
-    [currentDemo.setupMoves, freeCube, halfTurnPending, learnMoves, moveIndex, runMoves],
+    [activeAlgorithm?.setupMoves, currentDemo.setupMoves, freeCube, halfTurnPending, learnMoves, moveIndex, runMoves],
   )
 
   const advanceMove = useCallback(() => {
@@ -569,11 +586,22 @@ export default function App() {
       return
     }
     const token = learnMoves[moveIndex].token
+    // Bé đã xoay nửa vòng đầu (vd R) rồi mới bấm Tiến/Phát/chip R2:
+    // chỉ chạy nốt nửa còn lại, không chạy lại cả R2 thành 270°.
+    if (token.endsWith('2') && halfTurnPending !== null) {
+      const pendingToken = halfTurnPending
+      setHalfTurnPending(null)
+      void runMoves([pendingToken]).then((ok) => {
+        if (!ok) return
+        setMoveIndex((current) => Math.min(learnMoves.length, current + 1))
+      })
+      return
+    }
     void runMoves([token]).then((ok) => {
       if (!ok) return
       setMoveIndex((current) => Math.min(learnMoves.length, current + 1))
     })
-  }, [learnMoves, moveIndex, runMoves])
+  }, [halfTurnPending, learnMoves, moveIndex, runMoves])
 
   // Play/Pause: tự tiến từng bước cho tới hết công thức.
   useEffect(() => {
@@ -681,13 +709,14 @@ export default function App() {
       setSavingSolve(true)
       setSaveMessage(null)
       try {
-        await postSolve({
+        const result = await postSolve({
           timeMs: current.timeMs,
           status,
           scramble: current.scramble,
           algorithm: current.algorithm,
           clientId: current.clientId,
         })
+        if (!result.ok) throw new Error('Không lưu được lượt giải.')
         // Chỉ xóa đúng lượt vừa lưu; nếu bé đã kịp tạo lượt mới thì giữ nguyên.
         setPendingResult((prev) => (prev?.clientId === current.clientId ? null : prev))
         setSaveMessage(
@@ -698,6 +727,7 @@ export default function App() {
               : 'Đã lưu lượt giải.',
         )
         await refreshStats()
+        if (route === 'timer') prepareTimerScramble()
         return true
       } catch (cause) {
         setSaveMessage(cause instanceof Error ? cause.message : 'Không lưu được lượt giải.')
@@ -707,60 +737,87 @@ export default function App() {
         setSavingSolve(false)
       }
     },
-    [pendingResult, refreshStats],
+    [pendingResult, prepareTimerScramble, refreshStats, route],
   )
 
   const discardPendingResult = useCallback(() => {
     setPendingResult(null)
     setSaveMessage('Đã bỏ lượt — không lưu vào lịch sử.')
-  }, [])
+    if (route === 'timer') prepareTimerScramble()
+  }, [prepareTimerScramble, route])
+
+  const performNavigate = useCallback(
+    (next: Route) => {
+      setIsPlaying(false)
+      setTimerRunning(false)
+      setLeaveConfirmRoute(null)
+      if (next === 'home') {
+        jobRef.current += 1
+        busyRef.current = false
+        setBusy(false)
+        engineRef.current.reset()
+        controllerRef.current?.reset()
+        setStateString(SOLVED_STATE_STRING)
+        setTimerScramble('')
+        setFreeCube(false)
+        setTimerRunning(false)
+        setWasScrambled(false)
+      }
+      if (next === 'learn') {
+        applyLessonStep(currentLesson, lessonStepIndex)
+      }
+      if (next === 'freeplay') {
+        jobRef.current += 1
+        busyRef.current = false
+        setBusy(false)
+        engineRef.current.reset()
+        controllerRef.current?.reset()
+        setStateString(SOLVED_STATE_STRING)
+        setFreeCube(false)
+        setWasScrambled(false)
+      }
+      setRoute(next)
+    },
+    [applyLessonStep, currentLesson, lessonStepIndex],
+  )
 
   const navigate = useCallback(
     (next: Route) => {
       if (busyRef.current || next === route) return
-
-      const proceed = () => {
-        setIsPlaying(false)
-        setTimerRunning(false)
-        if (next === 'home') {
-          jobRef.current += 1
-          busyRef.current = false
-          setBusy(false)
-          engineRef.current.reset()
-          controllerRef.current?.reset()
-          setStateString(SOLVED_STATE_STRING)
-          setTimerScramble('')
-          setFreeCube(false)
-          setTimerRunning(false)
-          setWasScrambled(false)
-        }
-        if (next === 'learn') {
-          applyLessonStep(currentLesson, lessonStepIndex)
-        }
-        if (next === 'freeplay') {
-          jobRef.current += 1
-          busyRef.current = false
-          setBusy(false)
-          engineRef.current.reset()
-          controllerRef.current?.reset()
-          setStateString(SOLVED_STATE_STRING)
-          setFreeCube(false)
-          setWasScrambled(false)
-        }
-        setRoute(next)
-      }
-
-      // Rời trang khi còn kết quả chưa lưu: chỉ đi tiếp khi server đã nhận.
+      if (leaveConfirmRoute !== null) return
+      // Rời trang khi còn kết quả chưa lưu: hỏi rõ Lưu hợp lệ / DNF / Bỏ lượt / Ở lại.
       if (pendingResult) {
-        void saveSolve('ok').then((saved) => {
-          if (saved) proceed()
-        })
-      } else {
-        proceed()
+        setLeaveConfirmRoute(next)
+        return
       }
+      performNavigate(next)
     },
-    [applyLessonStep, currentLesson, lessonStepIndex, pendingResult, route, saveSolve],
+    [leaveConfirmRoute, pendingResult, performNavigate, route],
   )
+
+  const handleLeaveSave = useCallback(
+    async (status: 'ok' | 'dnf') => {
+      const next = leaveConfirmRoute
+      if (!next) return
+      const saved = await saveSolve(status)
+      if (!saved) return
+      setLeaveConfirmRoute(null)
+      performNavigate(next)
+    },
+    [leaveConfirmRoute, performNavigate, saveSolve],
+  )
+
+  const handleLeaveDiscard = useCallback(() => {
+    const next = leaveConfirmRoute
+    if (!next) return
+    discardPendingResult()
+    setLeaveConfirmRoute(null)
+    performNavigate(next)
+  }, [discardPendingResult, leaveConfirmRoute, performNavigate])
+
+  const handleLeaveStay = useCallback(() => {
+    setLeaveConfirmRoute(null)
+  }, [])
 
   const handleTimerStop = useCallback(
     (elapsedMs: number) => {
@@ -775,7 +832,7 @@ export default function App() {
       }
 
       setPendingResult({
-        clientId: crypto.randomUUID(),
+        clientId: generateClientId(),
         timeMs: Math.max(1, Math.round(elapsedMs)),
         scramble: scrambleToSave,
         algorithm: null,
@@ -784,12 +841,14 @@ export default function App() {
     [soundEnabled, timerScramble],
   )
 
-  /** Chặn lượt mới khi lượt trước chưa lưu; sau đó sinh scramble mới và đánh dấu đang bấm giờ. */
+  /** Chặn lượt mới khi lượt trước chưa lưu; giữ nguyên scramble bé đang nhìn. */
   const handleTimerStart = useCallback(() => {
     if (pendingResult) return
-    prepareTimerScramble()
+    if (timerScramble.trim().split(/\s+/).filter(Boolean).length !== 20) {
+      prepareTimerScramble()
+    }
     setTimerRunning(true)
-  }, [pendingResult, prepareTimerScramble])
+  }, [pendingResult, prepareTimerScramble, timerScramble])
 
   const dismissGuide = useCallback(() => {
     setGuideDismissed(true)
@@ -907,6 +966,30 @@ export default function App() {
       void queueStatePut('last_lesson_id', lesson.id)
     },
     [applyLessonStep, currentLesson, queueStatePut],
+  )
+
+  const selectLessonAlgorithm = useCallback(
+    (algorithmId: string) => {
+      if (!currentLesson.algorithmIds.includes(algorithmId)) return
+      const algorithm = ALGORITHMS_BY_ID.get(algorithmId)
+      if (!algorithm) return
+      jobRef.current += 1
+      busyRef.current = false
+      setBusy(false)
+      setIsPlaying(false)
+      const cube = createSolvedCube()
+      if (algorithm.setupMoves) cube.applyMoves(algorithm.setupMoves)
+      engineRef.current = cube
+      const nextState = cube.getStateString()
+      controllerRef.current?.setCubeState(nextState)
+      setStateString(nextState)
+      setSelectedAlgorithmId(algorithmId)
+      setMoveIndex(0)
+      setHalfTurnPending(null)
+      setFreeCube(false)
+      setWasScrambled(false)
+    },
+    [currentLesson.algorithmIds],
   )
 
   const viewport = (
@@ -1256,7 +1339,7 @@ export default function App() {
 
                 {!freeCube && (
                   <AlgorithmScrambleBar
-                    algorithm={currentDemo.notation}
+                    algorithm={activeNotation}
                     activeIndex={moveIndex}
                     onStepClick={seekLearnMove}
                   />
@@ -1344,6 +1427,28 @@ export default function App() {
                 <div className="lesson-detail">
                   <p>{currentLesson.description}</p>
 
+                  <details className="lesson-info-details" open={!isMobile}>
+                    <summary>Mục tiêu &amp; mẹo bài học</summary>
+                    <div className="lesson-info-body">
+                      <div>
+                        <h4>Mục tiêu</h4>
+                        <ul className="lesson-objectives-list">
+                          {currentLesson.objectives.map((objective) => (
+                            <li key={objective}>{objective}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4>Mẹo học</h4>
+                        <ul className="lesson-tips-list">
+                          {currentLesson.tips.map((tip) => (
+                            <li key={tip}>{tip}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </details>
+
                   <div className="lesson-step-tabs" role="group" aria-label="Các phần bài học">
                     {currentLesson.steps.map((step, index) => (
                       <button
@@ -1361,9 +1466,12 @@ export default function App() {
                   <div className="lesson-step-body">
                     <h3>{currentStep.title}</h3>
                     <p>{currentStep.body}</p>
+                    {currentStepHint && (
+                      <p className="lesson-step-hint">💡 Gợi ý: {currentStepHint}</p>
+                    )}
                     {currentStep.tip && <p className="tip-text">💡 {currentStep.tip}</p>}
-                    {currentDemo.algorithm?.fingerTrick && (
-                      <p className="muted">🖐️ {currentDemo.algorithm.fingerTrick}</p>
+                    {activeAlgorithm?.fingerTrick && (
+                      <p className="muted">🖐️ {activeAlgorithm.fingerTrick}</p>
                     )}
                     {currentDemo.algorithm &&
                       (!currentStep.moves ||
@@ -1371,12 +1479,13 @@ export default function App() {
                           currentDemo.algorithm.notation.replace(/\s+/g, ' ')) && (
                         <AlgorithmDemoMedia
                           key={currentDemo.algorithm.id}
-                          algorithmId={currentDemo.algorithm.id}
-                          name={currentDemo.algorithm.name}
-                          notation={currentDemo.algorithm.notation}
+                          algorithmId={activeAlgorithm?.id ?? currentDemo.algorithm.id}
+                          name={activeAlgorithm?.name ?? currentDemo.algorithm.name}
+                          notation={activeNotation}
                           lessonAlgorithms={currentLesson.algorithmIds
                             .map((id) => ALGORITHMS_BY_ID.get(id))
                             .filter((item): item is NonNullable<typeof item> => Boolean(item))}
+                          onSelectAlgorithm={selectLessonAlgorithm}
                         />
                       )}
                     {lessonStepIndex < currentLesson.steps.length - 1 && (
@@ -1390,6 +1499,10 @@ export default function App() {
                         </button>
                       </div>
                     )}
+                  </div>
+
+                  <div className="lesson-quiz-wrap">
+                    <LessonQuiz key={currentLesson.id} quiz={currentLesson.quiz} />
                   </div>
                 </div>
               </div>
@@ -1543,6 +1656,67 @@ export default function App() {
 
         {route === 'history' && <HistoryPage onChanged={refreshStats} />}
       </main>
+
+      {leaveConfirmRoute !== null && pendingResult && (
+        <div className="leave-confirm-backdrop">
+          <div
+            className="leave-confirm-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="leave-confirm-title"
+          >
+            <h2 id="leave-confirm-title">Rời trang khi còn lượt chưa lưu?</h2>
+            <p>
+              Lượt <strong>{formatTimeMs(pendingResult.timeMs)}</strong> chưa được lưu vào lịch
+              sử. Bé chọn cách xử lý trước khi rời trang Bấm giờ.
+            </p>
+            {pendingWarning && (
+              <p className="result-warning" role="status">
+                {pendingWarning}
+              </p>
+            )}
+            {saveMessage && (
+              <p className="save-message" role="status">
+                {saveMessage}
+              </p>
+            )}
+            <div className="button-row leave-confirm-actions">
+              <button
+                type="button"
+                className="button primary"
+                disabled={savingSolve}
+                onClick={() => void handleLeaveSave('ok')}
+              >
+                Lưu hợp lệ
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={savingSolve}
+                onClick={() => void handleLeaveSave('dnf')}
+              >
+                DNF
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={savingSolve}
+                onClick={handleLeaveDiscard}
+              >
+                Bỏ lượt
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={savingSolve}
+                onClick={handleLeaveStay}
+              >
+                Ở lại
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

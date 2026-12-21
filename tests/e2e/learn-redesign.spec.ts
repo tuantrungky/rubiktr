@@ -221,7 +221,7 @@ test('Learn backward seek animates and restores state, Play becomes Replay at en
   // Removed elements in Learn
   await expect(page.locator('.learn-viewport-card .cube-hint')).toHaveCount(0)
   await expect(page.getByText('Xem cách xoay từng trục')).toHaveCount(0)
-  await expect(page.locator('.lesson-quiz')).toHaveCount(0)
+  await expect(page.locator('.lesson-quiz')).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Bước trước', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Bước tiếp', exact: true })).toHaveCount(0)
 
@@ -272,7 +272,7 @@ test('Learn backward seek animates and restores state, Play becomes Replay at en
   await replayBtn.click()
 })
 
-test('Learn mobile 375x812: collapsible panel, hidden AlgoDemoMedia, visible Reset/Random >=44px', async ({
+test('Learn mobile 375x812: collapsible panel, collapsible AlgoDemoMedia, visible Reset/Random >=44px', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
@@ -290,15 +290,17 @@ test('Learn mobile 375x812: collapsible panel, hidden AlgoDemoMedia, visible Res
   await expect(mobileQuick.getByRole('button', { name: /Làm lại từ đầu/ })).toBeVisible()
   await expect(mobileQuick.getByRole('button', { name: /Ngẫu nhiên/ })).toBeVisible()
 
-  // Expand Learn panel and pick a lesson with AlgorithmDemoMedia -> hidden on mobile
+  // Expand Learn panel and pick a lesson with AlgorithmDemoMedia -> collapsible <details> + poster visible on mobile
   await panelToggle.click()
   await expect(panelToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('#learn-panel-body')).toBeVisible()
   await page.locator('.lesson-card').nth(1).click()
   await page.locator('.lesson-step-tab').nth(1).click()
-  const algoMediaCount = await page.locator('.algo-media').count()
-  if (algoMediaCount > 0) {
-    await expect(page.locator('.algo-media')).toBeHidden()
+  const algoMedia = page.locator('details.algo-media')
+  if ((await algoMedia.count()) > 0) {
+    await expect(algoMedia).toBeVisible()
+    await expect(algoMedia.locator('.algo-media-poster')).toBeVisible()
+    await expect(algoMedia).not.toHaveAttribute('open', '')
   }
 })
 

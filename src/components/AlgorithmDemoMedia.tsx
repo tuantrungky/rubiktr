@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 // Asset được Vite xử lý đường dẫn/base giúp; glob để không phải khai 28 dòng import.
 const videosGlob = import.meta.glob('../assets/videos/algo-*.mp4', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -20,6 +21,8 @@ interface Props {
   name: string
   notation: string
   lessonAlgorithms?: readonly LessonAlgoOption[]
+  /** Đổi thuật toán từ dropdown để màn Học đồng bộ khối 3D + ký hiệu + chip. */
+  onSelectAlgorithm?: (algorithmId: string) => void
 }
 
 export default function AlgorithmDemoMedia({
@@ -27,12 +30,15 @@ export default function AlgorithmDemoMedia({
   name,
   notation,
   lessonAlgorithms,
+  onSelectAlgorithm,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const frameRef = useRef<HTMLDivElement | null>(null)
   const [selectedId, setSelectedId] = useState(algorithmId)
   const [slow, setSlow] = useState(false)
   const [armed, setArmed] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const isMobile = useMediaQuery('(max-width: 768px)')
 
   useEffect(() => {
     setSelectedId(algorithmId)
@@ -50,9 +56,11 @@ export default function AlgorithmDemoMedia({
   )
 
   // Chỉ gắn src khi khung media gần viewport (lazy), đổi thuật toán thì reset.
+  // Mobile: video nằm trong <details> đóng mặc định nên chỉ gắn khi bé mở ra.
   useEffect(() => {
     setSlow(false)
     setArmed(false)
+    if (isMobile && !detailsOpen) return
     const el = frameRef.current
     if (!el || !('IntersectionObserver' in window)) {
       setArmed(true)
@@ -69,7 +77,7 @@ export default function AlgorithmDemoMedia({
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [activeAlgo.id])
+  }, [activeAlgo.id, detailsOpen, isMobile])
 
   useEffect(() => {
     const v = videoRef.current
@@ -84,50 +92,98 @@ export default function AlgorithmDemoMedia({
 
   const hasMultiple = Boolean(lessonAlgorithms && lessonAlgorithms.length > 1)
 
+  const selector = hasMultiple && lessonAlgorithms && (
+    <div className="algo-media-selector">
+      <label htmlFor={`algo-video-select-${algorithmId}`}>Chọn video công thức:</label>
+      <select
+        id={`algo-video-select-${algorithmId}`}
+        value={activeAlgo.id}
+        onChange={(event) => {
+          const next = event.target.value
+          setSelectedId(next)
+          onSelectAlgorithm?.(next)
+        }}
+      >
+        {lessonAlgorithms.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.name} ({item.notation})
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+
+  const mediaFrame = (
+    <div className="algo-media-frame" ref={frameRef}>
+      <video
+        key={activeAlgo.id}
+        ref={videoRef}
+        src={armed ? src : undefined}
+        poster={poster}
+        muted
+        loop
+        playsInline
+        controls
+        preload="none"
+        autoPlay={!reducedMotion}
+        aria-label={`Video minh hoạ thuật toán ${activeAlgo.name}: ${activeAlgo.notation}`}
+      />
+    </div>
+  )
+
+  const caption = (
+    <figcaption>
+      Video minh hoạ: {activeAlgo.name} — {activeAlgo.notation}
+    </figcaption>
+  )
+
+  const slowButton = (
+    <button
+      type="button"
+      className="button algo-media-slow"
+      aria-pressed={slow}
+      onClick={() => setSlow((s) => !s)}
+    >
+      {slow ? 'Tắt xem chậm' : 'Xem chậm 0,25×'}
+    </button>
+  )
+
+  if (isMobile) {
+    return (
+      <details
+        className="algo-media algo-media-collapsible"
+        onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+      >
+        <summary className="algo-media-summary">
+          {poster && (
+            <img
+              className="algo-media-poster"
+              src={poster}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <span>Xem video minh hoạ: {activeAlgo.name}</span>
+        </summary>
+        {detailsOpen && (
+          <div className="algo-media-body">
+            {selector}
+            {mediaFrame}
+            {caption}
+            {slowButton}
+          </div>
+        )}
+      </details>
+    )
+  }
+
   return (
     <figure className="algo-media">
-      {hasMultiple && lessonAlgorithms && (
-        <div className="algo-media-selector">
-          <label htmlFor={`algo-video-select-${algorithmId}`}>Chọn video công thức:</label>
-          <select
-            id={`algo-video-select-${algorithmId}`}
-            value={activeAlgo.id}
-            onChange={(event) => setSelectedId(event.target.value)}
-          >
-            {lessonAlgorithms.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name} ({item.notation})
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-      <div className="algo-media-frame" ref={frameRef}>
-        <video
-          key={activeAlgo.id}
-          ref={videoRef}
-          src={armed ? src : undefined}
-          poster={armed ? poster : undefined}
-          muted
-          loop
-          playsInline
-          controls
-          preload="none"
-          autoPlay={!reducedMotion}
-          aria-label={`Video minh hoạ thuật toán ${activeAlgo.name}: ${activeAlgo.notation}`}
-        />
-      </div>
-      <figcaption>
-        Video minh hoạ: {activeAlgo.name} — {activeAlgo.notation}
-      </figcaption>
-      <button
-        type="button"
-        className="button algo-media-slow"
-        aria-pressed={slow}
-        onClick={() => setSlow((s) => !s)}
-      >
-        {slow ? 'Tắt xem chậm' : 'Xem chậm 0,25×'}
-      </button>
+      {selector}
+      {mediaFrame}
+      {caption}
+      {slowButton}
     </figure>
   )
 }

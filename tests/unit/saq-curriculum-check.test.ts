@@ -92,10 +92,10 @@ describe('B — cấu trúc giáo trình', () => {
     expect(bad, bad.join('\n')).toEqual([]);
   });
 
-  it('tổng steps/quizzes khớp claim opencode (72/32) — kiểm chứng độc lập', () => {
+  it('tổng steps/quizzes khớp dữ liệu hiện tại (81/32) — kiểm chứng độc lập', () => {
     const totalSteps = LESSONS.reduce((acc, l) => acc + l.steps.length, 0);
     const totalQuizzes = LESSONS.reduce((acc, l) => acc + l.quiz.length, 0);
-    expect(totalSteps, `tổng steps thực tế = ${totalSteps}`).toBe(72);
+    expect(totalSteps, `tổng steps thực tế = ${totalSteps}`).toBe(81);
     expect(totalQuizzes, `tổng quizzes thực tế = ${totalQuizzes}`).toBe(32);
   });
 

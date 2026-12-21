@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { SOLVED_STATE_STRING } from '../../shared/cubeEngine'
 import { WCA_COLORS } from '../cube3d/constants'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 export type NetFace = 'U' | 'R' | 'F' | 'D' | 'L' | 'B'
 type PaletteColor = keyof typeof WCA_COLORS
@@ -50,6 +51,7 @@ const COLOR_NAMES: Record<PaletteColor, string> = {
 }
 
 const PALETTE_ORDER: readonly PaletteColor[] = ['U', 'D', 'L', 'R', 'F', 'B']
+const MOBILE_FACE_ORDER: readonly NetFace[] = ['U', 'D', 'L', 'R', 'F', 'B']
 const EMPTY = '.'
 const DOUBLE_CLICK_MS = 280
 const HOLD_PRIME_MS = 350
@@ -97,6 +99,8 @@ export default function CubeNet2D({
 }: CubeNet2DProps) {
   const [selectedTool, setSelectedTool] = useState<PaletteColor | 'erase'>('U')
   const [paintMessage, setPaintMessage] = useState<string | null>(null)
+  const [mobileFace, setMobileFace] = useState<NetFace>('U')
+  const isMobile = useMediaQuery('(max-width: 640px)')
 
   const pendingClickRef = useRef<Partial<Record<NetFace, number>>>({})
   const holdTimerRef = useRef<Partial<Record<NetFace, number>>>({})
@@ -124,6 +128,9 @@ export default function CubeNet2D({
   }, [stickers])
 
   const activeFace = activeMove ? (activeMove.charAt(0).toUpperCase() as NetFace) : null
+  useEffect(() => {
+    if (isMobile && activeFace) setMobileFace(activeFace)
+  }, [activeFace, isMobile])
   const activeBadge = activeMove
     ? activeMove.endsWith("'")
       ? '↺'
@@ -220,6 +227,77 @@ export default function CubeNet2D({
     }, DOUBLE_CLICK_MS)
   }
 
+  const renderStickerButtons = (face: NetFace) => {
+    const base = FACE_BASE_INDEX[face]
+    return Array.from({ length: 9 }, (_, cell) => {
+      const index = base + cell
+      const color = stickers[index]
+      const r = Math.floor(cell / 3) + 1
+      const c = (cell % 3) + 1
+      const isCenter = cell === 4
+      const colorLabel = color ? COLOR_NAMES[color] : 'chưa tô'
+      const ariaLabel =
+        mode === 'paint'
+          ? `Mặt ${face} ${FACE_LABELS[face]}, hàng ${r} cột ${c}${isCenter ? ' (tâm)' : ''}: ${colorLabel}`
+          : `Xoay mặt ${face} ${FACE_LABELS[face]} (ô ${r}-${c}, màu ${colorLabel})`
+      return (
+        <button
+          key={index}
+          type="button"
+          className={`cube-net-sticker${isCenter ? ' center' : ''}${color ? '' : ' empty'}`}
+          data-sticker-index={index}
+          data-color={color ?? EMPTY}
+          style={
+            color
+              ? ({ '--sticker-color': WCA_COLORS[color] } as CSSProperties)
+              : undefined
+          }
+          aria-label={ariaLabel}
+          disabled={disabled}
+          onPointerDown={(e) => handleFacePointerDown(face, e)}
+          onPointerUp={() => cancelHold(face)}
+          onPointerCancel={() => cancelHold(face)}
+          onPointerLeave={() => cancelHold(face)}
+          onClick={(e) => {
+            if (mode === 'paint') {
+              paintSticker(index)
+            } else {
+              handleRotateClick(face, e)
+            }
+          }}
+        />
+      )
+    })
+  }
+
+  const renderFaceHead = (face: NetFace) => (
+    <div className="cube-net-face-head">
+      <span>
+        {face} · {FACE_LABELS[face]}
+      </span>
+      {activeFace === face && activeBadge && (
+        <span className="cube-net-move-badge" aria-hidden="true">
+          {activeMove} {activeBadge}
+        </span>
+      )}
+    </div>
+  )
+
+  const renderFace = (face: NetFace, extraClass = '', style?: CSSProperties) => {
+    const isAnimating = activeFace === face
+    return (
+      <div
+        key={face}
+        className={`cube-net-face cube-net-face-${face.toLowerCase()}${isAnimating ? ' active-face' : ''}${extraClass}`}
+        style={style}
+        data-face={face}
+      >
+        {showFaceLabels && renderFaceHead(face)}
+        <div className="cube-net-face-cells">{renderStickerButtons(face)}</div>
+      </div>
+    )
+  }
+
   return (
     <div className="cube-net-2d-wrap">
       {mode === 'paint' && (
@@ -287,79 +365,82 @@ export default function CubeNet2D({
         </div>
       )}
 
-      <div
-        className="cube-net-2d-grid"
-        role="group"
-        aria-label={mode === 'paint' ? 'Lưới 2D 54 ô tô màu' : 'Lưới 2D 6 mặt khối Rubik'}
-        data-cube-state={stateString}
-      >
-        {FACE_GRID_PLACEMENT.map(({ face, row, col }) => {
-          const base = FACE_BASE_INDEX[face]
-          const isAnimating = activeFace === face
-          return (
-            <div
-              key={face}
-              className={`cube-net-face cube-net-face-${face.toLowerCase()}${isAnimating ? ' active-face' : ''}`}
-              style={{ gridRow: row, gridColumn: col }}
-              data-face={face}
-            >
-              {showFaceLabels && (
-                <div className="cube-net-face-head">
-                  <span>
-                    {face} · {FACE_LABELS[face]}
-                  </span>
-                  {isAnimating && activeBadge && (
-                    <span className="cube-net-move-badge" aria-hidden="true">
-                      {activeMove} {activeBadge}
-                    </span>
-                  )}
-                </div>
-              )}
-              <div className="cube-net-face-cells">
-                {Array.from({ length: 9 }, (_, cell) => {
-                  const index = base + cell
-                  const color = stickers[index]
-                  const r = Math.floor(cell / 3) + 1
-                  const c = (cell % 3) + 1
-                  const isCenter = cell === 4
-                  const colorLabel = color ? COLOR_NAMES[color] : 'chưa tô'
-                  const ariaLabel =
-                    mode === 'paint'
-                      ? `Mặt ${face} ${FACE_LABELS[face]}, hàng ${r} cột ${c}${isCenter ? ' (tâm)' : ''}: ${colorLabel}`
-                      : `Xoay mặt ${face} ${FACE_LABELS[face]} (ô ${r}-${c}, màu ${colorLabel})`
-                  return (
-                    <button
-                      key={index}
-                      type="button"
-                      className={`cube-net-sticker${isCenter ? ' center' : ''}${color ? '' : ' empty'}`}
-                      data-sticker-index={index}
-                      data-color={color ?? EMPTY}
-                      style={
-                        color
-                          ? ({ '--sticker-color': WCA_COLORS[color] } as CSSProperties)
-                          : undefined
-                      }
-                      aria-label={ariaLabel}
-                      disabled={disabled}
-                      onPointerDown={(e) => handleFacePointerDown(face, e)}
-                      onPointerUp={() => cancelHold(face)}
-                      onPointerCancel={() => cancelHold(face)}
-                      onPointerLeave={() => cancelHold(face)}
-                      onClick={(e) => {
-                        if (mode === 'paint') {
-                          paintSticker(index)
-                        } else {
-                          handleRotateClick(face, e)
+      {isMobile ? (
+        <div className="cube-net-mobile" data-cube-state={stateString}>
+          <div className="cube-net-mobile-preview" aria-hidden="true">
+            {FACE_GRID_PLACEMENT.map(({ face, row, col }) => {
+              const base = FACE_BASE_INDEX[face]
+              return (
+                <div
+                  key={face}
+                  className={`cube-net-preview-face${face === mobileFace ? ' active' : ''}`}
+                  style={{ gridRow: row, gridColumn: col }}
+                >
+                  {Array.from({ length: 9 }, (_, cell) => {
+                    const color = stickers[base + cell]
+                    return (
+                      <span
+                        key={cell}
+                        className="cube-net-preview-cell"
+                        style={
+                          color
+                            ? ({ '--preview-color': WCA_COLORS[color] } as CSSProperties)
+                            : undefined
                         }
-                      }}
-                    />
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })}
-      </div>
+                      />
+                    )
+                  })}
+                </div>
+              )
+            })}
+          </div>
+
+          <div
+            className="cube-net-mobile-tabs"
+            role="tablist"
+            aria-label="Chọn mặt khối để xem lớn"
+          >
+            {MOBILE_FACE_ORDER.map((face) => {
+              const active = face === mobileFace
+              return (
+                <button
+                  key={face}
+                  type="button"
+                  role="tab"
+                  id={`cube-net-mobile-tab-${face}`}
+                  aria-selected={active}
+                  aria-controls={`cube-net-mobile-panel-${face}`}
+                  className={`cube-net-mobile-tab${active ? ' active' : ''}`}
+                  disabled={disabled}
+                  onClick={() => setMobileFace(face)}
+                >
+                  {face} · {FACE_LABELS[face]}
+                </button>
+              )
+            })}
+          </div>
+
+          <div
+            role="tabpanel"
+            id={`cube-net-mobile-panel-${mobileFace}`}
+            aria-labelledby={`cube-net-mobile-tab-${mobileFace}`}
+            className="cube-net-mobile-panel"
+          >
+            {renderFace(mobileFace, ' cube-net-mobile-face')}
+          </div>
+        </div>
+      ) : (
+        <div
+          className="cube-net-2d-grid"
+          role="group"
+          aria-label={mode === 'paint' ? 'Lưới 2D 54 ô tô màu' : 'Lưới 2D 6 mặt khối Rubik'}
+          data-cube-state={stateString}
+        >
+          {FACE_GRID_PLACEMENT.map(({ face, row, col }) =>
+            renderFace(face, '', { gridRow: row, gridColumn: col }),
+          )}
+        </div>
+      )}
 
       <p className="muted cube-net-hint">
         {mode === 'paint'

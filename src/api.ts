@@ -70,11 +70,47 @@ type SolvesStore = {
   lastId: number
 }
 
+type PbSummary = {
+  totalSolves: number
+  validSolves: number
+  bestMs: number | null
+  bestAo5Ms?: number | null
+  bestAo12Ms?: number | null
+}
+
 // Keys
 const PREFIX = 'rubik-trainer-'
 const STATE_KEY = `${PREFIX}state`
 const SOLVES_KEY = `${PREFIX}solves`
+const PB_KEY = `${PREFIX}pb`
 const PROGRESS_LIST_KEY = `${PREFIX}progressList`
+const SOLVES_CAP = 2000
+
+/** Sinh clientId chịu được LAN HTTP nơi crypto.randomUUID không tồn tại. */
+export function generateClientId(): string {
+  const cryptoObj = globalThis.crypto as Crypto | undefined
+  try {
+    if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
+      const id = cryptoObj.randomUUID()
+      if (typeof id === 'string' && id.length > 0) return id
+    }
+  } catch {
+    // thử fallback bên dưới
+  }
+  try {
+    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+      const bytes = new Uint8Array(16)
+      cryptoObj.getRandomValues(bytes)
+      bytes[6] = (bytes[6] & 0x0f) | 0x40
+      bytes[8] = (bytes[8] & 0x3f) | 0x80
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+    }
+  } catch {
+    // thử fallback bên dưới
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
+}
 
 /** Mọi truy cập localStorage đi qua các helper này để key luôn có prefix. */
 function readRaw(key: string): string | null {
@@ -121,6 +157,66 @@ function effectiveMsFor(timeMs: number, status: SolveStatus): number | null {
 
 function readSolves(): SolvesStore {
   return readJson<SolvesStore>(SOLVES_KEY, { items: [], total: 0, lastId: 0 })
+}
+
+function isValidSolveRecord(value: unknown): value is Solve {
+  if (!value || typeof value !== 'object') return false
+  const rec = value as Partial<Solve>
+  return (
+    typeof rec.timeMs === 'number' &&
+    Number.isFinite(rec.timeMs) &&
+    rec.timeMs > 0 &&
+    (rec.status === 'ok' || rec.status === 'plus2' || rec.status === 'dnf')
+  )
+}
+
+function readPbSummary(): PbSummary | null {
+  const raw = readRaw(PB_KEY)
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as Partial<PbSummary> | null
+    if (!parsed || typeof parsed !== 'object') return null
+    return {
+      totalSolves: Number.isFinite(parsed.totalSolves) ? Number(parsed.totalSolves) : 0,
+      validSolves: Number.isFinite(parsed.validSolves) ? Number(parsed.validSolves) : 0,
+      bestMs: parsed.bestMs ?? null,
+      bestAo5Ms: parsed.bestAo5Ms ?? null,
+      bestAo12Ms: parsed.bestAo12Ms ?? null,
+    }
+  } catch {
+    return null
+  }
+}
+
+function minNullable(a: number | null | undefined, b: number | null | undefined): number | null {
+  if (a == null) return b ?? null
+  if (b == null) return a
+  return Math.min(a, b)
+}
+
+function mergePbSummary(a: PbSummary | null, b: PbSummary): PbSummary {
+  return {
+    totalSolves: (a?.totalSolves ?? 0) + b.totalSolves,
+    validSolves: (a?.validSolves ?? 0) + b.validSolves,
+    bestMs: minNullable(a?.bestMs, b.bestMs),
+    bestAo5Ms: minNullable(a?.bestAo5Ms, b.bestAo5Ms),
+    bestAo12Ms: minNullable(a?.bestAo12Ms, b.bestAo12Ms),
+  }
+}
+
+function summaryFromSolves(solves: readonly Solve[]): PbSummary {
+  const valid = solves.filter(isValidSolveRecord)
+  const records = [...valid]
+    .reverse()
+    .map((solve) => ({ timeMs: solve.timeMs, penalty: penaltyFor(solve.status) }))
+  const summary = computeStats(records)
+  return {
+    totalSolves: summary.totalSolves,
+    validSolves: summary.validSolves,
+    bestMs: summary.bestMs,
+    bestAo5Ms: summary.bestAo5Ms,
+    bestAo12Ms: summary.bestAo12Ms,
+  }
 }
 
 function emptyStats(): Stats {
@@ -170,30 +266,43 @@ export const getProfile = async (): Promise<{ name: string; emoji: string }> => 
 export const getStats = async (): Promise<Stats> => {
   try {
     const store = readSolves()
+    const items = Array.isArray(store.items) ? store.items : []
+    const validItems = items.filter(isValidSolveRecord)
     // shared/stats.ts yêu cầu thứ tự cũ → mới; localStorage lưu mới → cũ.
-    const records = [...store.items]
+    const records = [...validItems]
       .reverse()
       .map((solve) => ({ timeMs: solve.timeMs, penalty: penaltyFor(solve.status) }))
     const summary = computeStats(records)
-    return {
+    const archive = readPbSummary()
+    const merged = mergePbSummary(archive, {
       totalSolves: summary.totalSolves,
       validSolves: summary.validSolves,
       bestMs: summary.bestMs,
+      bestAo5Ms: summary.bestAo5Ms,
+      bestAo12Ms: summary.bestAo12Ms,
+    })
+    const bestMs = merged.bestMs
+    const bestAo5Ms = merged.bestAo5Ms ?? null
+    const bestAo12Ms = merged.bestAo12Ms ?? null
+    return {
+      totalSolves: merged.totalSolves,
+      validSolves: merged.validSolves,
+      bestMs,
       meanMs: summary.meanMs,
       currentAo5Ms: summary.currentAo5Ms,
       currentAo5IsDnf: summary.currentAo5IsDnf ?? false,
       currentAo12Ms: summary.currentAo12Ms,
       currentAo12IsDnf: summary.currentAo12IsDnf ?? false,
-      bestAo5Ms: summary.bestAo5Ms,
-      bestAo12Ms: summary.bestAo12Ms,
-      best: summary.bestMs,
+      bestAo5Ms,
+      bestAo12Ms,
+      best: bestMs,
       mean: summary.meanMs,
       ao5: summary.currentAo5Ms,
       ao12: summary.currentAo12Ms,
-      bestAo5: summary.bestAo5Ms,
-      bestAo12: summary.bestAo12Ms,
-      count: summary.totalSolves,
-      validCount: summary.validSolves,
+      bestAo5: bestAo5Ms,
+      bestAo12: bestAo12Ms,
+      count: merged.totalSolves,
+      validCount: merged.validSolves,
     }
   } catch {
     return emptyStats()
@@ -256,37 +365,52 @@ export const putProgress = async (input: {
           completed: false,
           updatedAt: null,
         }
+    const listRaw = readRaw(PROGRESS_LIST_KEY)
+    const list = listRaw ? (JSON.parse(listRaw) as ProgressList) : { items: [], total: 0 }
+    if (!Array.isArray(list.items)) list.items = []
+    const existingItem = list.items.find((item) => item.lessonId === input.lessonId)
+
+    const stepIndex = Math.max(
+      existing.stepIndex ?? 0,
+      existingItem?.stepIndex ?? 0,
+      input.stepIndex,
+    )
+    const completed = Boolean(existing.completed || existingItem?.completed || input.completed)
+    const updatedAt = new Date().toISOString()
     const updated: Progress = {
       ...existing,
-      stepIndex: input.stepIndex,
-      completed: input.completed,
-      updatedAt: new Date().toISOString(),
+      profileId: existing.profileId ?? 1,
+      lessonId: input.lessonId,
+      stepIndex,
+      completed,
+      updatedAt,
     }
     writeRaw(`${PREFIX}progress_${input.lessonId}`, JSON.stringify(updated))
 
-    // Cập nhật list tổng
-    const listRaw = readRaw(PROGRESS_LIST_KEY)
-    const list = listRaw ? (JSON.parse(listRaw) as ProgressList) : { items: [], total: 0 }
-    const existingItem = list.items.find((item) => item.lessonId === input.lessonId)
+    // Cập nhật list tổng với cùng giá trị đã merge.
     if (existingItem) {
-      existingItem.stepIndex = input.stepIndex
-      existingItem.completed = input.completed
-      existingItem.updatedAt = new Date().toISOString()
+      existingItem.stepIndex = stepIndex
+      existingItem.completed = completed
+      existingItem.updatedAt = updatedAt
     } else {
       list.items.push({
         profileId: 1,
         lessonId: input.lessonId,
-        stepIndex: input.stepIndex,
-        completed: input.completed,
-        updatedAt: new Date().toISOString(),
+        stepIndex,
+        completed,
+        updatedAt,
       })
     }
     list.total = list.items.length
     writeRaw(PROGRESS_LIST_KEY, JSON.stringify(list))
 
-    return input
+    return { lessonId: input.lessonId, stepIndex, completed }
   } catch {
-    return input
+    return {
+      lessonId: input.lessonId,
+      stepIndex: input.stepIndex,
+      completed: input.completed,
+    }
   }
 }
 
@@ -324,9 +448,11 @@ export const getSolves = async (
   offset = 0,
 ): Promise<{ items: Solve[]; total: number }> => {
   const store = readSolves()
+  const items = Array.isArray(store.items) ? store.items : []
+  const archived = readPbSummary()?.totalSolves ?? 0
   return {
-    items: store.items.slice(offset, offset + limit),
-    total: store.items.length,
+    items: items.slice(offset, offset + limit),
+    total: items.length + archived,
   }
 }
 
@@ -338,10 +464,23 @@ export const postSolve = async (input: {
   clientId?: string
 }): Promise<{ ok: boolean; solveId?: number }> => {
   try {
+    if (typeof input.timeMs !== 'number' || !Number.isFinite(input.timeMs) || input.timeMs <= 0) {
+      return { ok: false }
+    }
+    if (
+      input.status !== undefined &&
+      input.status !== 'ok' &&
+      input.status !== 'plus2' &&
+      input.status !== 'dnf'
+    ) {
+      return { ok: false }
+    }
     const store = readSolves()
+    const items = Array.isArray(store.items) ? store.items : []
+    store.items = items
     // Giữ idempotency như server cũ: cùng clientId không tạo bản ghi trùng.
-    const clientId = input.clientId ?? crypto.randomUUID()
-    const existing = store.items.find((solve) => solve.clientId === clientId)
+    const clientId = input.clientId ?? generateClientId()
+    const existing = items.find((solve) => solve.clientId === clientId)
     if (existing) return { ok: true, solveId: existing.id }
 
     const status = input.status ?? 'ok'
@@ -355,7 +494,16 @@ export const postSolve = async (input: {
       createdAt: new Date().toISOString(),
       effectiveMs: effectiveMsFor(input.timeMs, status),
     }
-    const updatedItems = [newSolve, ...store.items].slice(0, 200) // keep last 200
+    const allItems = [newSolve, ...items]
+    const updatedItems = allItems.slice(0, SOLVES_CAP)
+    const trimmed = allItems.slice(SOLVES_CAP)
+
+    if (trimmed.length > 0) {
+      const previous = readPbSummary()
+      const nextSummary = mergePbSummary(previous, summaryFromSolves(trimmed))
+      if (!writeJson(PB_KEY, nextSummary)) return { ok: false }
+    }
+
     const ok = writeJson(SOLVES_KEY, {
       items: updatedItems,
       total: updatedItems.length,

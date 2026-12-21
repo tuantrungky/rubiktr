@@ -1268,10 +1268,6 @@
     padding: 0.4rem 0 0.5rem;
   }
 
-  .algo-media {
-    display: none;
-  }
-
   .learn-panel-toggle {
     display: flex;
     align-items: center;
@@ -2383,7 +2379,6 @@
 .algo-media-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .algo-media figcaption { margin-top: 0.4rem; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.35; overflow-wrap: anywhere; }
 .algo-media-slow { margin-top: 0.5rem; }
-@media (max-width: 768px) { .algo-media { display: none; } }
 @media (max-width: 640px) { .learn-panel { min-width: 0; } }
 
 /* Chọn giao diện: nhóm radio 3 nút, ≥44px cho bé/chuột. */
@@ -3020,4 +3015,282 @@
   .learn-mobile-goal {
     display: none;
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* P0/P1 audit fixes — mobile video, lesson info/quiz, cube net zoom, confirm */
+/* -------------------------------------------------------------------------- */
+
+.lesson-info-details {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+}
+
+.lesson-info-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lesson-info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.lesson-info-body h4 {
+  margin: 0 0 0.25rem;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.lesson-objectives-list,
+.lesson-tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.15rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lesson-step-body .lesson-step-hint {
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--primary-color) 12%, var(--bg-color));
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.lesson-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lesson-quiz-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+}
+
+.lesson-quiz-item p {
+  line-height: 1.4;
+}
+
+.lesson-quiz-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.3rem;
+}
+
+.lesson-quiz-option .button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.45rem 0.75rem;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+}
+
+.lesson-quiz-mark {
+  padding-left: 0.25rem;
+  font-weight: 800;
+}
+
+/* Mobile: video minh hoạ thu gọn bằng <details>, poster hiện sẵn, video gắn khi mở. */
+.algo-media-collapsible {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  padding: 0.35rem 0.6rem;
+}
+
+.algo-media-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.algo-media-poster {
+  flex: none;
+  width: 72px;
+  max-height: 44px;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: #000;
+}
+
+.algo-media-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.35rem 0 0.5rem;
+}
+
+/* CubeNet2D mobile: xem trước 4×3 nhỏ + tab 6 mặt + một mặt zoom 3×3. */
+.cube-net-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.cube-net-mobile-preview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  gap: 2px;
+  width: 100%;
+  max-width: 190px;
+  margin: 0 auto;
+}
+
+.cube-net-preview-face {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background: var(--bg-color);
+}
+
+.cube-net-preview-face.active {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 1px var(--primary-color);
+}
+
+.cube-net-preview-cell {
+  aspect-ratio: 1;
+  border-radius: 1px;
+  background: var(--preview-color, var(--surface-secondary));
+}
+
+.cube-net-mobile-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.cube-net-mobile-tab {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.3rem 0.35rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cube-net-mobile-tab.active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: var(--on-primary);
+}
+
+.cube-net-mobile-tab:disabled {
+  opacity: 0.5;
+}
+
+.cube-net-mobile-panel {
+  width: 100%;
+  max-width: 100%;
+}
+
+.cube-net-mobile-face {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 0.5rem;
+  gap: 0.5rem;
+}
+
+.cube-net-mobile-face .cube-net-face-head {
+  font-size: 0.95rem;
+}
+
+.cube-net-mobile-face .cube-net-face-cells {
+  gap: 6px;
+}
+
+.cube-net-mobile-face .cube-net-sticker {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+/* Hộp thoại xác nhận rời Bấm giờ khi còn kết quả chưa lưu. */
+.leave-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, #000000 58%, transparent);
+}
+
+.leave-confirm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(100%, 440px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-color);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.leave-confirm-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.leave-confirm-card p {
+  line-height: 1.4;
+}
+
+.leave-confirm-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.leave-confirm-actions .button {
+  width: 100%;
 }

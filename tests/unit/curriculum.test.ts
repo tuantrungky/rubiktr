@@ -185,8 +185,8 @@ describe('resolveResumeStepIndex', () => {
     ['inter-5-common-mistakes', [0, 1, 1]],
     ['adv-1-cfop-overview', [0, 0, 2]],
     ['adv-2-cross-bottom', [0, 1, 2]],
-    ['adv-3-oll-2look', [0, 1, 2, 3]],
-    ['adv-4-pll-2look', [0, 1, 2, 3]],
+    ['adv-3-oll-2look', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
+    ['adv-4-pll-2look', [0, 1, 2, 3, 4, 5, 6]],
   ];
 
   it('maps every saved index of all 16 lessons per §3.2 table', () => {

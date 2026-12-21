@@ -118,7 +118,7 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
           <p className="eyebrow">Lịch sử</p>
           <h2>Các lượt giải của bạn</h2>
           <p className="muted">
-            {total > 0 ? `${total} lượt đã lưu trên server.` : 'Chưa có lượt giải nào.'}
+            {total > 0 ? `${total} lượt đã lưu trên trình duyệt này.` : 'Chưa có lượt giải nào.'}
           </p>
         </div>
         <button type="button" className="button" onClick={() => void load()} disabled={loading || busyId !== null}>
@@ -163,7 +163,9 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
                 return (
                   <tr key={solve.id}>
                     <td className="history-time" data-label="Thời gian">
-                      {formatTimeMs(solve.effectiveMs ?? 0)}
+                      {solve.status === 'dnf' || solve.effectiveMs === null
+                        ? 'DNF'
+                        : formatTimeMs(solve.effectiveMs)}
                     </td>
                     <td data-label="Trạng thái">
                       <span className={`status-pill status-${solve.status}`}>
