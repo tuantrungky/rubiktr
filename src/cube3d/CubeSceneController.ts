@@ -45,6 +45,8 @@ export interface CubeSceneControllerOptions {
   reducedMotion?: boolean
   /** Hiện chữ U/D/L/R/F/B trên 6 viên tâm */
   showFaceLabels?: boolean
+  /** Khóa xoay/zoom camera bằng tay */
+  rotateLocked?: boolean
 }
 
 export interface CubeSceneController {
@@ -60,6 +62,13 @@ export interface CubeSceneController {
   setReducedMotion: (value: boolean) => void
   /** Bật/tắt nhãn chữ trên 6 viên tâm. */
   setFaceLabels: (value: boolean) => void
+  /** Khóa/mở khóa xoay & zoom camera bằng cử chỉ tay. */
+  setRotateLocked: (locked: boolean) => void
+  isRotateLocked: () => boolean
+  zoomIn: (factor?: number) => void
+  zoomOut: (factor?: number) => void
+  getCameraDistance: () => number
+  setCameraDistance: (distance: number) => void
   resetView: () => void
   isBusy: () => boolean
   dispose: () => void
@@ -68,6 +77,9 @@ export interface CubeSceneController {
   readonly camera: THREE.PerspectiveCamera
   readonly controls: OrbitControls
 }
+
+const MIN_CAMERA_DISTANCE = 4.5
+const MAX_CAMERA_DISTANCE = 12
 
 interface FacePlacement {
   readonly face: Face
@@ -140,6 +152,8 @@ function createFallbackControls(camera: THREE.PerspectiveCamera): OrbitControls 
     enableDamping: false,
     dampingFactor: 0,
     enablePan: false,
+    enableRotate: false,
+    enableZoom: false,
     minDistance: 0,
     maxDistance: 0,
     minPolarAngle: 0,
@@ -163,11 +177,13 @@ export function createCubeSceneController(
     speed: initialSpeed = 1,
     reducedMotion: initialReducedMotion = false,
     showFaceLabels: initialShowFaceLabels = false,
+    rotateLocked: initialRotateLocked = false,
   } = options
 
   let speed: Speed = initialSpeed
   let reducedMotion = initialReducedMotion
   let showFaceLabels = initialShowFaceLabels
+  let rotateLocked = initialRotateLocked
   let disposed = false
 
   /* ------------------------------------------------------------------------ */
@@ -192,10 +208,12 @@ export function createCubeSceneController(
     controls.enableDamping = true
     controls.dampingFactor = 0.08
     controls.enablePan = false
-    controls.minDistance = 4.5
-    controls.maxDistance = 12
+    controls.minDistance = MIN_CAMERA_DISTANCE
+    controls.maxDistance = MAX_CAMERA_DISTANCE
     controls.minPolarAngle = 0.15
     controls.maxPolarAngle = Math.PI - 0.15
+    controls.enableRotate = !rotateLocked
+    controls.enableZoom = !rotateLocked
     controls.target.set(0, 0, 0)
     controls.update()
   } catch (cause) {
@@ -275,6 +293,9 @@ export function createCubeSceneController(
       context.beginPath()
       context.arc(size / 2, size / 2, size * 0.42, 0, Math.PI * 2)
       context.fill()
+      context.strokeStyle = 'rgba(255, 255, 255, 0.85)'
+      context.lineWidth = 4
+      context.stroke()
       context.fillStyle = '#ffffff'
       context.font = `bold ${Math.round(size * 0.56)}px system-ui, -apple-system, sans-serif`
       context.textAlign = 'center'
@@ -635,6 +656,35 @@ export function createCubeSceneController(
     for (const label of faceLabelMeshes) label.visible = value
   }
 
+  const setRotateLocked = (locked: boolean): void => {
+    rotateLocked = locked
+    controls.enableRotate = !locked
+    controls.enableZoom = !locked
+  }
+
+  const isRotateLocked = (): boolean => rotateLocked
+
+  const getCameraDistance = (): number => camera.position.distanceTo(controls.target)
+
+  const setCameraDistance = (distance: number): void => {
+    const clamped = Math.min(MAX_CAMERA_DISTANCE, Math.max(MIN_CAMERA_DISTANCE, distance))
+    const offset = camera.position.clone().sub(controls.target)
+    if (offset.lengthSq() < 1e-6) {
+      offset.set(...DEFAULT_CAMERA_POS)
+    }
+    offset.setLength(clamped)
+    camera.position.copy(controls.target).add(offset)
+    controls.update()
+  }
+
+  const zoomIn = (factor = 0.85): void => {
+    setCameraDistance(getCameraDistance() * factor)
+  }
+
+  const zoomOut = (factor = 1 / 0.85): void => {
+    setCameraDistance(getCameraDistance() * factor)
+  }
+
   const resetView = (): void => {
     camera.position.set(...DEFAULT_CAMERA_POS)
     controls.target.set(0, 0, 0)
@@ -693,6 +743,12 @@ export function createCubeSceneController(
     setSpeed,
     setReducedMotion,
     setFaceLabels,
+    setRotateLocked,
+    isRotateLocked,
+    zoomIn,
+    zoomOut,
+    getCameraDistance,
+    setCameraDistance,
     resetView,
     isBusy: () => busy,
     dispose,
