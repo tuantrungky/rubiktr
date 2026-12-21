@@ -1,8 +1,0 @@
-App: /home/tpine/Documents/13-12-2026/rubik-trainer (webapp học Rubik 3x3 cho trẻ em, tiếng Việt).
-
-Nhiệm vụ REVIEW NGẮN (chỉ đọc, không sửa file), trả lời ≤800 từ:
-1. Đọc tests/e2e/app.spec.ts + tests/unit/ — liệt kê kịch bản test còn thiếu quan trọng nhất cho trẻ em (tối đa 5).
-2. Đọc src/App.tsx (phần timer + kết quả solve) — edge case nào chưa xử lý? (tối đa 5, kèm file:dòng)
-3. App hiện có hướng dẫn in-app cho trẻ chưa? Nếu chưa, đề xuất 3 dòng chữ ngắn nhất có thể nhúng vào màn hình đầu.
-
-Định dạng: 3 mục đánh số, mỗi mục bullet. Focused, không lan man.
