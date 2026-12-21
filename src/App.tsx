@@ -688,15 +688,14 @@ export default function App() {
       const token = moveForKey(event.key, keymap, event.shiftKey)
       if (!token) return
       if (route === 'history' || route === 'freeplay') return
-      if (busyRef.current) return
 
       event.preventDefault()
-      handleFaceMove(token)
+      enqueueFaceMove(token)
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [handleFaceMove, keymap, route])
+  }, [enqueueFaceMove, keymap, route])
 
   /** Trả true khi POST đã được server xác nhận; false khi lỗi/đang lưu. */
   const saveSolve = useCallback(

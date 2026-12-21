@@ -43,7 +43,7 @@ export const StepNotationBar = ({
         <span className="step-notation-label">{isDone ? 'Đã xong ✓' : 'Nước tiếp:'}</span>
         {isDone ? (
           <span className="step-notation-token done" role="status">
-            Khối trở về như cũ
+            Đã hết nước của bước này ✓
           </span>
         ) : (
           <button

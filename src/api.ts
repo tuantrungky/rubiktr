@@ -245,7 +245,13 @@ function emptyStats(): Stats {
 // --- Health (lite) ---
 export const getHealth = async (): Promise<{ ok: boolean }> => {
   const db = readRaw(`${PREFIX}db`)
-  return { ok: !!db }
+  if (!db) return { ok: false }
+  try {
+    JSON.parse(db)
+    return { ok: true }
+  } catch {
+    return { ok: false }
+  }
 }
 
 // --- Profile ---
@@ -519,13 +525,11 @@ export const patchSolve = async (id: number, status: SolveStatus): Promise<{ ok:
   try {
     const store = readSolves()
     const solve = store.items.find((item) => item.id === id)
-    if (solve) {
-      solve.status = status
-      solve.effectiveMs = effectiveMsFor(solve.timeMs, status)
-      solve.updatedAt = new Date().toISOString()
-      return { ok: writeJson(SOLVES_KEY, store) }
-    }
-    return { ok: true }
+    if (!solve) return { ok: false }
+    solve.status = status
+    solve.effectiveMs = effectiveMsFor(solve.timeMs, status)
+    solve.updatedAt = new Date().toISOString()
+    return { ok: writeJson(SOLVES_KEY, store) }
   } catch {
     return { ok: false }
   }
@@ -534,7 +538,9 @@ export const patchSolve = async (id: number, status: SolveStatus): Promise<{ ok:
 export const deleteSolve = async (id: number): Promise<{ ok: boolean }> => {
   try {
     const store = readSolves()
+    const before = store.items.length
     store.items = store.items.filter((solve) => solve.id !== id)
+    if (store.items.length === before) return { ok: false }
     store.total = store.items.length
     return { ok: writeJson(SOLVES_KEY, store) }
   } catch {

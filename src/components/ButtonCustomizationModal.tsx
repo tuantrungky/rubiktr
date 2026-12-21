@@ -30,6 +30,7 @@ export default function ButtonCustomizationModal({
   open,
   prefs,
   onChange,
+  onResetDefaults,
   onClose,
 }: ButtonCustomizationModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -51,9 +52,10 @@ export default function ButtonCustomizationModal({
     } else if (!open && el.open) {
       el.close()
     }
+    return () => {
+      if (el.open) el.close()
+    }
   }, [open])
-
-  if (!open) return null
 
   const updatePanelPlacement = (panelPlacement: LearnPlacement) => {
     setDraft((prev) => ({ ...prev, panelPlacement }))
@@ -200,6 +202,7 @@ export default function ButtonCustomizationModal({
           type="button"
           className="button"
           onClick={() => {
+            onResetDefaults()
             setDraft(DEFAULT_LEARN_UI_PREFS)
             setLockNotice('')
           }}

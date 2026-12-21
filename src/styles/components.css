@@ -1324,7 +1324,7 @@
 
 @media (max-width: 767px) {
   .learn-mobile-bar {
-    bottom: calc(3.85rem + var(--safe-bottom));
+    bottom: calc(var(--bottom-nav-h, 53px) + var(--safe-bottom));
   }
 }
 
@@ -2636,6 +2636,37 @@
   font-size: 0.85rem;
 }
 
+/* Xoá trắng: nút lớn, luôn hiện, thân thiện ngón cái trên iPhone/Safari. */
+.cube-net-clear-all,
+.cube-net-fill-solved {
+  min-height: 56px;
+  min-width: 48px;
+  padding: 0 1.1rem;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cube-net-clear-all {
+  font-size: 1rem;
+  font-weight: 700;
+  border: 2px solid var(--error-color, #dc2626);
+  color: #b91c1c;
+  background: var(--surface-color);
+}
+
+.cube-net-clear-all:active {
+  transform: scale(0.97);
+  background: color-mix(in srgb, var(--error-color, #dc2626) 16%, var(--surface-color));
+}
+
+.cube-net-clear-all:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .cube-net-2d-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2950,7 +2981,7 @@
 
   .solutions-panel {
     position: sticky;
-    bottom: calc(3.7rem + env(safe-area-inset-bottom));
+    bottom: calc(var(--bottom-nav-h, 53px) + var(--safe-bottom));
     z-index: 30;
     max-height: 55vh;
     overflow-y: auto;
@@ -3293,4 +3324,14 @@
 
 .leave-confirm-actions .button {
   width: 100%;
+}
+
+.segmented-btn {
+  min-width: 44px;
+}
+
+@media (max-width: 640px) {
+  .learn-cube-frame .face-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }

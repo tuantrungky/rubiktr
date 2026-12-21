@@ -346,6 +346,22 @@ export default function CubeNet2D({
             {onChangeState && (
               <button
                 type="button"
+                className="button danger cube-net-clear-all"
+                data-testid="clear-all-colors"
+                disabled={disabled}
+                onTouchStart={() => undefined}
+                onClick={() => {
+                  onChangeState(EMPTY.repeat(54))
+                  setSelectedTool('U')
+                  setPaintMessage(null)
+                }}
+              >
+                Xoá trắng
+              </button>
+            )}
+            {onChangeState && (
+              <button
+                type="button"
                 className="button cube-net-fill-solved"
                 disabled={disabled}
                 onClick={() => {

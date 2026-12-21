@@ -563,7 +563,7 @@ export default function FreeSolvePage({
           onScramble={handleRandom}
           onReset={handleReset}
           disabled={busy}
-          resetLabel={inputMode === 'paint' ? 'Xoá' : 'Đặt lại'}
+          resetLabel={inputMode === 'paint' ? 'Về solved' : 'Đặt lại'}
         />
 
         {isSolved && showSolutions && (

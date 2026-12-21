@@ -261,7 +261,7 @@ test('Learn backward seek animates and restores state, Play becomes Replay at en
   await expect(nextBtn).toBeEnabled({ timeout: 10_000 })
   await nextBtn.click()
   await expect(page.locator('.step-notation-bar')).toContainText('Đã xong ✓', { timeout: 5_000 })
-  await expect(page.locator('.step-notation-token')).toContainText('Khối trở về như cũ')
+  await expect(page.locator('.step-notation-token')).toContainText('Đã hết nước của bước này ✓')
   const replayBtn = page.locator('.learn-rail-left .button-play')
   await expect(replayBtn).toContainText('Chơi lại')
   await replayBtn.click()

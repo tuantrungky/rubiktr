@@ -73,7 +73,7 @@ test('Free Solve desktop 1280x900: random -> 4 plans (impossible <= 21) -> stepp
     .poll(async () => page.locator('.cube-net-2d-grid').getAttribute('data-cube-state'))
     .not.toBe(before2D)
 
-  // Chuyển sang Tô màu 2D -> test state lỗi -> Xoá về solved
+  // Chuyển sang Tô màu 2D -> test state lỗi -> Về solved
   await page.getByRole('tab', { name: 'Tô màu 2D' }).click()
   await assertZeroAxeViolations(page, 'freeplay-2d-paint-desktop')
   await page.getByRole('button', { name: 'Tẩy bỏ màu' }).click()
@@ -81,7 +81,7 @@ test('Free Solve desktop 1280x900: random -> 4 plans (impossible <= 21) -> stepp
   await page.getByRole('button', { name: /Áp dụng & Giải/ }).click()
   await expect(page.locator('.facelet-message[role="alert"]')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await page.getByRole('button', { name: 'Về solved', exact: true }).click()
   await page.getByRole('tab', { name: '3D', exact: true }).click()
 
   // Kiểm tra Axe trên các route còn lại (Học, Bấm giờ, Lịch sử)

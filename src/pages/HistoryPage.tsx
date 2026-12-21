@@ -39,7 +39,9 @@ function errorMessage(cause: unknown): string {
 export default function HistoryPage({ onChanged }: HistoryPageProps) {
   const [items, setItems] = useState<Solve[]>([])
   const [total, setTotal] = useState(0)
+  const [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
@@ -57,12 +59,29 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
       const page = await getSolves(100)
       setItems(page.items)
       setTotal(page.total)
+      setOffset(page.items.length)
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {
       setLoading(false)
     }
   }, [])
+
+  const loadMore = useCallback(async () => {
+    if (loadingMore || items.length >= total) return
+    setLoadingMore(true)
+    setError(null)
+    try {
+      const page = await getSolves(100, offset)
+      setItems((prev) => [...prev, ...page.items])
+      setTotal(page.total)
+      setOffset((prev) => prev + page.items.length)
+    } catch (cause) {
+      setError(errorMessage(cause))
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [items.length, loadingMore, offset, total])
 
   useEffect(() => {
     void load()
@@ -249,6 +268,19 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div className="history-pagination">
+          <button
+            type="button"
+            className="button"
+            onClick={() => void loadMore()}
+            disabled={loading || loadingMore || busyId !== null || items.length >= total}
+          >
+            {items.length >= total ? 'Đã tải hết' : loadingMore ? 'Đang tải…' : 'Tải thêm'}
+          </button>
         </div>
       )}
     </section>

@@ -60,6 +60,19 @@ describe('curriculum', () => {
     expect(lessonsForAlgorithm('does-not-exist')).toHaveLength(0);
   });
 
+  it('reverse-invariant: every algorithm lessonId exists and references the algorithm back', () => {
+    for (const algorithm of ALGORITHMS) {
+      for (const lessonId of algorithm.lessonIds) {
+        const lesson = LESSONS_BY_ID.get(lessonId);
+        expect(lesson, `${algorithm.id} -> missing lesson ${lessonId}`).toBeDefined();
+        expect(
+          lesson!.algorithmIds,
+          `${algorithm.id} <-> ${lessonId} not bidirectional`,
+        ).toContain(algorithm.id);
+      }
+    }
+  });
+
   it('guard: mọi lesson step0 mở bằng thế CHƯA solved (setupMoves khác rỗng)', () => {
     for (const lesson of LESSONS) {
       const demo = getStepDemo(lesson, 0);

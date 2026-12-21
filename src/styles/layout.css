@@ -1,5 +1,6 @@
 :root {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-h: 53px;
   --app-header-h: 52px;
 }
 
@@ -698,7 +699,7 @@
     --learn-bar-h: 56px;
   }
 
-  .free-solve-page {
+  .free-solve-workspace {
     --stage-chrome: 180px;
   }
 
@@ -719,7 +720,7 @@
     );
   }
 
-  .free-solve-page .cube-viewport {
+  .free-solve-workspace .cube-viewport {
     height: clamp(
       200px,
       calc(100svh - 48px - 52px - 94px - 16px - var(--stage-chrome, 180px)),
@@ -733,7 +734,7 @@
     padding: 0.35rem 0.75rem;
   }
 
-  .app-main {
+  .app-page {
     padding-block: 0.35rem;
   }
 
