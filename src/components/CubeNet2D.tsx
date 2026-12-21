@@ -37,8 +37,6 @@ export interface CubeNet2DProps {
   activeMove?: string | null
   disabled?: boolean
   showFaceLabels?: boolean
-  /** Mặc định khóa 6 viên tâm trong chế độ tô màu để tránh bấm nhầm. */
-  lockCentersDefault?: boolean
   /** Chỉ số sticker (0..53) có độ tin cậy thấp từ camera scan (hiện dấu ?). */
   uncertainIndices?: ReadonlySet<number>
   canUndo?: boolean
@@ -53,7 +51,7 @@ export interface CubeNet2DProps {
 /**
  * Lưới 2D trải chuẩn 4×3 (U trên; L F R B giữa; D dưới), mỗi mặt 3×3 ô bấm được.
  * - mode="rotate": 1 chạm = xoay thuận (R), 2 chạm nhanh = 180° (R2), giữ = xoay ngược (R').
- * - mode="paint": bảng chọn 6 màu + tẩy + khóa tâm + hoàn tác để tô trực tiếp lên 54 ô.
+ * - mode="paint": bảng chọn 6 màu + tẩy + hoàn tác; viên tâm luôn cố định,
  */
 export default function CubeNet2D({
   stateString,
@@ -61,7 +59,6 @@ export default function CubeNet2D({
   activeMove = null,
   disabled = false,
   showFaceLabels = true,
-  lockCentersDefault = true,
   uncertainIndices,
   canUndo = false,
   canRedo = false,
@@ -72,7 +69,6 @@ export default function CubeNet2D({
   onChangeState,
 }: CubeNet2DProps) {
   const [selectedTool, setSelectedTool] = useState<PaintTool>('U')
-  const [lockCenters, setLockCenters] = useState(lockCentersDefault)
   const [paintMessage, setPaintMessage] = useState<string | null>(null)
   const [mobileFace, setMobileFace] = useState<NetFace>('U')
   const isMobile = useMediaQuery('(max-width: 640px)')
@@ -116,7 +112,7 @@ export default function CubeNet2D({
       counts,
       index,
       tool: selectedTool,
-      lockCenters,
+      lockCenters: true,
     })
     setPaintMessage(result.error)
     if (result.changed) {
@@ -273,7 +269,7 @@ export default function CubeNet2D({
   const showHistoryButtons = Boolean(onUndo || onRedo)
 
   return (
-    <div className="cube-net-2d-wrap">
+    <div className={`cube-net-2d-wrap${mode === 'paint' ? ' is-paint' : ''}`}>
       {mode === 'paint' && (
         <div className="cube-net-palette">
           <div className="facelet-palette" role="group" aria-label="Bảng chọn màu 2D">
@@ -320,7 +316,10 @@ export default function CubeNet2D({
               <span className="palette-name">Tẩy</span>{' '}
               <span className="palette-count">bỏ màu</span>
             </button>
-            {onChangeState && (
+          </div>
+
+          {onChangeState && (
+            <div className="cube-net-palette-actions" role="group" aria-label="Thao tác bảng màu">
               <button
                 type="button"
                 className="button danger cube-net-clear-all"
@@ -330,13 +329,13 @@ export default function CubeNet2D({
                 onClick={() => {
                   onChangeState(EMPTY.repeat(54))
                   setSelectedTool('U')
-                  setPaintMessage(null)
+                  setPaintMessage(
+                    'Bảng đã trắng. Viên tâm đang trống — bấm Tô sẵn solved hoặc ↶ Hoàn tác để có viên tâm.',
+                  )
                 }}
               >
                 Xoá trắng
               </button>
-            )}
-            {onChangeState && (
               <button
                 type="button"
                 className="button cube-net-fill-solved"
@@ -348,50 +347,35 @@ export default function CubeNet2D({
               >
                 Tô sẵn solved
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
-          <div className="cube-net-paint-tools" role="group" aria-label="Công cụ tô màu">
-            <button
-              type="button"
-              className={`button cube-net-lock-centers${lockCenters ? ' is-locked' : ''}`}
-              aria-pressed={lockCenters}
-              aria-label={lockCenters ? 'Mở khóa tâm' : 'Khóa tâm'}
-              disabled={disabled}
-              onClick={() => {
-                setLockCenters((prev) => !prev)
-                setPaintMessage(null)
-              }}
-            >
-              {lockCenters ? '🔒 Khóa tâm' : '🔓 Đã mở tâm'}
-            </button>
-            {showHistoryButtons && (
-              <>
-                <button
-                  type="button"
-                  className="button cube-net-history-btn"
-                  disabled={disabled || !canUndo}
-                  onClick={() => {
-                    setPaintMessage(null)
-                    onUndo?.()
-                  }}
-                >
-                  ↶ Hoàn tác
-                </button>
-                <button
-                  type="button"
-                  className="button cube-net-history-btn"
-                  disabled={disabled || !canRedo}
-                  onClick={() => {
-                    setPaintMessage(null)
-                    onRedo?.()
-                  }}
-                >
-                  ↷ Làm lại
-                </button>
-              </>
-            )}
-          </div>
+          {showHistoryButtons && (
+            <div className="cube-net-paint-tools" role="group" aria-label="Công cụ tô màu">
+              <button
+                type="button"
+                className="button cube-net-history-btn"
+                disabled={disabled || !canUndo}
+                onClick={() => {
+                  setPaintMessage(null)
+                  onUndo?.()
+                }}
+              >
+                ↶ Hoàn tác
+              </button>
+              <button
+                type="button"
+                className="button cube-net-history-btn"
+                disabled={disabled || !canRedo}
+                onClick={() => {
+                  setPaintMessage(null)
+                  onRedo?.()
+                }}
+              >
+                ↷ Làm lại
+              </button>
+            </div>
+          )}
 
           {paintNotice && (
             <p className="free-solve-toast" role="status">
@@ -405,16 +389,18 @@ export default function CubeNet2D({
             </p>
           )}
 
-          <p
-            className={`cube-net-diagnostics${centerError ? ' is-warn' : emptyCount === 0 ? ' is-ready' : ''}`}
-            role="status"
-          >
-            {centerError
-              ? centerError
-              : emptyCount > 0
-                ? `Còn ${emptyCount} ô chưa tô${nextIncompleteFace ? ` · Mặt tiếp: ${nextIncompleteFace} (${faceCounts[nextIncompleteFace]}/9)` : ''}`
-                : 'Đã tô đủ 54/54 ô — sẵn sàng giải!'}
-          </p>
+          {!paintMessage && (
+            <p
+              className={`cube-net-diagnostics${centerError ? ' is-warn' : emptyCount === 0 ? ' is-ready' : ''}`}
+              role="status"
+            >
+              {centerError
+                ? centerError
+                : emptyCount > 0
+                  ? `Còn ${emptyCount} ô chưa tô${nextIncompleteFace ? ` · Mặt tiếp: ${nextIncompleteFace} (${faceCounts[nextIncompleteFace]}/9)` : ''}`
+                  : 'Đã tô đủ 54/54 ô — sẵn sàng giải!'}
+            </p>
+          )}
         </div>
       )}
 

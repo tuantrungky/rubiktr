@@ -604,7 +604,6 @@ export default function CameraScannerModal({
               stateString={confirmState}
               mode="paint"
               uncertainIndices={uncertainIndices}
-              lockCentersDefault
               canUndo={confirmHistory.canUndo}
               canRedo={confirmHistory.canRedo}
               onUndo={() => {

@@ -66,8 +66,8 @@ Nút **🔊/🔇 Âm thanh** ở góc phải: bật/tắt tiếng khi xoay khố
     (mỗi mặt tối đa 9 ô màu), rồi bấm **✨ Áp dụng & Giải**.
 - Nếu tô nhầm: bấm **↶ Hoàn tác** / **↷ Làm lại** (lưu 30 bước). `Xoá trắng`
   xóa ngay, nhưng hiện dòng “Đã xoá trắng — bấm Hoàn tác để khôi phục”.
-- Viên tâm (đầu mỗi mặt) khóa mặc định để không đổi nhầm sơ đồ màu. Muốn đổi:
-  bấm **🔒 Khóa tâm** → **🔓 Đã mở tâm**, tô, rồi bấm lại để khóa.
+- Viên tâm (đầu mỗi mặt) cố định — không thể đổi màu, kể cả khi chọn đúng
+  màu tâm đó. Không có nút mở khóa.
 - Chuyển sang **Xoay mặt** rồi về **Tô màu 2D**: bản tô dở được giữ, app hiện
   “Đang giữ bản tô màu dở dang”.
 - Muốn xáo màu: bấm **🎲 Ngẫu nhiên**. Muốn về khối ban đầu: bấm

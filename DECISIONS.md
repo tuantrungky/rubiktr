@@ -17,9 +17,9 @@
    `Ngẫu nhiên` và chuyển `Tô màu 2D` ↔ `Xoay mặt` không xoá bản tô: giữ
    `paintDraftRef`, quay lại khôi phục và hiện “Đang giữ bản tô màu dở dang”;
    màn 3D tạm hiển thị engine fallback khi đang ở chế độ rotate.
-4. **Khóa tâm:** `CubeNet2D` mặc định `lockCentersDefault = true` ở chế độ tô
-   màu; `FaceletEditor` để `false` cho tương thích test cũ. Người dùng có thể
-   bấm 🔒/🔓. Chẩn đoán (`getPaintDiagnostics`) chỉ hiển thị, không chặn solver;
+4. **Khóa tâm (bất biến):** `CubeNet2D` luôn khóa 6 viên tâm ở chế độ tô
+   màu — không có nút mở khóa, và tô tâm bằng đúng màu tâm cũng bị từ chối.
+   `FaceletEditor` giữ `lockCentersDefault = false` chỉ để tương thích test/legacy;
    solver vẫn validate sơ đồ màu chuẩn.
 5. **Scanner camera:** hướng dẫn 6 mặt F→R→B→L→U→D, lấy mẫu inner-40% trimmed
    median trong Lab, neo cluster bằng 6 viên tâm, cân bằng 9 ô/màu, ô biên

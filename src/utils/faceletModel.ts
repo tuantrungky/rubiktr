@@ -180,8 +180,7 @@ export interface PaintActionResult {
   error: string | null
 }
 
-export const CENTER_LOCKED_MESSAGE =
-  "Viên tâm đã khóa — bấm 'Mở khóa tâm' để đổi sơ đồ màu."
+export const CENTER_LOCKED_MESSAGE = 'Viên tâm cố định — không thể đổi màu.'
 
 export function applyPaintAction({
   stickers,

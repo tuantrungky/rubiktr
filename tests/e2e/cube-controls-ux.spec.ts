@@ -211,22 +211,24 @@ test('Free-color UX: center lock default, Xoá trắng + Hoàn tác/Làm lại, 
   const initialState = await grid.getAttribute('data-cube-state')
   expect(initialState).toBeTruthy()
 
-  // Center lock is ON by default: clicking center with eraser does not change state and warns
+  // Centers are permanently locked: erasing/changing a center never changes state,
+  // even when the chosen color equals the center's current color.
   await page.getByRole('button', { name: 'Tẩy bỏ màu' }).click()
   await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
   await expect(grid).toHaveAttribute('data-cube-state', initialState!)
-  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm đã khóa')
+  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm cố định')
 
-  // Unlocking centers allows editing center sticker
-  await page.getByRole('button', { name: 'Mở khóa tâm' }).click()
+  // There is no unlock control anymore
+  await expect(page.getByRole('button', { name: 'Mở khóa tâm' })).toHaveCount(0)
+
+  // Painting the center with its own color is still rejected (same-color no-op is not accepted)
+  await page.getByRole('button', { name: /^Chọn màu Vàng/ }).click()
   await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
-  await expect(grid).not.toHaveAttribute('data-cube-state', initialState!)
-
-  // Undo restores center sticker
-  await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
   await expect(grid).toHaveAttribute('data-cube-state', initialState!)
+  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm cố định')
 
-  // Erase corner (index 0), then Xoá trắng -> instant 54 dots -> Hoàn tác -> Làm lại
+  // Undo still works for a real paint (erase corner, index 0)
+  await page.getByRole('button', { name: 'Tẩy bỏ màu' }).click()
   await page.locator('.cube-net-face-u .cube-net-sticker').first().click()
   const beforeClear = await grid.getAttribute('data-cube-state')
   expect(beforeClear).not.toBe(initialState)
@@ -234,7 +236,8 @@ test('Free-color UX: center lock default, Xoá trắng + Hoàn tác/Làm lại, 
 
   await page.getByRole('button', { name: 'Xoá trắng' }).click()
   await expect(grid).toHaveAttribute('data-cube-state', '.'.repeat(54))
-  await expect(page.locator('.free-solve-toast')).toContainText('Đã xoá trắng')
+  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Bảng đã trắng')
+  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm đang trống')
 
   await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
   await expect(grid).toHaveAttribute('data-cube-state', beforeClear!)
@@ -252,6 +255,111 @@ test('Free-color UX: center lock default, Xoá trắng + Hoàn tác/Làm lại, 
 
   const axe = await new AxeBuilder({ page }).analyze()
   expect(axe.violations).toEqual([])
+})
+
+test('Free-color 2D layout: palette beside grid on desktop, compact on mobile', async ({
+  page,
+}) => {
+  await seedGuideDismissed(page)
+
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  await page.locator('.app-nav').getByRole('button', { name: 'Tự do', exact: true }).click()
+  await page.getByRole('tab', { name: 'Tô màu 2D' }).click()
+
+  const desktop = await page.locator('.cube-net-2d-wrap.is-paint').evaluate((root) => {
+    const box = (sel: string) => {
+      const el = root.querySelector(sel)
+      if (!el) return null
+      const r = el.getBoundingClientRect()
+      return { x: Math.round(r.x), y: Math.round(r.y), right: Math.round(r.right), bottom: Math.round(r.bottom) }
+    }
+    return { palette: box('.cube-net-palette'), grid: box('.cube-net-2d-grid'), tools: box('.cube-net-paint-tools') }
+  })
+  expect(desktop.palette).not.toBeNull()
+  expect(desktop.grid).not.toBeNull()
+  expect(desktop.palette!.x).toBeLessThan(desktop.grid!.x)
+  expect(Math.abs((desktop.palette!.y ?? 0) - (desktop.grid!.y ?? 0))).toBeLessThan(80)
+  expect(desktop.grid!.bottom).toBeLessThan(900)
+
+  for (const [w, h] of [
+    [390, 844],
+    [360, 800],
+  ] as const) {
+    await page.setViewportSize({ width: w, height: h })
+    await page.reload()
+    await page.locator('.app-nav').getByRole('button', { name: 'Tự do', exact: true }).click()
+    await page.getByRole('tab', { name: 'Tô màu 2D' }).click()
+
+    const actionsGroup = page.locator('.cube-net-palette-actions[role="group"]')
+    await expect(actionsGroup).toBeVisible()
+    const clearBtn = actionsGroup.getByRole('button', { name: 'Xoá trắng' })
+    const fillBtn = actionsGroup.getByRole('button', { name: 'Tô sẵn solved' })
+    await expect(clearBtn).toBeVisible()
+    await expect(fillBtn).toBeVisible()
+
+    // Not inside horizontal swatch strip
+    await expect(page.locator('.facelet-palette').getByRole('button', { name: 'Xoá trắng' })).toHaveCount(0)
+    await expect(page.locator('.facelet-palette').getByRole('button', { name: 'Tô sẵn solved' })).toHaveCount(0)
+
+    const clearBox = await clearBtn.boundingBox()
+    const fillBox = await fillBtn.boundingBox()
+    expect(clearBox).not.toBeNull()
+    expect(fillBox).not.toBeNull()
+    expect(clearBox!.height).toBeGreaterThanOrEqual(48)
+    expect(clearBox!.width).toBeGreaterThanOrEqual(48)
+    expect(fillBox!.height).toBeGreaterThanOrEqual(48)
+    expect(fillBox!.width).toBeGreaterThanOrEqual(48)
+    expect(clearBox!.x + clearBox!.width).toBeLessThanOrEqual(w)
+    expect(fillBox!.x + fillBox!.width).toBeLessThanOrEqual(w)
+    // Two buttons in one row
+    expect(Math.abs(clearBox!.y - fillBox!.y)).toBeLessThan(4)
+
+    const mobile = await page.locator('.cube-net-2d-wrap.is-paint').evaluate((root) => {
+      const palette = root.querySelector('.cube-net-palette')
+      const swatches = root.querySelector('.facelet-palette')
+      const net = root.querySelector('.cube-net-mobile')
+      const face = root.querySelector('.cube-net-mobile-face')
+      return {
+        paletteTop: palette?.getBoundingClientRect().top ?? -1,
+        paletteHeight: palette?.getBoundingClientRect().height ?? -1,
+        netWidth: net?.getBoundingClientRect().width ?? -1,
+        faceBottom: face?.getBoundingClientRect().bottom ?? -1,
+        paletteScrollWidth: swatches?.scrollWidth ?? 0,
+        paletteClientWidth: swatches?.clientWidth ?? 0,
+        docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }
+    })
+    expect(mobile.paletteTop).toBeGreaterThanOrEqual(0)
+    expect(mobile.paletteHeight).toBeGreaterThan(0)
+    expect(mobile.paletteHeight).toBeLessThan(220)
+    expect(mobile.netWidth).toBeGreaterThan(0)
+    expect(mobile.faceBottom).toBeGreaterThan(0)
+    expect(mobile.faceBottom).toBeLessThanOrEqual(h)
+    expect(mobile.paletteScrollWidth).toBeGreaterThanOrEqual(mobile.paletteClientWidth)
+    expect(mobile.docOverflow).toBeLessThanOrEqual(0)
+
+    // Clicking Xoá trắng shows role=alert message without horizontal/vertical overflow
+    await clearBtn.click()
+    const alert = page.locator('.facelet-message[role="alert"]')
+    await expect(alert).toBeVisible()
+    await expect(alert).toContainText('Viên tâm đang trống')
+    await expect(page.locator('.cube-net-mobile')).toHaveAttribute('data-cube-state', '.'.repeat(54))
+
+    const afterClear = await page.locator('.cube-net-2d-wrap.is-paint').evaluate((root) => {
+      const face = root.querySelector('.cube-net-mobile-face')
+      const msg = root.querySelector('.facelet-message[role="alert"]')
+      return {
+        faceBottom: face?.getBoundingClientRect().bottom ?? -1,
+        msgBottom: msg?.getBoundingClientRect().bottom ?? -1,
+        docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }
+    })
+    expect(afterClear.docOverflow).toBeLessThanOrEqual(0)
+    expect(afterClear.msgBottom).toBeGreaterThan(0)
+    expect(afterClear.faceBottom).toBeLessThanOrEqual(h)
+  }
+  await expect(page.getByRole('button', { name: 'Mở khóa tâm' })).toHaveCount(0)
 })
 
 test('iOS Safari PWA hint appears only on iOS Safari non-standalone and persists dismissal', async ({

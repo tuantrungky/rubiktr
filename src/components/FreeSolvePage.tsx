@@ -14,7 +14,6 @@ import CubeViewport from './CubeViewport'
 import { moveForKey, type KeyMap } from './FacePad'
 import { useFaceMoveQueue } from '../hooks/useFaceMoveQueue'
 import { usePaintHistory } from '../hooks/usePaintHistory'
-import { EMPTY } from '../utils/faceletModel'
 import CameraScannerModal from './CameraScannerModal'
 import SolutionsPanel from './SolutionsPanel'
 
@@ -83,7 +82,6 @@ export default function FreeSolvePage({
   const [stepIndex, setStepIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [manualCancelToast, setManualCancelToast] = useState<string | null>(null)
-  const [paintNotice, setPaintNotice] = useState<string | null>(null)
   const [cameraOpen, setCameraOpen] = useState(false)
   const [uncertainIndices, setUncertainIndices] = useState<ReadonlySet<number>>(new Set())
   const [queueResetCount, setQueueResetCount] = useState(0)
@@ -198,7 +196,6 @@ export default function FreeSolvePage({
     setSolveError(null)
     setStatusNotice(null)
     setManualCancelToast(null)
-    setPaintNotice(null)
     setQueueResetCount((count) => count + 1)
     clearSolutions()
     if (inputMode === 'paint' && hasUnsavedPaintDraftRef.current) {
@@ -214,7 +211,6 @@ export default function FreeSolvePage({
     setSolveError(null)
     setStatusNotice(null)
     setManualCancelToast(null)
-    setPaintNotice(null)
     setQueueResetCount((count) => count + 1)
     clearSolutions()
     hasUnsavedPaintDraftRef.current = false
@@ -244,12 +240,6 @@ export default function FreeSolvePage({
         }
         return updated
       })
-      const clearedAll = EMPTY.repeat(54)
-      if (nextState === clearedAll && stateString !== clearedAll) {
-        setPaintNotice('Đã xoá trắng — bấm Hoàn tác để khôi phục')
-      } else {
-        setPaintNotice(null)
-      }
       setStateString(nextState)
     },
     [clearSolutions, paintHistory, showSolutions, stateString],
@@ -260,7 +250,6 @@ export default function FreeSolvePage({
     if (restored === null) return
     setSolveError(null)
     setStatusNotice(null)
-    setPaintNotice(null)
     paintDraftRef.current = restored
     hasUnsavedPaintDraftRef.current = true
     setStateString(restored)
@@ -271,7 +260,6 @@ export default function FreeSolvePage({
     if (restored === null) return
     setSolveError(null)
     setStatusNotice(null)
-    setPaintNotice(null)
     paintDraftRef.current = restored
     hasUnsavedPaintDraftRef.current = true
     setStateString(restored)
@@ -317,7 +305,6 @@ export default function FreeSolvePage({
     setStateString(snapshot)
     hasUnsavedPaintDraftRef.current = false
     paintDraftRef.current = null
-    setPaintNotice(null)
     setUncertainIndices(new Set())
 
     setInputMode('rotate')
@@ -379,7 +366,6 @@ export default function FreeSolvePage({
       setCameraOpen(false)
       clearSolutions()
       setSolveError(null)
-      setPaintNotice(null)
       setInputMode('paint')
       if (scannedState && scannedState.length === 54) {
         paintHistory.push(scannedState)
@@ -552,7 +538,6 @@ export default function FreeSolvePage({
     clearSolutions()
     setInputMode('paint')
     setSolveError(null)
-    setPaintNotice(null)
     if (hasUnsavedPaintDraftRef.current && paintDraftRef.current !== null) {
       if (paintDraftRef.current !== stateString) {
         setStateString(paintDraftRef.current)
@@ -568,7 +553,6 @@ export default function FreeSolvePage({
     (nextView?: FreeSolveView) => {
       setInputMode('rotate')
       setSolveError(null)
-      setPaintNotice(null)
       if (inputMode === 'paint') {
         if (stateString.includes('.')) {
           paintDraftRef.current = stateString
@@ -704,7 +688,6 @@ export default function FreeSolvePage({
             canRedo={paintHistory.canRedo}
             onUndo={handlePaintUndo}
             onRedo={handlePaintRedo}
-            paintNotice={paintNotice}
             onFaceMove={handleFaceMove}
             onChangeState={handlePaintChange}
           />
