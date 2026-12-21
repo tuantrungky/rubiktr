@@ -3850,3 +3850,38 @@
   min-height: 48px;
   touch-action: manipulation;
 }
+
+.camera-step-pill:focus-visible,
+.camera-retake-btn:focus-visible,
+.camera-shutter-btn:focus-visible,
+.camera-action-btn:focus-visible,
+.camera-scanner-close:focus-visible,
+.cube-net-preview-face:focus-visible,
+.cube-net-mobile-tab:focus-visible,
+.cube-net-lock-centers:focus-visible,
+.cube-net-history-btn:focus-visible,
+.ios-pwa-hint-dismiss:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ios-pwa-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-color);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.ios-pwa-hint-dismiss {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}

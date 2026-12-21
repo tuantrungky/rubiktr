@@ -155,6 +155,7 @@ export default function App() {
   const [faceLabelsTouched, setFaceLabelsTouched] = useState(false)
   const [rotateLocked, setRotateLocked] = useState(false)
   const [guideDismissed, setGuideDismissed] = useState(false)
+  const [pwaHintDismissed, setPwaHintDismissed] = useState(false)
   const [keymap, setKeymap] = useState<KeyMap>(DEFAULT_KEYMAP)
   const [theme, setTheme] = useState<Theme>('light')
   const [freeSolveView, setFreeSolveView] = useState<FreeSolveView>('3d')
@@ -248,6 +249,9 @@ export default function App() {
       case 'guide_dismissed':
         if (typeof value === 'boolean') setGuideDismissed(value)
         break
+      case 'pwa_hint_dismissed':
+        if (typeof value === 'boolean') setPwaHintDismissed(value)
+        break
       case 'theme': {
         const nextTheme = parseTheme(value)
         if (nextTheme) setTheme(nextTheme)
@@ -338,6 +342,9 @@ export default function App() {
     const savedFreeSolveView = parseFreeSolveView(values.free_solve_view)
     if (savedFreeSolveView) setFreeSolveView(savedFreeSolveView)
     if (typeof values.guide_dismissed === 'boolean') setGuideDismissed(values.guide_dismissed)
+    if (typeof values.pwa_hint_dismissed === 'boolean') {
+      setPwaHintDismissed(values.pwa_hint_dismissed)
+    }
     if (values.learn_ui_prefs !== undefined) {
       setLearnUiPrefs(normalizeLearnUiPrefs(values.learn_ui_prefs))
     }
@@ -854,6 +861,26 @@ export default function App() {
     updateAppState('guide_dismissed', true)
   }, [updateAppState])
 
+  const dismissPwaHint = useCallback(() => {
+    setPwaHintDismissed(true)
+    updateAppState('pwa_hint_dismissed', true)
+  }, [updateAppState])
+
+  const showIosPwaHint = useMemo(() => {
+    if (!stateLoaded || pwaHintDismissed) return false
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return false
+    const ua = navigator.userAgent
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    const isSafari =
+      /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua)
+    const isStandalone =
+      window.matchMedia?.('(display-mode: standalone)').matches === true ||
+      (navigator as { standalone?: boolean }).standalone === true
+    return isIos && isSafari && !isStandalone
+  }, [pwaHintDismissed, stateLoaded])
+
   const handleSoundToggle = useCallback(() => {
     const next = !soundEnabled
     setSoundEnabled(next)
@@ -1215,6 +1242,22 @@ export default function App() {
                 </details>
               </aside>
             </section>
+
+            {showIosPwaHint && (
+              <aside className="ios-pwa-hint" aria-label="Mẹo cài đặt trên iPhone">
+                <p>
+                  <strong>Mẹo iPhone:</strong> Bấm <strong>Chia sẻ ⎙</strong> →{' '}
+                  <strong>Thêm vào MH chính</strong> để mở toàn màn hình như ứng dụng.
+                </p>
+                <button
+                  type="button"
+                  className="button ios-pwa-hint-dismiss"
+                  onClick={dismissPwaHint}
+                >
+                  Đã hiểu
+                </button>
+              </aside>
+            )}
 
           </section>
         )}

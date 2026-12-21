@@ -253,3 +253,35 @@ test('Free-color UX: center lock default, Xoá trắng + Hoàn tác/Làm lại, 
   const axe = await new AxeBuilder({ page }).analyze()
   expect(axe.violations).toEqual([])
 })
+
+test('iOS Safari PWA hint appears only on iOS Safari non-standalone and persists dismissal', async ({
+  page,
+}) => {
+  await seedGuideDismissed(page)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', {
+      configurable: true,
+      get: () =>
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+    })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+
+  const hint = page.getByLabel('Mẹo cài đặt trên iPhone')
+  await expect(hint).toBeVisible()
+  const axe = await new AxeBuilder({ page }).analyze()
+  expect(axe.violations).toEqual([])
+
+  await hint.getByRole('button', { name: 'Đã hiểu' }).click()
+  await expect(hint).toHaveCount(0)
+  await page.waitForTimeout(250)
+
+  const stored = await page.evaluate(() =>
+    JSON.parse(window.localStorage.getItem('rubik-trainer-state') || '{}'),
+  )
+  expect(stored.pwa_hint_dismissed).toBe(true)
+
+  await page.reload()
+  await expect(page.getByLabel('Mẹo cài đặt trên iPhone')).toHaveCount(0)
+})
