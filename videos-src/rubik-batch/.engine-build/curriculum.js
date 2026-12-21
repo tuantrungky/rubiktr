@@ -259,7 +259,7 @@ export const ALGORITHMS = [
         expectedCheck: check.yellowFace,
         order: 3,
         fingerTrick: 'D và D\' bằng ngón áp út, giữ tay phải liên tục.',
-        description: "Định hướng bốn góc khi hai cặp ô vàng tạo hình chữ U. Phân rã: D đưa góc xuống → R' U2 R → D' trả góc lên → R' U2 R' kết thúc.",
+        description: "Định hướng hai góc trước khi hai góc sau đã vàng tạo hình chữ U (đèn pha phía trước). Phân rã: R2 D đưa góc xuống → R' U2 R → D' trả góc lên → R' U2 R' kết thúc.",
         lessonIds: ['adv-3-oll-2look'],
         difficulty: 3,
         tags: ['oll', 'u'],
@@ -633,8 +633,8 @@ export const LESSONS = [
             {
                 id: 'basic-2-case-flip',
                 title: 'Case: cạnh trắng bị lật',
-                body: "Mục tiêu: lật một cạnh trắng bị ngược ở tầng giữa. Thế mở bài: cạnh trắng nằm ở tầng giữa, mặt trắng hướng ra hông (U L U' F). Cách làm: 1) Đưa cạnh về mặt trước (mặt F). 2) Chạy F' U L' U' để lật cạnh lên. Kiểm tra: chữ thập trắng đủ 4 cánh và màu hông khớp tâm.",
-                hint: "Cạnh trắng hướng lên quanh tâm vàng.",
+                body: "Mục tiêu: lật một cạnh trắng bị ngược ở tầng giữa xuống đúng chữ thập trắng ở mặt D. Thế mở bài: cạnh trắng nằm ở tầng giữa, mặt trắng hướng ra hông (U L U' F). Cách làm: 1) Đưa cạnh về mặt trước (mặt F). 2) Chạy F' U L' U' để hạ cạnh xuống đúng chữ thập trắng ở mặt D. Kiểm tra: chữ thập trắng đủ 4 cánh ở mặt D và màu hông khớp tâm.",
+                hint: "Mặt trắng của cạnh hướng xuống mặt D, đủ 4 cánh chữ thập trắng đúng màu.",
                 setup: "U L U' F",
                 moves: "F' U L' U'",
             },
@@ -735,7 +735,7 @@ export const LESSONS = [
             {
                 id: 'basic-3-case-slot',
                 title: 'Case: góc chưa vào đúng nhà',
-                body: "Mục tiêu: đưa một góc trắng ở tầng trên xuống đúng khe. Thế mở bài: góc trắng đã nằm ngay trên khe đích (R U R'). Cách làm: 1) Chạy R U' R'. Kiểm tra: góc nằm trong khe tầng 1, hai tầng dưới khớp màu.",
+                body: "Mục tiêu: đưa một góc trắng ở tầng trên xuống đúng khe. Thế mở bài: góc trắng ở tầng trên tại vị trí trước–trái (UFL), sẵn sàng kéo về khe trước–phải (R U R'). Cách làm: 1) Chạy R U' R' để mở khe phải, đưa góc qua và hạ xuống. Kiểm tra: góc nằm trong khe tầng 1, hai tầng dưới khớp màu.",
                 hint: "Góc vào khe chỉ với 3 bước R U' R'.",
                 setup: "R U R'",
                 moves: "R U' R'",
@@ -874,7 +874,7 @@ export const LESSONS = [
             {
                 id: 'basic-5-step-2',
                 title: 'Đặt hình đúng hướng',
-                body: "Mục tiêu: đặt hình đúng hướng rồi tạo chữ thập vàng. Cách làm: 1) Chữ L: đặt ở khoảng 3–6 giờ (trước–phải). 2) Thanh ngang: đặt nằm ngang. 3) Chấm: chạy công thức một lần để thành chữ L rồi làm tiếp. 4) Chạy F R U R' U' F'. Kiểm tra: 4 cạnh vàng hướng lên thành dấu cộng.",
+                body: "Mục tiêu: đặt hình đúng hướng rồi tạo chữ thập vàng. Cách làm: 1) Thanh ngang: đặt nằm ngang (9–3 giờ) rồi chạy F R U R' U' F' để tạo chữ thập vàng. 2) Chữ L: đặt ở góc 9–12 giờ (sau–trái) nếu chạy F R U R' U' F' (ra thanh ngang rồi chạy thêm lần nữa), hoặc đặt ở khoảng 3–6 giờ (trước–phải) nếu dùng công thức rộng f R U R' U' f' (ra thẳng chữ thập). 3) Chấm: chạy F R U R' U' F' một lần để thành chữ L rồi làm tiếp. Kiểm tra: 4 cạnh vàng hướng lên thành dấu cộng.",
                 hint: "Mặt trên có dấu cộng vàng, hai tầng dưới vẫn nguyên.",
                 algorithmId: 'algo-yellow-cross',
                 tip: 'Công thức này giữ nguyên hai tầng dưới, nên cứ yên tâm chạy.',
@@ -925,7 +925,7 @@ export const LESSONS = [
             },
             {
                 id: 'basic-5-quiz-2',
-                question: 'Chữ L nên đặt ở hướng nào?',
+                question: "Khi dùng công thức rộng f R U R' U' f', Chữ L nên đặt ở hướng nào?",
                 options: ['Góc 12 giờ', 'Khoảng 3–6 giờ (trước–phải)', 'Nằm ngang', 'Không cần đặt'],
                 correctIndex: 1,
                 explanation: "Đáp án đúng: Khoảng 3–6 giờ (trước–phải). Đặt chữ L ở hướng này để công thức rộng f biến nó thành chữ thập vàng. Loại 'Góc 12 giờ' vì đặt sai hướng sẽ ra hình khác. Loại 'Nằm ngang' vì đó là hướng của thanh ngang, không phải chữ L. Loại 'Không cần đặt' vì hướng đặt quyết định kết quả.",
@@ -1038,7 +1038,7 @@ export const LESSONS = [
                 title: 'Giữ vàng ở trên',
                 body: "Mục tiêu: đưa góc sai hướng đầu tiên vào vị trí trước–phải. Cách làm: 1) Giữ mặt vàng ở trên (mặt U). 2) Tìm góc chưa có vàng hướng lên. 3) Xoay U đưa góc đó về trước–phải (vị trí UFR). Kiểm tra: góc sai nằm ngay trước–phải.",
                 hint: "Góc sai nằm ở vị trí trước–phải, sẵn sàng lật.",
-                setup: "R' D' R D",
+                setup: "R' U2 R U R' U R L U2 L' U' L U' L'",
             },
             {
                 id: 'basic-7-step-2',
@@ -1058,7 +1058,7 @@ export const LESSONS = [
             {
                 id: 'basic-7-case-twist',
                 title: 'Case: góc cuối bị twist (R\' D\' R D)',
-                body: "Mục tiêu: lật góc vàng bằng R' D' R D. Thế mở bài: 1 góc vàng bị lật sai hướng (R' D' R D). Cách làm: 1) Chạy R' D' R D đủ 5 lần (cộng 1 lần setup = đúng bậc 6). Kiểm tra: khối về solved, cả 6 mặt đồng màu.",
+                body: "Mục tiêu: lật góc vàng bằng chu kỳ R' D' R D. Thế mở bài: khối đã bị 1 lần R' D' R D làm lệch góc trước–phải (UFR) và hàng đáy (R' D' R D). Cách làm: 1) Chạy R' D' R D đủ 5 lần (cộng 1 lần setup = đúng bậc 6). Kiểm tra: khối về solved, cả 6 mặt đồng màu.",
                 hint: "Lật xong góc thì chạy đủ chu kỳ bậc 6 để khối về.",
                 setup: "R' D' R D",
                 moves: "R' D' R D R' D' R D R' D' R D R' D' R D R' D' R D",
@@ -1588,8 +1588,8 @@ export const LESSONS = [
             {
                 id: 'adv-3-step-2',
                 title: 'Bước 1 — Hai thế còn lại',
-                body: "Mục tiêu: dùng đúng công thức cho chữ L và Chấm. Cách làm: 1) Chữ L đặt ở khoảng 3–6 giờ (trước–phải). 2) Chữ L chạy f R U R' U' f'. 3) Chấm chạy công thức thanh ngang rồi công thức chữ L. Kiểm tra: không dùng nhầm công thức thanh ngang cho chữ L.",
-                hint: "Chữ L biến thành thanh ngang chỉ sau một công thức.",
+                body: "Mục tiêu: dùng đúng công thức cho chữ L và Chấm. Cách làm: 1) Chữ L đặt ở khoảng 3–6 giờ (trước–phải). 2) Chữ L chạy f R U R' U' f' để ra thẳng chữ thập vàng. 3) Chấm chạy công thức thanh ngang (F R U R' U' F') rồi công thức chữ L (f R U R' U' f'). Kiểm tra: không dùng nhầm công thức thanh ngang cho chữ L.",
+                hint: "Chữ L đặt ở 3–6 giờ biến thành chữ thập vàng chỉ sau một công thức f R U R' U' f'.",
                 algorithmId: 'algo-oll-cross-l',
             },
             {

@@ -1,12 +1,12 @@
 {
   "version": 1,
   "historyId": "cfa0f6be-39da-499e-8bc2-09a553bc2c76",
-  "currentRevision": null,
+  "currentRevision": "792e4e08-8f7b-4ce0-83bd-237a11135614",
   "pendingChanges": false,
   "files": {
     "algo-config.js": {
-      "hash": "00080201a3b91af08dd1d022f0099445bec1b731d4663c236981d7dc94cc2312",
-      "content": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/00/00080201a3b91af08dd1d022f0099445bec1b731d4663c236981d7dc94cc2312"
+      "hash": "84a2d86ef7c9e44f7604bc422019337b856229d9b346b82269390d745b4c4fa9",
+      "content": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/84/84a2d86ef7c9e44f7604bc422019337b856229d9b346b82269390d745b4c4fa9"
     },
     "assets/gsap.min.js": {
       "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
@@ -45,21 +45,104 @@
       "content": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/0d/0da1161ae8d5a6d470ee3aa0bef54a13676334a34e4b22b1fdf4cbc02167fed6"
     },
     "pose-model.js": {
-      "hash": "234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9",
-      "content": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/23/234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9"
+      "hash": "786900525b897ce32e22651be3350b6840aa2d758b357cf7112f010dad95056a",
+      "content": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/78/786900525b897ce32e22651be3350b6840aa2d758b357cf7112f010dad95056a"
     },
     "assets/three.core.js": {
       "hash": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
       "content": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/61/613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
     }
   },
-  "revisions": {},
+  "revisions": {
+    "792e4e08-8f7b-4ce0-83bd-237a11135614": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797571828040,
+      "endedAt": 1797571828041,
+      "files": {
+        "algo-config.js": {
+          "before": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/00/00080201a3b91af08dd1d022f0099445bec1b731d4663c236981d7dc94cc2312",
+          "after": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/84/84a2d86ef7c9e44f7604bc422019337b856229d9b346b82269390d745b4c4fa9"
+        },
+        "pose-model.js": {
+          "before": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/23/234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9",
+          "after": "/home/tpine/.cache/hyperframes/history/cfa0f6be-39da-499e-8bc2-09a553bc2c76/blobs/78/786900525b897ce32e22651be3350b6840aa2d758b357cf7112f010dad95056a"
+        }
+      }
+    }
+  },
   "checks": {
     "latest": {
-      "revision": null,
-      "id": "baec0fdd-c10d-456a-851f-35bc732c1f43"
+      "revision": "792e4e08-8f7b-4ce0-83bd-237a11135614",
+      "id": "9a6b8029-4e1b-453c-b403-480ccad63a59"
     },
-    "revisions": {},
+    "revisions": {
+      "792e4e08-8f7b-4ce0-83bd-237a11135614": [
+        {
+          "id": "eacfb0cb-1f20-4a93-818e-2661dd754ff7",
+          "scope": "project",
+          "report": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-cross-land/.hyperframes/artifacts/checks/eacfb0cb-1f20-4a93-818e-2661dd754ff7.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797571829568,
+          "contentHash": "5c3e3d2614e6d6bf8ffa55a12f356d5557fb396bda7bd5ef45bbb6cbe08ba78c",
+          "revision": "792e4e08-8f7b-4ce0-83bd-237a11135614",
+          "inputFingerprint": "e05a514f6d470a784d438be2eaa67488fb5789c15c41d240fda9ff9570b19a8c",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "9a6b8029-4e1b-453c-b403-480ccad63a59",
+          "scope": "project",
+          "report": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-cross-land/.hyperframes/artifacts/checks/9a6b8029-4e1b-453c-b403-480ccad63a59.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797572024191,
+          "contentHash": "5c3e3d2614e6d6bf8ffa55a12f356d5557fb396bda7bd5ef45bbb6cbe08ba78c",
+          "revision": "792e4e08-8f7b-4ce0-83bd-237a11135614",
+          "inputFingerprint": "e05a514f6d470a784d438be2eaa67488fb5789c15c41d240fda9ff9570b19a8c",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
     "unversioned": [
       {
         "id": "baec0fdd-c10d-456a-851f-35bc732c1f43",
@@ -100,13 +183,15 @@
   },
   "renders": {
     "latest": {
-      "id": "380dfc71-d44a-445a-8472-406ba8280da1",
-      "completedAt": 1797380879203,
+      "id": "f31680ea-e374-45a4-8fc1-a0edec34677e",
+      "completedAt": 1797572030313,
       "output": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-cross-land.mp4",
       "status": "completed",
-      "revision": null
+      "revision": "792e4e08-8f7b-4ce0-83bd-237a11135614"
     },
-    "retainedRevisions": []
+    "retainedRevisions": [
+      "792e4e08-8f7b-4ce0-83bd-237a11135614"
+    ]
   },
   "pendingArtifactCleanup": []
 }

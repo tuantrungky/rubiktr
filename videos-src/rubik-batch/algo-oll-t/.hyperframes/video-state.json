@@ -1,12 +1,12 @@
 {
   "version": 1,
   "historyId": "721b2fe7-3e6d-43f0-8460-cc9f61279e59",
-  "currentRevision": null,
+  "currentRevision": "0e2ee2be-389c-4cb8-a85e-6c048647f227",
   "pendingChanges": false,
   "files": {
     "algo-config.js": {
-      "hash": "47b858e09c39c47620ae033d9b3e82eb2837094f527766a8c67e58a4e3e1dd9a",
-      "content": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/47/47b858e09c39c47620ae033d9b3e82eb2837094f527766a8c67e58a4e3e1dd9a"
+      "hash": "a3ce0d26fe21283f8176d2c7ce7ebf26c89e17350dddf2967a5a24d59372328c",
+      "content": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/a3/a3ce0d26fe21283f8176d2c7ce7ebf26c89e17350dddf2967a5a24d59372328c"
     },
     "assets/gsap.min.js": {
       "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
@@ -45,21 +45,74 @@
       "content": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/0d/0da1161ae8d5a6d470ee3aa0bef54a13676334a34e4b22b1fdf4cbc02167fed6"
     },
     "pose-model.js": {
-      "hash": "234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9",
-      "content": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/23/234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9"
+      "hash": "786900525b897ce32e22651be3350b6840aa2d758b357cf7112f010dad95056a",
+      "content": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/78/786900525b897ce32e22651be3350b6840aa2d758b357cf7112f010dad95056a"
     },
     "assets/three.core.js": {
       "hash": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
       "content": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/61/613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
     }
   },
-  "revisions": {},
+  "revisions": {
+    "0e2ee2be-389c-4cb8-a85e-6c048647f227": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797572133851,
+      "endedAt": 1797572133852,
+      "files": {
+        "algo-config.js": {
+          "before": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/47/47b858e09c39c47620ae033d9b3e82eb2837094f527766a8c67e58a4e3e1dd9a",
+          "after": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/a3/a3ce0d26fe21283f8176d2c7ce7ebf26c89e17350dddf2967a5a24d59372328c"
+        },
+        "pose-model.js": {
+          "before": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/23/234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9",
+          "after": "/home/tpine/.cache/hyperframes/history/721b2fe7-3e6d-43f0-8460-cc9f61279e59/blobs/78/786900525b897ce32e22651be3350b6840aa2d758b357cf7112f010dad95056a"
+        }
+      }
+    }
+  },
   "checks": {
     "latest": {
-      "revision": null,
-      "id": "44efc977-d9e0-44f9-a01f-771ca83b8a71"
+      "revision": "0e2ee2be-389c-4cb8-a85e-6c048647f227",
+      "id": "f9000679-b107-4eac-a395-81ec1dd8caec"
     },
-    "revisions": {},
+    "revisions": {
+      "0e2ee2be-389c-4cb8-a85e-6c048647f227": [
+        {
+          "id": "f9000679-b107-4eac-a395-81ec1dd8caec",
+          "scope": "project",
+          "report": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-oll-t/.hyperframes/artifacts/checks/f9000679-b107-4eac-a395-81ec1dd8caec.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797572135878,
+          "contentHash": "8e57b26b5ffb09c19f0f8ca3e7b4498c6db86335f73b92d7ef5808343be65633",
+          "revision": "0e2ee2be-389c-4cb8-a85e-6c048647f227",
+          "inputFingerprint": "f81bc80b23886f6066f5767b83f23279bb6aecca27e098adef9d2e9f401ba2c4",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
     "unversioned": [
       {
         "id": "44efc977-d9e0-44f9-a01f-771ca83b8a71",
@@ -100,13 +153,15 @@
   },
   "renders": {
     "latest": {
-      "id": "d8d8e3ff-907c-49cd-a870-e412d37667bf",
-      "completedAt": 1797380976114,
+      "id": "d5b452c1-2e07-4d40-9a5e-626d1f14b7ce",
+      "completedAt": 1797572142513,
       "output": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-oll-t.mp4",
       "status": "completed",
-      "revision": null
+      "revision": "0e2ee2be-389c-4cb8-a85e-6c048647f227"
     },
-    "retainedRevisions": []
+    "retainedRevisions": [
+      "0e2ee2be-389c-4cb8-a85e-6c048647f227"
+    ]
   },
   "pendingArtifactCleanup": []
 }
