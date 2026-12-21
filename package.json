@@ -22,7 +22,7 @@
     "check:storage": "node scripts/check-no-browser-storage.mjs",
     "verify:p1p2": "node scripts/verify-p1p2.mjs",
     "verify": "bash verify.sh",
-    "build:pages": "VITE_BASE=/rubik-trainer/ npm run build",
+    "build:pages": "VITE_BASE=/rubiktr/ npm run build",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {
@@ -40,6 +40,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
+    "gh-pages": "^6.3.0",
     "globals": "^17.15.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
