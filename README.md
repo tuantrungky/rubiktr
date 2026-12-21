@@ -18,7 +18,12 @@ Webapp học giải Rubik 3×3 bằng tiếng Việt, cho trẻ dưới 15 tuổ
 - **Bấm giờ**: đồng hồ WCA (nhấn giữ để bắt đầu), scramble 20 bước, +2 giây / DNF; thống kê Best / Ao5 / Ao12 / Mean.
 - **Lịch sử**: danh sách các lượt giải, sửa hình phạt (+2/DNF), xóa lượt.
 - **Âm thanh & giao diện**: bật/tắt âm thanh (Web Audio, mặc định tắt), 3 giao diện (light / dark / neon), tùy biến phím điều khiển và các nút bấm giờ.
-- **PWA**: manifest + service worker có sẵn, cài được lên màn hình chính; deploy GitHub Pages với base `/rubiktr/`.
+- **Điều khiển nằm trong khối 3D**: toàn màn hình (CSS full-viewport, fallback native Fullscreen API), khóa góc nhìn xoay, zoom `+`/−, về góc nhìn ban đầu (nút ↺ hoặc bấm 2 lần nhanh vào khối), và nút `U` hiện/ẩn nhãn mặt. Mỗi nút ≥44×44px, dùng được bằng ngón tay.
+- **Nhãn mặt U/D/L/R/F/B**: chữ trên 6 viên tâm của khối 3D ở mọi màn (Trang chủ, Học, Bấm giờ, Tự do) và nhãn chữ nhỏ ở viên tâm của lưới 2D/editor. Mặc định bật ở bài `basic-1-notation`, tắt ở các bài khác; bấm `U` để đổi và lựa chọn được lưu.
+- **Tô màu tự do (mở rộng)**: Hoàn tác/Làm lại 30 bước (kể cả `Xoá trắng` — xóa ngay nhưng thông báo “Đã xoá trắng — bấm Hoàn tác để khôi phục”), viên tâm khóa mặc định (bấm 🔒 Khóa tâm để đổi sơ đồ màu), giữ nguyên bản tô dở khi chuyển sang Xoay mặt/Ngẫu nhiên rồi quay lại, chẩn đoán trực tiếp “Còn X ô · Mặt tiếp: F 7/9”, mobile tab hiển thị `F · 7/9 ✓`.
+- **Quét khối bằng camera**: 6 mặt theo thứ tự F → R → B → L → U → D, hiệu chuẩn màu bằng 6 viên tâm (CIE Lab), ô không chắc hiện `?`, chụp lại từng mặt, tải ảnh từng mặt làm fallback, chuyển sang Tô màu 2D. Không thêm dependency, không lưu ảnh/frame.
+- **PWA iPhone**: gợi ý nhẹ “Chia sẻ ⎙ → Thêm vào MH chính”, tắt được bằng “Đã hiểu”.
+- **PWA**: manifest + service worker có sẵn, cài được lên màn hình chính (iOS: gợi ý Chia sẻ → Thêm vào MH chính); deploy GitHub Pages base `/rubiktr/`.
 
 ## Công nghệ
 
@@ -44,12 +49,17 @@ npm run preview    # xem thử bản build (http://127.0.0.1:4173)
 npm run verify     # gate đầy đủ: typecheck, lint, test, check:storage, build, E2E, regression P1/P2
 ```
 
-Deploy lên GitHub Pages:
+Deploy lên GitHub Pages (làm trên `main` sau khi merge):
 
 ```bash
-npm run build:pages   # build với VITE_BASE=/rubiktr/
-npm run deploy        # đẩy dist/ lên nhánh gh-pages
+git switch main && git pull
+# merge PR của branch feat/ux-camera-2026-12-21 vào main
+git push origin main
+npm run build:pages   # VITE_BASE=/rubiktr/ + typecheck + vite build → dist/
+npm run deploy        # gh-pages -d dist → đẩy dist/ lên nhánh gh-pages
 ```
+
+`npm run deploy` đẩy `dist/` lên nhánh `gh-pages`; GitHub Pages phục vụ app ở `/rubiktr/`. Không cần server, không cần build lại trên server.
 
 > **Lưu ý**: thư mục `server/` cùng các script `npm start` / `npm run cert` là **di sản** từ thời kỳ Phase 3 (server HTTPS nội bộ + SQLite). UI hiện tại không dùng chúng; chúng chỉ còn được giữ cho test integration và làm static server cho Playwright E2E. Xem [DECISIONS.md](DECISIONS.md).
 
@@ -59,7 +69,7 @@ Toàn bộ dữ liệu người dùng nằm trong trình duyệt, do `src/api.ts
 
 | Key | Nội dung |
 |-----|----------|
-| `rubik-trainer-state` | Preferences: theme, keymap, sound, free_solve_view, learn_ui_prefs, bài học gần nhất… |
+| `rubik-trainer-state` | Preferences: theme, keymap, sound, free_solve_view, learn_ui_prefs, bài học gần nhất…, `show_face_labels` (nhãn mặt), `pwa_hint_dismissed` (đã đọc mẹo PWA) |
 | `rubik-trainer-solves` | Danh sách lượt giải (giới hạn 2000 lượt gần nhất) |
 | `rubik-trainer-pb` | Tóm tắt thống kê (Best/Ao5/Ao12/Mean, tổng số lượt) |
 | `rubik-trainer-progressList` | Tiến độ 16 bài học |
@@ -78,8 +88,12 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 │   ├── App.tsx              # UI chính + routes (home / learn / freeplay / timer / history)
 │   ├── api.ts               # tầng dữ liệu duy nhất — localStorage (prefix rubik-trainer-)
 │   ├── pages/               # FreeSolvePage, HistoryPage
-│   ├── components/          # CubeViewport, Stepper, TimerDisplay, FaceletEditor, SolutionsPanel…
-│   ├── cube3d/              # scene Three.js (CubeSceneController)
+│   ├── components/          # CubeViewport, Stepper, TimerDisplay, FaceletEditor, SolutionsPanel,
+│   │                        # CameraScannerModal (quét 6 mặt bằng camera)
+│   ├── camera/              # colorClassifier (CIE Lab), orientationGuide (thứ tự F→R→B→L→U→D)
+│   ├── hooks/               # useCubeFullscreen, usePaintHistory (undo/redo 30 bước)
+│   ├── utils/               # faceletModel — parse/encode tô màu, chẩn đoán, khóa tâm
+│   ├── cube3d/              # scene Three.js (CubeSceneController: zoom, rotate-lock, reset)
 │   ├── solver/              # multiplan (4 phương án) + kociemba + Web Worker
 │   ├── sound.ts             # Web Audio (mặc định tắt)
 │   └── assets/videos/       # 28 video thuật toán + sexy-move
@@ -99,11 +113,19 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 - `localStorage` bị khóa trong `src/api.ts` bằng gate `check:storage` (CI chạy trong `npm run verify`).
 - Cert tự ký trong `server/certs/` (nếu có) là di sản LAN-only, không liên quan runtime app.
 
+## Đã cập nhật 2026-12-21 (branch `feat/ux-camera-2026-12-21`, 5 commit 2573da0..0df712a)
+
+- P1–P2: HUD trong khối 3D (toàn màn hình CSS + fallback native, khóa góc, zoom, ↺ reset, `U` nhãn mặt), double-tap reset, nhãn U/D/L/R/F/B ở mọi màn 3D, token `--safe-*`.
+- P3: `faceletModel.ts` dùng chung, Hoàn tác/Làm lại 30 bước, khóa tâm mặc định, giữ bản tô dở qua chuyển chế độ, chẩn đoán trực tiếp, mobile tab `x/9`.
+- P4: scanner 6 mặt F→R→B→L→U→D, hiệu chuẩn CIE Lab từ 6 viên tâm, ô `?`, chụp lại, fallback tải ảnh, chuyển Tô màu 2D, không lưu frame/ảnh.
+- P5: gợi ý cài lên màn hình chính trên iPhone Safari, chỉ số 44px, `touch-action`, safe area/Dynamic Island.
+- Verify gate xanh (đo thực tế 2026-12-21): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit 200/200 ✓, integration 13/13 ✓, E2E 40/40 ✓, verify:p1p2 PASS ✓.
+
 ## Trạng thái (2026-12-21)
 
 - ✅ Hoàn tất các phase phát triển: engine 3D → giáo trình 16 bài → timer/lịch sử → UX/UI WCAG.
 - ✅ Chuyển đổi client-side (2026-12-18): thay server API bằng `localStorage`.
 - ✅ PWA + deploy GitHub Pages base `/rubiktr/`.
-- ✅ Verify gate xanh (đo thực tế 2026-12-21): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit+integration 186/186 ✓, E2E 33/33 ✓.
+- ✅ Verify gate xanh (đo thực tế 2026-12-21): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit 200/200 ✓, integration 13/13 ✓, E2E 40/40 ✓, verify:p1p2 PASS ✓.
 
-Xem thêm [STATUS.md](STATUS.md) (trạng thái chi tiết) và [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc).
+Xem thêm [STATUS.md](STATUS.md) (trạng thái chi tiết), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc) và [docs/PLAN-2026-12-21-ux-camera.md](docs/PLAN-2026-12-21-ux-camera.md) (kế hoạch P1–P5).
