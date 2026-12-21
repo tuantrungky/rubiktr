@@ -20,3 +20,9 @@ data/
 test-results/
 playwright-report/
 videos-gif/
+
+# Agent scratch / logs / backups (không commit lên github)
+.hermes/logs/
+.hermes/backups/
+logs/
+prompts/
