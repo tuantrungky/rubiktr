@@ -10,67 +10,25 @@ import {
 import { SOLVED_STATE_STRING } from '../../shared/cubeEngine'
 import { WCA_COLORS } from '../cube3d/constants'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import {
+  COLOR_NAMES,
+  EMPTY,
+  FACE_BASE_INDEX,
+  FACE_GRID_PLACEMENT,
+  FACE_LABELS_VI,
+  MOBILE_FACE_ORDER,
+  PALETTE_ORDER,
+  applyPaintAction,
+  getPaintDiagnostics,
+  parseStickers,
+  type FaceLetter,
+  type PaintTool,
+} from '../utils/faceletModel'
 
-export type NetFace = 'U' | 'R' | 'F' | 'D' | 'L' | 'B'
-type PaletteColor = keyof typeof WCA_COLORS
+export type NetFace = FaceLetter
 
-const FACE_BASE_INDEX: Record<NetFace, number> = {
-  U: 0,
-  R: 9,
-  F: 18,
-  D: 27,
-  L: 36,
-  B: 45,
-}
-
-const FACE_GRID_PLACEMENT: readonly { face: NetFace; row: number; col: number }[] = [
-  { face: 'U', row: 1, col: 2 },
-  { face: 'L', row: 2, col: 1 },
-  { face: 'F', row: 2, col: 2 },
-  { face: 'R', row: 2, col: 3 },
-  { face: 'B', row: 2, col: 4 },
-  { face: 'D', row: 3, col: 2 },
-]
-
-const FACE_LABELS: Record<NetFace, string> = {
-  U: 'Trên',
-  R: 'Phải',
-  F: 'Trước',
-  D: 'Dưới',
-  L: 'Trái',
-  B: 'Sau',
-}
-
-const COLOR_NAMES: Record<PaletteColor, string> = {
-  U: 'Vàng',
-  D: 'Trắng',
-  F: 'Xanh lá',
-  B: 'Xanh dương',
-  R: 'Đỏ',
-  L: 'Cam',
-}
-
-const PALETTE_ORDER: readonly PaletteColor[] = ['U', 'D', 'L', 'R', 'F', 'B']
-const MOBILE_FACE_ORDER: readonly NetFace[] = ['U', 'D', 'L', 'R', 'F', 'B']
-const EMPTY = '.'
 const DOUBLE_CLICK_MS = 280
 const HOLD_PRIME_MS = 350
-
-function isPaletteColor(value: string): value is PaletteColor {
-  return value in WCA_COLORS
-}
-
-function parseStickers(state: string): (PaletteColor | null)[] {
-  const chars = [...state]
-  return Array.from({ length: 54 }, (_, index) => {
-    const char = chars[index] ?? EMPTY
-    return isPaletteColor(char) ? char : null
-  })
-}
-
-function encodeStickers(stickers: readonly (PaletteColor | null)[]): string {
-  return stickers.map((color) => color ?? EMPTY).join('')
-}
 
 export interface CubeNet2DProps {
   stateString: string
@@ -79,6 +37,15 @@ export interface CubeNet2DProps {
   activeMove?: string | null
   disabled?: boolean
   showFaceLabels?: boolean
+  /** Mặc định khóa 6 viên tâm trong chế độ tô màu để tránh bấm nhầm. */
+  lockCentersDefault?: boolean
+  /** Chỉ số sticker (0..53) có độ tin cậy thấp từ camera scan (hiện dấu ?). */
+  uncertainIndices?: ReadonlySet<number>
+  canUndo?: boolean
+  canRedo?: boolean
+  onUndo?: () => void
+  onRedo?: () => void
+  paintNotice?: string | null
   onFaceMove?: (token: string) => void
   onChangeState?: (nextState: string) => void
 }
@@ -86,7 +53,7 @@ export interface CubeNet2DProps {
 /**
  * Lưới 2D trải chuẩn 4×3 (U trên; L F R B giữa; D dưới), mỗi mặt 3×3 ô bấm được.
  * - mode="rotate": 1 chạm = xoay thuận (R), 2 chạm nhanh = 180° (R2), giữ = xoay ngược (R').
- * - mode="paint": bảng chọn 6 màu + tẩy để tô trực tiếp lên 54 ô.
+ * - mode="paint": bảng chọn 6 màu + tẩy + khóa tâm + hoàn tác để tô trực tiếp lên 54 ô.
  */
 export default function CubeNet2D({
   stateString,
@@ -94,10 +61,18 @@ export default function CubeNet2D({
   activeMove = null,
   disabled = false,
   showFaceLabels = true,
+  lockCentersDefault = true,
+  uncertainIndices,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
+  paintNotice = null,
   onFaceMove,
   onChangeState,
 }: CubeNet2DProps) {
-  const [selectedTool, setSelectedTool] = useState<PaletteColor | 'erase'>('U')
+  const [selectedTool, setSelectedTool] = useState<PaintTool>('U')
+  const [lockCenters, setLockCenters] = useState(lockCentersDefault)
   const [paintMessage, setPaintMessage] = useState<string | null>(null)
   const [mobileFace, setMobileFace] = useState<NetFace>('U')
   const isMobile = useMediaQuery('(max-width: 640px)')
@@ -119,18 +94,13 @@ export default function CubeNet2D({
   )
 
   const stickers = useMemo(() => parseStickers(stateString), [stateString])
-  const counts = useMemo(() => {
-    const result: Record<PaletteColor, number> = { U: 0, D: 0, L: 0, R: 0, F: 0, B: 0 }
-    for (const sticker of stickers) {
-      if (sticker) result[sticker] += 1
-    }
-    return result
-  }, [stickers])
+  const diagnostics = useMemo(() => getPaintDiagnostics(stateString), [stateString])
+  const { counts, faceCounts, emptyCount, centerError, nextIncompleteFace } = diagnostics
 
   const activeFace = activeMove ? (activeMove.charAt(0).toUpperCase() as NetFace) : null
   useEffect(() => {
-    if (isMobile && activeFace) setMobileFace(activeFace)
-  }, [activeFace, isMobile])
+    if (isMobile && mode === 'rotate' && activeFace) setMobileFace(activeFace)
+  }, [activeFace, isMobile, mode])
   const activeBadge = activeMove
     ? activeMove.endsWith("'")
       ? '↺'
@@ -141,27 +111,17 @@ export default function CubeNet2D({
 
   const paintSticker = (index: number) => {
     if (disabled || !onChangeState) return
-    const current = stickers[index]
-    if (selectedTool === 'erase') {
-      if (current === null) return
-      const next = [...stickers]
-      next[index] = null
-      onChangeState(encodeStickers(next))
-      setPaintMessage(null)
-      return
+    const result = applyPaintAction({
+      stickers,
+      counts,
+      index,
+      tool: selectedTool,
+      lockCenters,
+    })
+    setPaintMessage(result.error)
+    if (result.changed) {
+      onChangeState(result.nextState)
     }
-    if (current === selectedTool) {
-      setPaintMessage(null)
-      return
-    }
-    if (counts[selectedTool] >= 9) {
-      setPaintMessage('Mỗi màu tối đa 9 viên — dùng Tẩy để đổi màu.')
-      return
-    }
-    const next = [...stickers]
-    next[index] = selectedTool
-    onChangeState(encodeStickers(next))
-    setPaintMessage(null)
   }
 
   const clearTimers = (face: NetFace) => {
@@ -235,16 +195,17 @@ export default function CubeNet2D({
       const r = Math.floor(cell / 3) + 1
       const c = (cell % 3) + 1
       const isCenter = cell === 4
+      const isUncertain = Boolean(uncertainIndices?.has(index))
       const colorLabel = color ? COLOR_NAMES[color] : 'chưa tô'
       const ariaLabel =
         mode === 'paint'
-          ? `Mặt ${face} ${FACE_LABELS[face]}, hàng ${r} cột ${c}${isCenter ? ' (tâm)' : ''}: ${colorLabel}`
-          : `Xoay mặt ${face} ${FACE_LABELS[face]} (ô ${r}-${c}, màu ${colorLabel})`
+          ? `Mặt ${face} ${FACE_LABELS_VI[face]}, hàng ${r} cột ${c}${isCenter ? ' (tâm)' : ''}: ${colorLabel}${isUncertain ? ' (cần kiểm tra)' : ''}`
+          : `Xoay mặt ${face} ${FACE_LABELS_VI[face]} (ô ${r}-${c}, màu ${colorLabel})`
       return (
         <button
           key={index}
           type="button"
-          className={`cube-net-sticker${isCenter ? ' center' : ''}${color ? '' : ' empty'}`}
+          className={`cube-net-sticker${isCenter ? ' center' : ''}${color ? '' : ' empty'}${isUncertain ? ' uncertain' : ''}`}
           data-sticker-index={index}
           data-color={color ?? EMPTY}
           style={
@@ -265,7 +226,18 @@ export default function CubeNet2D({
               handleRotateClick(face, e)
             }
           }}
-        />
+        >
+          {isCenter && showFaceLabels && (
+            <span className="cube-net-center-label" aria-hidden="true">
+              {face}
+            </span>
+          )}
+          {isUncertain && (
+            <span className="cube-net-uncertain-badge" aria-hidden="true">
+              ?
+            </span>
+          )}
+        </button>
       )
     })
   }
@@ -273,7 +245,7 @@ export default function CubeNet2D({
   const renderFaceHead = (face: NetFace) => (
     <div className="cube-net-face-head">
       <span>
-        {face} · {FACE_LABELS[face]}
+        {face} · {FACE_LABELS_VI[face]}
       </span>
       {activeFace === face && activeBadge && (
         <span className="cube-net-move-badge" aria-hidden="true">
@@ -298,6 +270,8 @@ export default function CubeNet2D({
     )
   }
 
+  const showHistoryButtons = Boolean(onUndo || onRedo)
+
   return (
     <div className="cube-net-2d-wrap">
       {mode === 'paint' && (
@@ -305,11 +279,12 @@ export default function CubeNet2D({
           <div className="facelet-palette" role="group" aria-label="Bảng chọn màu 2D">
             {PALETTE_ORDER.map((color) => {
               const active = selectedTool === color
+              const isFull = counts[color] >= 9
               return (
                 <button
                   key={color}
                   type="button"
-                  className={`palette-swatch${active ? ' active' : ''}`}
+                  className={`palette-swatch${active ? ' active' : ''}${isFull ? ' is-full' : ''}`}
                   aria-label={`Chọn màu ${COLOR_NAMES[color]} ${counts[color]}/9`}
                   aria-pressed={active}
                   disabled={disabled}
@@ -324,7 +299,9 @@ export default function CubeNet2D({
                     style={{ '--swatch': WCA_COLORS[color] } as CSSProperties}
                   />
                   <span className="palette-name">{COLOR_NAMES[color]}</span>{' '}
-                  <span className="palette-count">{counts[color]}/9</span>
+                  <span className="palette-count">
+                    {counts[color]}/9{isFull ? ' ✓' : ''}
+                  </span>
                 </button>
               )
             })}
@@ -373,24 +350,90 @@ export default function CubeNet2D({
               </button>
             )}
           </div>
+
+          <div className="cube-net-paint-tools" role="group" aria-label="Công cụ tô màu">
+            <button
+              type="button"
+              className={`button cube-net-lock-centers${lockCenters ? ' is-locked' : ''}`}
+              aria-pressed={lockCenters}
+              aria-label={lockCenters ? 'Mở khóa tâm' : 'Khóa tâm'}
+              disabled={disabled}
+              onClick={() => {
+                setLockCenters((prev) => !prev)
+                setPaintMessage(null)
+              }}
+            >
+              {lockCenters ? '🔒 Khóa tâm' : '🔓 Đã mở tâm'}
+            </button>
+            {showHistoryButtons && (
+              <>
+                <button
+                  type="button"
+                  className="button cube-net-history-btn"
+                  disabled={disabled || !canUndo}
+                  onClick={() => {
+                    setPaintMessage(null)
+                    onUndo?.()
+                  }}
+                >
+                  ↶ Hoàn tác
+                </button>
+                <button
+                  type="button"
+                  className="button cube-net-history-btn"
+                  disabled={disabled || !canRedo}
+                  onClick={() => {
+                    setPaintMessage(null)
+                    onRedo?.()
+                  }}
+                >
+                  ↷ Làm lại
+                </button>
+              </>
+            )}
+          </div>
+
+          {paintNotice && (
+            <p className="free-solve-toast" role="status">
+              {paintNotice}
+            </p>
+          )}
+
           {paintMessage && (
             <p className="facelet-message" role="alert">
               {paintMessage}
             </p>
           )}
+
+          <p
+            className={`cube-net-diagnostics${centerError ? ' is-warn' : emptyCount === 0 ? ' is-ready' : ''}`}
+            role="status"
+          >
+            {centerError
+              ? centerError
+              : emptyCount > 0
+                ? `Còn ${emptyCount} ô chưa tô${nextIncompleteFace ? ` · Mặt tiếp: ${nextIncompleteFace} (${faceCounts[nextIncompleteFace]}/9)` : ''}`
+                : 'Đã tô đủ 54/54 ô — sẵn sàng giải!'}
+          </p>
         </div>
       )}
 
       {isMobile ? (
         <div className="cube-net-mobile" data-cube-state={stateString}>
-          <div className="cube-net-mobile-preview" aria-hidden="true">
+          <div className="cube-net-mobile-preview" role="group" aria-label="Sơ đồ 6 mặt chọn nhanh">
             {FACE_GRID_PLACEMENT.map(({ face, row, col }) => {
               const base = FACE_BASE_INDEX[face]
+              const active = face === mobileFace
               return (
-                <div
+                <button
                   key={face}
-                  className={`cube-net-preview-face${face === mobileFace ? ' active' : ''}`}
+                  type="button"
+                  className={`cube-net-preview-face${active ? ' active' : ''}`}
                   style={{ gridRow: row, gridColumn: col }}
+                  aria-label={`Xem mặt ${face} ${FACE_LABELS_VI[face]}${mode === 'paint' ? ` (${faceCounts[face]}/9)` : ''}`}
+                  aria-pressed={active}
+                  disabled={disabled}
+                  onClick={() => setMobileFace(face)}
                 >
                   {Array.from({ length: 9 }, (_, cell) => {
                     const color = stickers[base + cell]
@@ -406,7 +449,7 @@ export default function CubeNet2D({
                       />
                     )
                   })}
-                </div>
+                </button>
               )
             })}
           </div>
@@ -418,6 +461,8 @@ export default function CubeNet2D({
           >
             {MOBILE_FACE_ORDER.map((face) => {
               const active = face === mobileFace
+              const filled = faceCounts[face]
+              const complete = filled === 9
               return (
                 <button
                   key={face}
@@ -426,11 +471,13 @@ export default function CubeNet2D({
                   id={`cube-net-mobile-tab-${face}`}
                   aria-selected={active}
                   aria-controls={`cube-net-mobile-panel-${face}`}
-                  className={`cube-net-mobile-tab${active ? ' active' : ''}`}
+                  className={`cube-net-mobile-tab${active ? ' active' : ''}${mode === 'paint' && complete ? ' is-complete' : ''}`}
                   disabled={disabled}
                   onClick={() => setMobileFace(face)}
                 >
-                  {face} · {FACE_LABELS[face]}
+                  {mode === 'paint'
+                    ? `${face} · ${filled}/9${complete ? ' ✓' : ''}`
+                    : `${face} · ${FACE_LABELS_VI[face]}`}
                 </button>
               )
             })}

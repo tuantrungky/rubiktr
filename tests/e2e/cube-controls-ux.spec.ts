@@ -197,3 +197,59 @@ test('Rotate-lock, zoom buttons, and universal face labels persist and sync', as
   await page.locator('.app-nav').getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.getByRole('checkbox', { name: 'Hiện nhãn mặt U D L R F B' })).toBeChecked()
 })
+
+test('Free-color UX: center lock default, Xoá trắng + Hoàn tác/Làm lại, draft preservation', async ({
+  page,
+}) => {
+  await seedGuideDismissed(page)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  await page.locator('.app-nav').getByRole('button', { name: 'Tự do', exact: true }).click()
+  await page.getByRole('tab', { name: 'Tô màu 2D' }).click()
+
+  const grid = page.locator('.cube-net-2d-grid')
+  const initialState = await grid.getAttribute('data-cube-state')
+  expect(initialState).toBeTruthy()
+
+  // Center lock is ON by default: clicking center with eraser does not change state and warns
+  await page.getByRole('button', { name: 'Tẩy bỏ màu' }).click()
+  await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
+  await expect(grid).toHaveAttribute('data-cube-state', initialState!)
+  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm đã khóa')
+
+  // Unlocking centers allows editing center sticker
+  await page.getByRole('button', { name: 'Mở khóa tâm' }).click()
+  await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
+  await expect(grid).not.toHaveAttribute('data-cube-state', initialState!)
+
+  // Undo restores center sticker
+  await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', initialState!)
+
+  // Erase corner (index 0), then Xoá trắng -> instant 54 dots -> Hoàn tác -> Làm lại
+  await page.locator('.cube-net-face-u .cube-net-sticker').first().click()
+  const beforeClear = await grid.getAttribute('data-cube-state')
+  expect(beforeClear).not.toBe(initialState)
+  expect(beforeClear).not.toBe('.'.repeat(54))
+
+  await page.getByRole('button', { name: 'Xoá trắng' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', '.'.repeat(54))
+  await expect(page.locator('.free-solve-toast')).toContainText('Đã xoá trắng')
+
+  await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', beforeClear!)
+
+  await page.getByRole('button', { name: '↷ Làm lại' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', '.'.repeat(54))
+
+  // Restore partial draft across mode switch Tô màu 2D -> Xoay mặt -> Tô màu 2D
+  await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', beforeClear!)
+  await page.getByRole('tab', { name: 'Xoay mặt' }).click()
+  await page.getByRole('tab', { name: 'Tô màu 2D' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', beforeClear!)
+  await expect(page.locator('.facelet-status')).toContainText('Đang giữ bản tô màu dở dang')
+
+  const axe = await new AxeBuilder({ page }).analyze()
+  expect(axe.violations).toEqual([])
+})

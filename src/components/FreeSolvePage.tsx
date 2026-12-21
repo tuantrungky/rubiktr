@@ -13,6 +13,8 @@ import CubeStage from './CubeStage'
 import CubeViewport from './CubeViewport'
 import { moveForKey, type KeyMap } from './FacePad'
 import { useFaceMoveQueue } from '../hooks/useFaceMoveQueue'
+import { usePaintHistory } from '../hooks/usePaintHistory'
+import { EMPTY } from '../utils/faceletModel'
 import SolutionsPanel from './SolutionsPanel'
 
 export type FreeSolveView = '3d' | '2d'
@@ -78,7 +80,12 @@ export default function FreeSolvePage({
   const [stepIndex, setStepIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [manualCancelToast, setManualCancelToast] = useState<string | null>(null)
+  const [paintNotice, setPaintNotice] = useState<string | null>(null)
   const [queueResetCount, setQueueResetCount] = useState(0)
+
+  const paintHistory = usePaintHistory(SOLVED_STATE_STRING)
+  const paintDraftRef = useRef<string | null>(null)
+  const hasUnsavedPaintDraftRef = useRef(false)
 
   const activePlanObj = plans[activePlan] ?? null
   const isSolved = stateString === SOLVED_STATE_STRING
@@ -186,36 +193,75 @@ export default function FreeSolvePage({
     setSolveError(null)
     setStatusNotice(null)
     setManualCancelToast(null)
+    setPaintNotice(null)
     setQueueResetCount((count) => count + 1)
     clearSolutions()
+    if (inputMode === 'paint' && hasUnsavedPaintDraftRef.current) {
+      paintDraftRef.current = stateString
+    }
     setInputMode('rotate')
     const scramble = generateScramble(20)
     const cube = createSolvedCube().applyMoves(scramble)
     applyImmediateState(cube.getStateString())
-  }, [applyImmediateState, clearSolutions])
+  }, [applyImmediateState, clearSolutions, inputMode, stateString])
 
   const handleReset = useCallback(() => {
     setSolveError(null)
     setStatusNotice(null)
     setManualCancelToast(null)
+    setPaintNotice(null)
     setQueueResetCount((count) => count + 1)
     clearSolutions()
+    hasUnsavedPaintDraftRef.current = false
+    paintDraftRef.current = null
+    if (inputMode === 'paint') {
+      paintHistory.push(SOLVED_STATE_STRING)
+    } else {
+      paintHistory.reset(SOLVED_STATE_STRING)
+    }
     applyImmediateState(SOLVED_STATE_STRING)
-  }, [applyImmediateState, clearSolutions])
+  }, [applyImmediateState, clearSolutions, inputMode, paintHistory])
 
   const handlePaintChange = useCallback(
     (nextState: string) => {
       setSolveError(null)
       setStatusNotice(null)
       if (showSolutions) clearSolutions()
-      setStateString(nextState)
-      if (!nextState.includes('.')) {
-        engineRef.current = new CubeEngine(nextState)
-        controllerRef.current?.setCubeState(nextState)
+      paintHistory.push(nextState)
+      paintDraftRef.current = nextState
+      hasUnsavedPaintDraftRef.current = true
+      const clearedAll = EMPTY.repeat(54)
+      if (nextState === clearedAll && stateString !== clearedAll) {
+        setPaintNotice('Đã xoá trắng — bấm Hoàn tác để khôi phục')
+      } else {
+        setPaintNotice(null)
       }
+      setStateString(nextState)
     },
-    [clearSolutions, showSolutions],
+    [clearSolutions, paintHistory, showSolutions, stateString],
   )
+
+  const handlePaintUndo = useCallback(() => {
+    const restored = paintHistory.undo()
+    if (restored === null) return
+    setSolveError(null)
+    setStatusNotice(null)
+    setPaintNotice(null)
+    paintDraftRef.current = restored
+    hasUnsavedPaintDraftRef.current = true
+    setStateString(restored)
+  }, [paintHistory])
+
+  const handlePaintRedo = useCallback(() => {
+    const restored = paintHistory.redo()
+    if (restored === null) return
+    setSolveError(null)
+    setStatusNotice(null)
+    setPaintNotice(null)
+    paintDraftRef.current = restored
+    hasUnsavedPaintDraftRef.current = true
+    setStateString(restored)
+  }, [paintHistory])
 
   const handleSolve = useCallback(() => {
     setSolveError(null)
@@ -254,6 +300,9 @@ export default function FreeSolvePage({
     const snapshot = stateString
     engineRef.current = new CubeEngine(snapshot)
     controllerRef.current?.setCubeState(snapshot)
+    hasUnsavedPaintDraftRef.current = false
+    paintDraftRef.current = null
+    setPaintNotice(null)
 
     setInputMode('rotate')
     setSolveStartState(snapshot)
@@ -297,9 +346,15 @@ export default function FreeSolvePage({
   }, [stateString])
 
   const handleExtendImpossible = useCallback(() => {
-    if (!solveStartState || extendingImpossible) return
+    if (!solveStartState || solveStartState.includes('.') || extendingImpossible) return
     const client = workerClientRef.current
     if (!client) return
+    let scheme
+    try {
+      scheme = deriveScheme(solveStartState)
+    } catch {
+      return
+    }
 
     const currentLen = plans.impossible?.length ?? 25
     const nextTarget = Math.min(21, Math.max(1, currentLen - 1))
@@ -309,7 +364,7 @@ export default function FreeSolvePage({
     cancelSolveRef.current = client.solve(
       {
         state: solveStartState,
-        colorScheme: deriveScheme(solveStartState),
+        colorScheme: scheme,
         plans: ['impossible'],
         timeBudgetMs: 3000,
         maxImpossibleMoves: nextTarget,
@@ -443,18 +498,42 @@ export default function FreeSolvePage({
     }
   }, [activePlanObj, animateSingleMove, isPlaying, stepIndex])
 
+  const switchToPaint = useCallback(() => {
+    clearSolutions()
+    setInputMode('paint')
+    setSolveError(null)
+    setPaintNotice(null)
+    if (hasUnsavedPaintDraftRef.current && paintDraftRef.current !== null) {
+      if (paintDraftRef.current !== stateString) {
+        setStateString(paintDraftRef.current)
+        setStatusNotice('Đang giữ bản tô màu dở dang')
+      }
+    } else {
+      paintHistory.reset(stateString)
+      paintDraftRef.current = stateString
+    }
+  }, [clearSolutions, paintHistory, stateString])
+
   const switchToRotate = useCallback(
     (nextView?: FreeSolveView) => {
       setInputMode('rotate')
       setSolveError(null)
-      if (stateString.includes('.')) {
-        const fallback = engineRef.current.getStateString()
-        controllerRef.current?.setCubeState(fallback)
-        setStateString(fallback)
+      setPaintNotice(null)
+      if (inputMode === 'paint') {
+        if (stateString.includes('.')) {
+          paintDraftRef.current = stateString
+          hasUnsavedPaintDraftRef.current = true
+          const fallback = engineRef.current.getStateString()
+          controllerRef.current?.setCubeState(fallback)
+          setStateString(fallback)
+        } else {
+          engineRef.current = new CubeEngine(stateString)
+          controllerRef.current?.setCubeState(stateString)
+        }
       }
       if (nextView) onViewChange(nextView)
     },
-    [onViewChange, stateString],
+    [inputMode, onViewChange, stateString],
   )
 
   const is2DShown = view === '2d' || inputMode === 'paint'
@@ -530,11 +609,7 @@ export default function FreeSolvePage({
               aria-selected={inputMode === 'paint'}
               className={`segmented-btn${inputMode === 'paint' ? ' active' : ''}`}
               disabled={busy}
-              onClick={() => {
-                clearSolutions()
-                setInputMode('paint')
-                setSolveError(null)
-              }}
+              onClick={switchToPaint}
             >
               Tô màu 2D
             </button>
@@ -574,6 +649,11 @@ export default function FreeSolvePage({
             mode={inputMode}
             activeMove={activeMove}
             disabled={busy}
+            canUndo={paintHistory.canUndo}
+            canRedo={paintHistory.canRedo}
+            onUndo={handlePaintUndo}
+            onRedo={handlePaintRedo}
+            paintNotice={paintNotice}
             onFaceMove={handleFaceMove}
             onChangeState={handlePaintChange}
           />
