@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useCubeFullscreen } from '../hooks/useCubeFullscreen'
 import FacePad, { type KeyMap } from './FacePad'
 
 export interface CubeStageProps {
@@ -9,6 +10,12 @@ export interface CubeStageProps {
   showKeyboardHints?: boolean
   keymap?: KeyMap
   onResetView?: () => void
+  onZoomIn?: () => void
+  onZoomOut?: () => void
+  rotateLocked?: boolean
+  onToggleRotateLocked?: () => void
+  showFaceLabels?: boolean
+  onToggleFaceLabels?: () => void
   header?: ReactNode
   footer?: ReactNode
   sticky?: boolean
@@ -18,7 +25,8 @@ export interface CubeStageProps {
 
 /**
  * Khung sân khấu chung cho mọi tab có khối 3D:
- * CubeViewport + nút Về góc nhìn ban đầu + dải 12 nút xoay mặt ngay bên dưới.
+ * CubeViewport + HUD điều khiển trong khung (nhãn mặt, toàn màn hình, khóa góc, reset, zoom)
+ * + dải 12 nút xoay mặt ngay bên dưới.
  */
 export default function CubeStage({
   viewport,
@@ -28,42 +36,140 @@ export default function CubeStage({
   showKeyboardHints = true,
   keymap,
   onResetView,
+  onZoomIn,
+  onZoomOut,
+  rotateLocked = false,
+  onToggleRotateLocked,
+  showFaceLabels = false,
+  onToggleFaceLabels,
   header,
   footer,
   sticky = false,
   showStrip = true,
   className = '',
 }: CubeStageProps) {
-  const classes = ['cube-stage', sticky ? 'is-sticky' : '', className].filter(Boolean).join(' ')
+  const stageRef = useRef<HTMLDivElement>(null)
+  const fullscreenBtnRef = useRef<HTMLButtonElement>(null)
+  const { isFullscreen, toggleFullscreen } = useCubeFullscreen(stageRef, fullscreenBtnRef)
+
+  const classes = [
+    'cube-stage',
+    sticky ? 'is-sticky' : '',
+    isFullscreen ? 'is-fullscreen' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <div className={classes}>
+    <div ref={stageRef} className={classes}>
       {header}
-      <div className="cube-stage-viewport-wrap">
-        {viewport}
-        {onResetView ? (
-          <button
-            type="button"
-            className="cube-stage-reset-view"
-            aria-label="Về góc nhìn ban đầu"
-            title="Về góc nhìn ban đầu"
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onResetView}
-          >
-            ↺
-          </button>
+      <div className="cube-stage-body">
+        <div className="cube-stage-viewport-wrap">
+          {viewport}
+
+          {onToggleFaceLabels ? (
+            <div className="cube-stage-hud cube-stage-hud-tl">
+              <button
+                type="button"
+                className={`cube-stage-hud-btn${showFaceLabels ? ' is-active' : ''}`}
+                aria-pressed={showFaceLabels}
+                aria-label="Nhãn mặt U D L R F B"
+                title="Hiện/ẩn nhãn mặt U D L R F B"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onToggleFaceLabels}
+              >
+                U
+              </button>
+            </div>
+          ) : null}
+
+          {rotateLocked ? (
+            <span className="cube-stage-lock-badge" aria-hidden="true">
+              Đã khóa góc
+            </span>
+          ) : null}
+
+          <div className="cube-stage-hud cube-stage-hud-tr">
+            <button
+              ref={fullscreenBtnRef}
+              type="button"
+              className={`cube-stage-hud-btn${isFullscreen ? ' is-active' : ''}`}
+              aria-pressed={isFullscreen}
+              aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+              title={isFullscreen ? 'Thoát toàn màn hình (Esc)' : 'Toàn màn hình'}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={toggleFullscreen}
+            >
+              {isFullscreen ? '✕' : '⤢'}
+            </button>
+            {onToggleRotateLocked ? (
+              <button
+                type="button"
+                className={`cube-stage-hud-btn${rotateLocked ? ' is-locked' : ''}`}
+                aria-pressed={rotateLocked}
+                aria-label={rotateLocked ? 'Mở khóa xoay góc nhìn' : 'Khóa xoay góc nhìn'}
+                title={rotateLocked ? 'Mở khóa xoay góc nhìn' : 'Khóa xoay góc nhìn'}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onToggleRotateLocked}
+              >
+                {rotateLocked ? '🔒' : '🔓'}
+              </button>
+            ) : null}
+            {onResetView ? (
+              <button
+                type="button"
+                className="cube-stage-hud-btn cube-stage-reset-view"
+                aria-label="Về góc nhìn ban đầu"
+                title="Về góc nhìn ban đầu"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onResetView}
+              >
+                ↺
+              </button>
+            ) : null}
+          </div>
+
+          {onZoomOut || onZoomIn ? (
+            <div className="cube-stage-hud cube-stage-hud-br">
+              {onZoomOut ? (
+                <button
+                  type="button"
+                  className="cube-stage-hud-btn"
+                  aria-label="Thu nhỏ khối Rubik"
+                  title="Thu nhỏ"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={onZoomOut}
+                >
+                  −
+                </button>
+              ) : null}
+              {onZoomIn ? (
+                <button
+                  type="button"
+                  className="cube-stage-hud-btn"
+                  aria-label="Phóng to khối Rubik"
+                  title="Phóng to"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={onZoomIn}
+                >
+                  +
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {showStrip ? (
+          <FacePad
+            mode="strip"
+            onFaceMove={onFaceMove}
+            disabled={faceMoveDisabled}
+            expectedToken={expectedToken}
+            showKeyboardHints={showKeyboardHints}
+            keymap={keymap}
+          />
         ) : null}
       </div>
-      {showStrip ? (
-        <FacePad
-          mode="strip"
-          onFaceMove={onFaceMove}
-          disabled={faceMoveDisabled}
-          expectedToken={expectedToken}
-          showKeyboardHints={showKeyboardHints}
-          keymap={keymap}
-        />
-      ) : null}
       {footer}
     </div>
   )

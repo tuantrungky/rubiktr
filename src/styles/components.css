@@ -153,17 +153,45 @@
   max-width: 100%;
 }
 
+.cube-stage-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
 .cube-stage-viewport-wrap {
   position: relative;
   width: 100%;
   min-width: 0;
 }
 
-.cube-stage-reset-view {
+.cube-stage-hud {
   position: absolute;
-  top: 8px;
-  right: 8px;
   z-index: 4;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.cube-stage-hud-tl {
+  top: 4px;
+  left: 4px;
+}
+
+.cube-stage-hud-tr {
+  top: 4px;
+  right: 4px;
+}
+
+.cube-stage-hud-br {
+  right: 4px;
+  bottom: 4px;
+}
+
+.cube-stage-hud-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -171,33 +199,121 @@
   height: 44px;
   min-width: 44px;
   min-height: 44px;
+  padding: 0;
   border: 1px solid var(--border-color);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-color) 86%, transparent);
+  background: color-mix(in srgb, var(--surface-color) 92%, transparent);
   backdrop-filter: blur(6px);
   color: var(--text-primary);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 700;
   line-height: 1;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   box-shadow: var(--shadow-sm);
   transition: var(--transition-base);
 }
 
-@media (hover: hover) {
-  .cube-stage-reset-view:hover {
-    background: var(--surface-color);
-    border-color: var(--primary-color);
+.cube-stage-hud-btn.is-active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: var(--on-primary);
+}
+
+.cube-stage-hud-btn.is-locked {
+  border-color: var(--warning-color);
+  background: color-mix(in srgb, var(--warning-color) 32%, var(--surface-color));
+  color: var(--text-primary);
+}
+
+.cube-stage-lock-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--warning-color);
+  border-radius: 999px;
+  background: var(--surface-color);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 359px) {
+  .cube-stage-lock-badge {
+    display: none;
   }
 }
 
-.cube-stage-reset-view:active {
+@media (hover: hover) {
+  .cube-stage-hud-btn:hover {
+    background: var(--surface-color);
+    border-color: var(--primary-color);
+  }
+
+  .cube-stage-hud-btn.is-active:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+}
+
+.cube-stage-hud-btn:active {
   transform: scale(0.94);
 }
 
-.cube-stage-reset-view:focus-visible {
+.cube-stage-hud-btn:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+.cube-stage.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 100 !important;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none !important;
+  margin: 0;
+  padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom))
+    calc(8px + var(--safe-left));
+  background: var(--bg-color);
+  overflow: hidden;
+}
+
+.cube-stage.is-fullscreen .cube-stage-body {
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 8px;
+}
+
+.cube-stage.is-fullscreen .cube-stage-viewport-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+
+.cube-stage.is-fullscreen .cube-viewport-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.cube-stage.is-fullscreen .cube-viewport {
+  flex: 1 1 0;
+  height: 100% !important;
+  min-height: 180px;
+}
+
+.cube-stage.is-fullscreen .face-pad-strip {
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
@@ -212,7 +328,7 @@
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .cube-stage {
+  .cube-stage-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -229,6 +345,32 @@
   }
 
   .cube-stage .face-strip-tile {
+    min-height: 44px;
+  }
+}
+
+@media (orientation: landscape) {
+  .cube-stage.is-fullscreen .cube-stage-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cube-stage.is-fullscreen .cube-stage-viewport-wrap {
+    height: 100%;
+  }
+
+  .cube-stage.is-fullscreen .face-pad-strip {
+    width: auto;
+  }
+
+  .cube-stage.is-fullscreen .face-strip {
+    grid-template-columns: repeat(2, minmax(44px, 56px));
+    gap: 6px;
+  }
+
+  .cube-stage.is-fullscreen .face-strip-tile {
     min-height: 44px;
   }
 }

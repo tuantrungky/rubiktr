@@ -25,6 +25,10 @@ export interface FreeSolvePageProps {
   onSpeedChange: (speed: Speed) => void
   reducedMotion: boolean
   keymap: KeyMap
+  rotateLocked?: boolean
+  onToggleRotateLocked?: () => void
+  showFaceLabels?: boolean
+  onToggleFaceLabels?: () => void
   onOpenLesson?: (lessonId: string) => void
 }
 
@@ -37,8 +41,18 @@ export default function FreeSolvePage({
   onSpeedChange,
   reducedMotion,
   keymap,
+  rotateLocked: rotateLockedProp,
+  onToggleRotateLocked,
+  showFaceLabels: showFaceLabelsProp,
+  onToggleFaceLabels,
   onOpenLesson,
 }: FreeSolvePageProps) {
+  const [localRotateLocked, setLocalRotateLocked] = useState(false)
+  const [localShowFaceLabels, setLocalShowFaceLabels] = useState(false)
+  const rotateLocked = rotateLockedProp ?? localRotateLocked
+  const showFaceLabels = showFaceLabelsProp ?? localShowFaceLabels
+  const handleToggleRotateLocked = onToggleRotateLocked ?? (() => setLocalRotateLocked((p) => !p))
+  const handleToggleFaceLabels = onToggleFaceLabels ?? (() => setLocalShowFaceLabels((p) => !p))
   const engineRef = useRef<CubeEngine>(createSolvedCube())
   const controllerRef = useRef<CubeSceneController | null>(null)
   const workerClientRef = useRef<MultiPlanClient | null>(null)
@@ -535,6 +549,8 @@ export default function FreeSolvePage({
                 stateString={stateString}
                 speed={speed}
                 reducedMotion={reducedMotion}
+                showFaceLabels={showFaceLabels}
+                rotateLocked={rotateLocked}
                 controllerRef={controllerRef}
                 label="Khối Rubik 3D tự do"
               />
@@ -545,6 +561,12 @@ export default function FreeSolvePage({
             showKeyboardHints={false}
             keymap={keymap}
             onResetView={() => controllerRef.current?.resetView()}
+            onZoomIn={() => controllerRef.current?.zoomIn()}
+            onZoomOut={() => controllerRef.current?.zoomOut()}
+            rotateLocked={rotateLocked}
+            onToggleRotateLocked={handleToggleRotateLocked}
+            showFaceLabels={showFaceLabels}
+            onToggleFaceLabels={handleToggleFaceLabels}
           />
         ) : (
           <CubeNet2D

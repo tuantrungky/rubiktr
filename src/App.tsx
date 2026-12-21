@@ -153,6 +153,7 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(false)
   const [showFaceLabels, setShowFaceLabels] = useState(false)
   const [faceLabelsTouched, setFaceLabelsTouched] = useState(false)
+  const [rotateLocked, setRotateLocked] = useState(false)
   const [guideDismissed, setGuideDismissed] = useState(false)
   const [keymap, setKeymap] = useState<KeyMap>(DEFAULT_KEYMAP)
   const [theme, setTheme] = useState<Theme>('light')
@@ -197,10 +198,9 @@ export default function App() {
   const learnMoves = useMemo(() => parseMoves(activeNotation), [activeNotation])
   const currentStepHint = (currentStep as { readonly hint?: string } | undefined)?.hint ?? null
 
-  /** Chỉ bài Làm quen có công tắc nhãn mặt; mặc định bật ở đó, ẩn/tắt ở bài khác & Bấm giờ. */
+  /** Bài Làm quen mặc định bật nhãn mặt khi bé chưa chỉnh; các tab khác mặc định tắt rồi giữ theo lựa chọn đã lưu. */
   const isNotationLesson = route === 'learn' && selectedLessonId === 'basic-1-notation'
-  const effectiveFaceLabels =
-    isNotationLesson && (faceLabelsTouched ? showFaceLabels : true)
+  const effectiveFaceLabels = faceLabelsTouched ? showFaceLabels : isNotationLesson
 
   const refreshStats = useCallback(async () => {
     try {
@@ -876,6 +876,10 @@ export default function App() {
     updateAppState('show_face_labels', next)
   }, [effectiveFaceLabels, updateAppState])
 
+  const handleToggleRotateLocked = useCallback(() => {
+    setRotateLocked((prev) => !prev)
+  }, [])
+
   const handleThemeChange = useCallback(
     (next: Theme) => {
       setTheme(next)
@@ -997,6 +1001,7 @@ export default function App() {
       speed={speed}
       reducedMotion={reducedMotion}
       showFaceLabels={effectiveFaceLabels}
+      rotateLocked={rotateLocked}
       controllerRef={controllerRef}
       label={
         route === 'learn'
@@ -1163,6 +1168,12 @@ export default function App() {
                   showKeyboardHints
                   keymap={keymap}
                   onResetView={() => controllerRef.current?.resetView()}
+                  onZoomIn={() => controllerRef.current?.zoomIn()}
+                  onZoomOut={() => controllerRef.current?.zoomOut()}
+                  rotateLocked={rotateLocked}
+                  onToggleRotateLocked={handleToggleRotateLocked}
+                  showFaceLabels={effectiveFaceLabels}
+                  onToggleFaceLabels={handleFaceLabelsToggle}
                 />
                 {isSolvedCube && wasScrambled && (
                   <p className="solved-banner" role="status">
@@ -1299,6 +1310,12 @@ export default function App() {
                       showKeyboardHints={false}
                       keymap={keymap}
                       onResetView={() => controllerRef.current?.resetView()}
+                      onZoomIn={() => controllerRef.current?.zoomIn()}
+                      onZoomOut={() => controllerRef.current?.zoomOut()}
+                      rotateLocked={rotateLocked}
+                      onToggleRotateLocked={handleToggleRotateLocked}
+                      showFaceLabels={effectiveFaceLabels}
+                      onToggleFaceLabels={handleFaceLabelsToggle}
                       header={
                         learnUiPrefs.notationPlacement === 'inside' ? (
                           <StepNotationBar
@@ -1519,6 +1536,12 @@ export default function App() {
                 showKeyboardHints
                 keymap={keymap}
                 onResetView={() => controllerRef.current?.resetView()}
+                onZoomIn={() => controllerRef.current?.zoomIn()}
+                onZoomOut={() => controllerRef.current?.zoomOut()}
+                rotateLocked={rotateLocked}
+                onToggleRotateLocked={handleToggleRotateLocked}
+                showFaceLabels={effectiveFaceLabels}
+                onToggleFaceLabels={handleFaceLabelsToggle}
               />
               {isSolvedCube && wasScrambled && (
                 <p className="solved-banner" role="status">
@@ -1643,6 +1666,10 @@ export default function App() {
             onSpeedChange={handleSpeedChange}
             reducedMotion={reducedMotion}
             keymap={keymap}
+            rotateLocked={rotateLocked}
+            onToggleRotateLocked={handleToggleRotateLocked}
+            showFaceLabels={effectiveFaceLabels}
+            onToggleFaceLabels={handleFaceLabelsToggle}
             onOpenLesson={(lessonId) => {
               const target = LESSONS_BY_ID.get(lessonId)
               if (target) {
