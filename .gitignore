@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# HTTPS certs nội bộ (KHÔNG commit khóa bí mật)
+server/certs/
+certs/
+
+# SQLite data
+server/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Playwright
+test-results/
+playwright-report/
+videos-gif/

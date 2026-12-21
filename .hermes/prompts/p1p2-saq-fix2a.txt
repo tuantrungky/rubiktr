@@ -1,0 +1,12 @@
+# saq — fix Bước 8 (step 8) only, chunk 2a
+
+Bối cảnh: opencode hết quota; saq là worker code duy nhất. Đừng spawn subagent/worker khác. Đọc `.hermes/logs/p1p2-agy-final.log`; chỉ làm mục "Bước 8" (không làm CSS/glossary chunk 2b, không làm bước 10/test).
+
+Sửa 4 điểm, không feature/refactor/copy ngoài cần:
+
+1. `src/App.tsx:260-264` + `server/db.ts:26`: `show_face_labels` seed `true` nhưng client coi boolean là `touched`, reload bật lại. Sửa: seed `null`/auto; client `faceLabelsTouched = typeof value === 'boolean'`; mặc định vẫn hiện nhãn. Chỉ đổi seed, không migration/schema.
+2. `src/App.tsx:853-857` + `src/components/AlgorithmScrambleBar.tsx:23-30`: màn Học hiện "SCRAMBLE: Chưa tráo khối" dù không có Tráo khối. Sửa: chỉ render `.scramble-row` khi `scramble !== undefined`.
+3. `src/App.tsx:808-832`: nút Tạm dừng/Lùi bước/Đặt lại bị `disabled={busy}` khi tween. Sửa: bỏ disabled ở 3 nút, tăng `jobRef`/interrupt tween, không ghi đè step; giữ nút Tráo khối/Ảnh nháp disable đúng lúc chạy nếu cần.
+4. `src/App.tsx:627-637` vs `server/db.ts:424-425`: Bước trước tụt `completed`/`stepIndex` local khi server `MAX`. Sửa: giữ `Math.max` và `prev?.completed || completed` client-side.
+
+Allowed files: `src/App.tsx`, `src/components/AlgorithmScrambleBar.tsx`, `server/db.ts` (chỉ seed `show_face_labels`). Không sửa file khác; nếu cần, báo master-orc kèm diff đề xuất. Chạy `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run build`. Report diff + output + rủi ro; không claim pass nếu chưa có output; không commit.

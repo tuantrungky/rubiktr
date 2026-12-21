@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "historyId": "b762e417-7aa4-4630-adca-e19bd26c8be9",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "algo-config.js": {
+      "hash": "f8dc9ae0d3bb5412fec55608034723b3d47f28611db566f2a84e5ca05378eb48",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/f8/f8dc9ae0d3bb5412fec55608034723b3d47f28611db566f2a84e5ca05378eb48"
+    },
+    "assets/gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/96/96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "assets/three.module.js": {
+      "hash": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/10/104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+    },
+    "cube3d.js": {
+      "hash": "1f5b1f31df0e2c4b2b7b6de4aeb8d44d19f1409b11a2042978e4b1072f3c978c",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/1f/1f5b1f31df0e2c4b2b7b6de4aeb8d44d19f1409b11a2042978e4b1072f3c978c"
+    },
+    "fonts/NotoSans-Bold.ttf": {
+      "hash": "e83493c945848ecd4a9ad0f6d19164541a0d3e23a9c952304a00a46e00272ac5",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/e8/e83493c945848ecd4a9ad0f6d19164541a0d3e23a9c952304a00a46e00272ac5"
+    },
+    "fonts/NotoSans-Regular.ttf": {
+      "hash": "89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/89/89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "329a83770b0f77d856b438d1f81b8ca3f8b4d2566cd9c725b58f55418bef4bc0",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/32/329a83770b0f77d856b438d1f81b8ca3f8b4d2566cd9c725b58f55418bef4bc0"
+    },
+    "meta.json": {
+      "hash": "b3dd25f08b0284ddac569cf3f9359a3f1c3f314d34f7e64228b769ff703309fb",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/b3/b3dd25f08b0284ddac569cf3f9359a3f1c3f314d34f7e64228b769ff703309fb"
+    },
+    "package.json": {
+      "hash": "0da1161ae8d5a6d470ee3aa0bef54a13676334a34e4b22b1fdf4cbc02167fed6",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/0d/0da1161ae8d5a6d470ee3aa0bef54a13676334a34e4b22b1fdf4cbc02167fed6"
+    },
+    "pose-model.js": {
+      "hash": "234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/23/234e21bf906843de019f93b49dcb7e62df20e46ded35c3d19536d85c9fdf32b9"
+    },
+    "assets/three.core.js": {
+      "hash": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "content": "/home/tpine/.cache/hyperframes/history/b762e417-7aa4-4630-adca-e19bd26c8be9/blobs/61/613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "49c01557-c4c6-499d-a4e3-bdda4bb65520"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "49c01557-c4c6-499d-a4e3-bdda4bb65520",
+        "scope": "project",
+        "report": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos-src/rubik-batch/algo-oll-u/.hyperframes/artifacts/checks/49c01557-c4c6-499d-a4e3-bdda4bb65520.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797380960898,
+        "contentHash": "5903c108a17b3acda7634844b57e78af2f670254ee9b306dca8a7710ed7ea00e",
+        "revision": null,
+        "inputFingerprint": "9ef93432f82a1d267b207aa1329e9128a28d2e949fda0983e100ab4a8808cdba",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "f4aa4dad-76cc-4c39-91d6-6264a08a385a",
+      "completedAt": 1797380967385,
+      "output": "/home/tpine/Documents/13-12-2026/rubik-trainer/videos/algo-oll-u.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

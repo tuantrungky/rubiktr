@@ -1,0 +1,18 @@
+# saq — fix P1/P2 issues 1–2 (sole worker, chunk 1)
+
+Bối cảnh: opencode hết quota; saq là worker code duy nhất. Đừng spawn subagent/worker khác. Đọc `.hermes/logs/p1p2-agy-final.log` để biết 6 lỗi; chỉ làm mục 1–2 trong chunk này.
+
+Chỉ sửa 2 lỗi sau, không feature/refactor/copy ngoài cần:
+
+1. **Offline banner dính** — `src/App.tsx:161-165` (`queueStatePut` set offline, sau PUT thành công không reset `ok`) và `src/api.ts:136-143` (`clearTimeout` trước `response.text()`).
+   - `queueStatePut`: sau PUT thành công, reset server status `ok` (đúng semantics: request đã được ghi server; nếu queue còn request sau đó thì lần sau fail sẽ lại offline).
+   - `api.ts`: đặt timeout cho toàn bộ fetch kể cả đọc body; `clearTimeout` sau `response.text()`/sau khi đọc xong, không trước. Giữ abort 8s, không đổi API.
+2. **History race PATCH/DELETE** — `src/pages/HistoryPage.tsx:45-101,151` (`busyId` state async; `rowBusy` chỉ khóa 1 dòng).
+   - Thêm `busyRef = useRef(false)`; `handlePatch/handleDelete` chặn đồng bộ bằng `busyRef.current` trước khi `await`; set/clear trong try/finally.
+   - Disable toàn bộ action (patch/delete) khi đang có busy (hoặc khi `busyId !== null` để không bấm song song), không chỉ row đang busy.
+   - PATCH/DELETE 404/race: xử lý an toàn, không crash; `refreshStats` sau delete thành công. Giữ hành vi UI hiện có (spinner/text) nếu không làm phức tạp.
+3. **Bước 8/9/10 và test: CHƯA làm ở chunk này** — để chunk sau.
+
+Allowed files: `src/App.tsx`, `src/api.ts`, `src/pages/HistoryPage.tsx`. Không sửa `server/**`, `tests/**`, `shared/**`, `verify.sh`, README/checklist/STATUS. Nếu fix cần file khác, báo master-orc kèm diff đề xuất, không tự sửa.
+
+Chạy sau khi fix: `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run build`. Nếu fail: sửa code/test thật, không bỏ qua. Report: file đã sửa, diff summary, command + output kết quả, rủi ro. Không claim pass nếu chưa có output. Không commit.

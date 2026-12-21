@@ -1,0 +1,46 @@
+**Kết luận: CHƯA CHỐT (Request Changes)** — `npm run verify` xanh, nhưng còn **6 lỗi thật** (dữ liệu/race/mobile clipping) và thiếu một số test khóa hồi quy bước 7/10.
+
+### 1. Chốt / Không chốt từng bước 6–10
+- **Bước 6 (Copy trẻ em, guide, timeout 8s, offline): CHỐT CÓ ĐIỀU KIỆN**
+  - [App.tsx:161-165](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L161-L165): `queueStatePut` lỗi đặt `serverStatus='offline'` nhưng request sau thành công không reset về `'ok'` → banner offline dính mãi. **Sửa:** `setServerStatus('ok')` sau `await putState`.
+  - [api.ts:136-143](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/api.ts#L136-L143): `clearTimeout(timer)` chạy trước `await response.text()` → treo khi server giữ stream body. **Sửa:** chuyển `clearTimeout` xuống sau `response.text()`.
+- **Bước 7 (PATCH/DELETE `/api/solves/:id`, cảnh báo): KHÔNG CHỐT**
+  - [HistoryPage.tsx:45-101](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/pages/HistoryPage.tsx#L45-L101), [L151](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/pages/HistoryPage.tsx#L151): `busyId` là React state (async) và `rowBusy` chỉ khóa 1 dòng → bấm nhanh cùng tick hoặc bấm `Xóa`/`PATCH` song song vẫn gửi 2 request chồng nhau (gây 404/race `load()`). **Sửa:** thêm `busyRef = useRef(false)` chặn đồng bộ + `disabled={busyId !== null}`.
+  - [api.test.ts](file:///home/tpine/Documents/13-12-2026/rubik-trainer/tests/integration/api.test.ts): chưa có integration test PATCH/DELETE (do `tests/**` thuộc `saq`); `verify-p1p2.mjs` chưa test PATCH `dnf`, `404` và stats trên Timer sau xóa.
+- **Bước 8 (Tách Học khỏi Bấm giờ): KHÔNG CHỐT**
+  - [App.tsx:260-264](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L260-L264) + [db.ts:26](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/db.ts#L26): tắt "Hiện nhãn mặt" ở `basic-1-notation` lưu `false` nhưng reload bật lại `true` (đã xác nhận thực tế) vì `setFaceLabelsTouched(values.show_face_labels === true)`. **Sửa:** seed `show_face_labels: null` (auto); client set `faceLabelsTouched = typeof values.show_face_labels === 'boolean'`.
+  - [App.tsx:853-857](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L853-L857) + [AlgorithmScrambleBar.tsx:23-30](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/components/AlgorithmScrambleBar.tsx#L23-L30): màn `Học` luôn hiện *"SCRAMBLE: Chưa tráo khối — bấm Tráo khối"* dù màn Học không có nút Tráo khối. **Sửa:** chỉ render `.scramble-row` khi `scramble !== undefined`.
+  - [App.tsx:808-832](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L808-L832): nút `Tạm dừng`/`Lùi bước`/`Đặt lại` bị `disabled={busy}` trong lúc đang xoay bước. **Sửa:** bỏ `disabled={busy}` ở 3 nút này và tăng `jobRef.current` để ngắt tween.
+  - [App.tsx:627-637](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L627-L637) vs [db.ts:424-425](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/db.ts#L424-L425): bấm `Bước trước` làm tụt `completed`/`stepIndex` ở local trong khi server giữ `MAX(...)`. **Sửa:** giữ `Math.max` và `prev?.completed || completed` ở client.
+- **Bước 9 (Mobile 360–390px): KHÔNG CHỐT**
+  - [components.css:677-682](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/components.css#L677-L682): `.glossary-panel` đặt `right: 0` → mở Từ điển ở 360px bị cắt **-137px ra ngoài mép trái** (`left:-137, width:328`), không đọc được. **Sửa:** trong `@media (max-width: 640px)` đặt `position: fixed; left: 1rem; right: 1rem; bottom: 5rem; top: auto; width: auto;`.
+  - [layout.css:163-215](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/styles/layout.css#L163-L215): còn khối `@media (max-width: 640px)` bị ghi đè bởi `@media (max-width: 767px)` ở L473–520 (chưa dọn CSS chết).
+- **Bước 10 (Đa tab + E2E hồi quy): KHÔNG CHỐT**
+  - [App.tsx:570-583](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L570-L583): bắt đầu lượt 2 khi lượt 1 đang `pendingResult` gọi `void saveSolve('ok')`; nếu server lỗi/timeout trước khi lượt 2 dừng, `handleTimerStop` gọi `setPendingResult(lượt 2)` **ghi đè mất vĩnh viễn lượt 1**. **Sửa:** chặn bắt đầu lượt mới khi đang có `pendingResult` chưa lưu/bỏ, hoặc giữ hàng đợi retry.
+  - [App.tsx:482-519](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L482-L519): sau `saveSolve` thành công không gọi `prepareTimerScramble()` → giải liên tiếp sẽ lưu trùng scramble cũ. **Sửa:** gọi `prepareTimerScramble()` sau khi lưu thành công.
+  - Checklist bước 10 yêu cầu khóa `axe-core wcag2aa`, `touch 360`, `45° pixel` nhưng [package.json](file:///home/tpine/Documents/13-12-2026/rubik-trainer/package.json) chưa cài `@axe-core/playwright` và chưa có trong `app.spec.ts`/`verify-p1p2.mjs`.
+
+### 2. Audit luồng save / PATCH / DELETE / sync
+- **+2/DNF trước khi save & 1 POST/solve:** ĐẠT ([App.tsx:482-519](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L482-L519), [L1008-1039](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L1008-L1039)), `savingIdRef` chặn double-click.
+- **Duplicate `client_id`/UNIQUE:** ĐẠT ([db.ts:131-132](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/db.ts#L131-L132), [L336-374](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/db.ts#L336-L374)): idempotent kể cả trùng đồng thời.
+- **PATCH/DELETE xung đột & delete khi đang PATCH:** Backend an toàn ([routes.ts:196-216](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/routes.ts#L196-L216), `DatabaseSync` đồng bộ, PATCH sau DELETE trả `404`); nhưng **client có race `busyId` như mục 1 (bước 7)**.
+- **Stats sau delete:** `HistoryPage` gọi `onChanged={refreshStats}` ([HistoryPage.tsx:93](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/pages/HistoryPage.tsx#L93)) → ĐẠT trong cùng tab (không sync stats sang tab khác).
+- **Timeout 8s / offline / `beforeunload`:** Có `AbortController` 8s (trừ lỗ hổng `response.text()`), offline banner hoạt động (trừ lỗi dính `'offline'`), `beforeunload` bảo vệ `pendingResult`/`savingSolve` ([App.tsx:314-323](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L314-L323)).
+- **Queue `PUT /api/state` & BroadcastChannel:** ĐẠT last-write-wins theo từng key ([App.tsx:157-171](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L157-L171), [L297-312](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L297-L312)); lưu ý bấm liên tiếp khi timeout sẽ xếp hàng tuần tự thay vì gom (coalesce) giá trị cuối.
+
+### 3. Audit không-storage & backend
+- **Không-storage:** ĐẠT — 0 lời gọi `localStorage`/`sessionStorage`/`indexedDB`/`document.cookie` trong `src/`/`shared/`/`server/`; `check:storage` và E2E trap PASS.
+- **SQLite & tự dọn:** 100% SQLite (`WAL`, `FK`, `busy_timeout=5000`, prepared statements `?`, `CHECK(time_ms>0)`). `server/data/app.db` sạch (`solves=0`); E2E dùng DB `/tmp` tự xóa ([verify-p1p2.mjs:312](file:///home/tpine/Documents/13-12-2026/rubik-trainer/scripts/verify-p1p2.mjs#L312) nên xóa thêm `-wal`/`-shm`).
+- **HTTPS LAN & `/api/*`:** [server/index.ts:24,76](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/index.ts#L24-L76) mặc định bind `127.0.0.1:8443`, TLS ≥1.2, không mở public. Cert hiện chỉ có SAN loopback (`localhost, 127.0.0.1, ::1`) → khi mở máy LAN cần chạy `LAN_IP=<ip> npm run cert`. [routes.ts:397](file:///home/tpine/Documents/13-12-2026/rubik-trainer/server/routes.ts#L397) whitelist `key` nhưng chưa validate kiểu `value`.
+
+### 4. Audit mobile & a11y
+- **360×800 / 375×812:** Không tràn ngang ở 5 route, nút ≥44px, khối 3D trong 1 màn (`top:145, h:296–300`), Bottom Nav sát đáy, lịch sử card `<640px` → ĐẠT, **trừ lỗi `GlossaryPopover` tràn trái -137px ở 360px**.
+- **Contrast / A11y / Keyboard / Reduced motion:** Đo code đạt `≥4.83:1` light & dark cho mọi cặp đang dùng (`--text-secondary` trên `--surface-secondary` dark là `4.06:1`, hiện chưa ghép nhưng cần tránh). `prefers-reduced-motion` đồng bộ CSS + Three.js ĐẠT. Nút `.button.danger` và `.button[aria-pressed="true"]` ở [HistoryPage.tsx:173-226](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/pages/HistoryPage.tsx#L173-L226) chưa có CSS phân biệt trực quan. Phím tắt Demo 3D (`Space`/`ArrowLeft`/`ArrowRight`/`R` theo SPEC 9.3) chưa cài.
+
+### 5. Rủi ro còn lại (ngoài các lỗi trên)
+- [HistoryPage.tsx:52](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/pages/HistoryPage.tsx#L52) fix cứng `getSolves(100)` không phân trang → quá 100 lượt không sửa/xóa được lượt cũ.
+- [App.tsx:280](file:///home/tpine/Documents/13-12-2026/rubik-trainer/src/App.tsx#L280): bấm "Thử kết nối lại" khi đang ở `timer`/`freeplay` gọi `applyLessonStep` làm ghi đè trạng thái khối 3D hiện tại.
+
+### 6. Câu hỏi cần Tuan quyết
+1. **Rời trang / bắt đầu lượt mới khi còn `pendingResult` chưa bấm Lưu:** giữ tự lưu `ok` (rủi ro mất lượt 1 nếu lỗi mạng khi chạy lượt 2) hay **chặn bắt đầu lượt mới / nhắc chọn Lưu hoặc Bỏ lượt**? *Đề xuất mặc định:* chặn bắt đầu lượt mới cho tới khi Lưu/Bỏ lượt (an toàn dữ liệu tuyệt đối).
+2. **Khóa hồi quy P2 (bước 10):** giao `saq` bổ sung `@axe-core/playwright` + integration PATCH/DELETE + E2E `touch 360`/`45° pixel` vào `tests/**` trước khi đóng P2 hay dời sang đợt sau? *Đề xuất mặc định:* giao `saq` bổ sung ngay sau khi fix 6 lỗi trên để khớp 100% `checklist.md`.

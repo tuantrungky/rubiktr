@@ -1,0 +1,33 @@
+# saq — code worker fix theo agy review FINAL P1/P2 (sole worker)
+
+Bối cảnh: opencode hết quota/endpoint. Saq là worker code duy nhất; đừng spawn subagent/worker khác; không song song sửa file.
+
+Ngữ cảnh: agy review FINAL (`.hermes/logs/p1p2-agy-final.log`) kết luận Request Changes: 6 lỗi thật + thiếu test hồi quy bước 7/10. Gate hiện tại xanh: `npm run verify` EXIT 0; E2E 6/6; regression `verify:p1p2` 49/49; unit 43/43; integration 5/5; typecheck 0; build OK.
+
+Yêu cầu: sửa 6 lỗi, thêm regression test, giữ gate xanh. Không feature ngoài scope, không refactor, không đổi copy UI ngoài cần.
+
+## 6 lỗi (file:line theo agy)
+1. **Offline dính** — `src/App.tsx:161-165` (`queueStatePut` set offline, sau PUT thành công không reset `ok`) và `src/api.ts:136-143` (`clearTimeout` trước `response.text()`). Sửa: reset `ok` sau PUT thành công; `clearTimeout` sau đọc body; giữ abort 8s/offline chịu được.
+2. **History race PATCH/DELETE** — `src/pages/HistoryPage.tsx:45-101,151` (`busyId` state async, `rowBusy` chỉ khóa 1 dòng). Sửa: `busyRef = useRef(false)` chặn đồng bộ; disable toàn bộ action khi có busy; PATCH/DELETE 404/race an toàn; `refreshStats` sau delete.
+3. **Bước 8**:
+   - `src/App.tsx:260-264` + `server/db.ts:26`: `show_face_labels` seed `true` nhưng client coi boolean là `touched`, reload bật lại. Sửa: seed `null`/auto; `faceLabelsTouched = typeof value === 'boolean'`; giữ mặc định hiện nhãn.
+   - `src/App.tsx:853-857` + `src/components/AlgorithmScrambleBar.tsx:23-30`: màn Học hiện "SCRAMBLE: Chưa tráo khối" dù không có Tráo khối. Sửa: chỉ render `.scramble-row` khi `scramble !== undefined`.
+   - `src/App.tsx:808-832`: nút Tạm dừng/Lùi bước/Đặt lại bị `disabled={busy}` khi tween. Sửa: bỏ disabled ở 3 nút, tăng `jobRef` để ngắt tween, không ghi đè step.
+   - `src/App.tsx:627-637` vs `server/db.ts:424-425`: Bước trước tụt `completed`/`stepIndex` local khi server `MAX`. Sửa: giữ `Math.max` và `prev?.completed || completed` client-side.
+4. **Bước 9**:
+   - `src/styles/components.css:677-682`: `.glossary-panel` `right:0`, width 328, left -137 ở 360 → cắt trái. Sửa: `@media (max-width:640px)` `position:fixed; left:1rem; right:1rem; bottom:5rem; top:auto; width:auto;`; kiểm tra 360/375 không tràn, panel đọc được.
+   - `src/styles/layout.css:163-215` vs `473-520`: media query 640 chết/ghi đè. Đọc cả hai; nếu 163-215 thực sự chết thì xoá; nếu không sửa để không bị ghi đè; không phá 767/mobile.
+5. **Bước 10**:
+   - `src/App.tsx:570-583`: bắt đầu lượt 2 khi lượt 1 `pendingResult` chưa lưu → `saveSolve('ok')` có thể ghi đè pendingResult lượt 1. Sửa: chặn bắt đầu lượt mới khi còn pendingResult chưa Lưu/Bỏ; UI rõ "Lưu/Bỏ lượt trước"; sau Lưu/Bỏ mới bấm giờ; không mất lượt 1.
+   - `src/App.tsx:482-519`: sau `saveSolve` thành công không `prepareTimerScramble()` → giải liên tiếp trùng scramble. Sửa: gọi `prepareTimerScramble()` sau khi lưu thành công; không reset pendingResult sai.
+6. **Thiếu test** — thêm regression theo checklist bước 10:
+   - Integration `tests/integration/api.test.ts`: `PATCH/DELETE /api/solves/:id`; PATCH dnf; PATCH không tồn tại 404; DELETE rồi GET 404; stats sau xóa đúng; giữ test idempotent POST hiện có.
+   - E2E `tests/e2e/app.spec.ts`: axe-core `wcag2aa` 0 violations (nếu có color-contrast thì báo, không bỏ qua); touch 360x800 không tràn + glossary mở full (`left>=0`, `right<=360`); offline/500 giữ pending solve và khôi phục; reload lịch sử giữ dữ liệu; cube 45° pixel (screenshot non-blank, không console error) nếu đọc checklist/SPEC thấy yêu cầu. Cài `@axe-core/playwright` devDependency nếu cần, cập nhật package-lock.
+   - Có thể bổ sung check vào `scripts/verify-p1p2.mjs` cho PATCH dnf/404/stats sau xóa nếu test integration chưa đủ; ưu tiên test integration/e2e.
+
+## Ràng buộc
+- Allowed files: `src/App.tsx`, `src/api.ts`, `src/pages/HistoryPage.tsx`, `src/components/AlgorithmScrambleBar.tsx`, `src/styles/layout.css`, `src/styles/components.css`, `server/db.ts` (chỉ seed `show_face_labels` như agy), `tests/**`, `package.json`/`package-lock.json`, `scripts/verify-p1p2.mjs`. Không sửa `verify.sh`, `README*`, `DECISIONS.md`, `checklist.md`, `STATUS.md`, `shared/**`. Nếu fix cần `shared/**`, báo master-orc kèm diff đề xuất, không tự sửa.
+- Không thêm localStorage/sessionStorage; không mở public/tunnel; không đổi API ngoài cần fix; không test giả DOM.
+- Sau mỗi nhóm fix: `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:integration`, `npm run build`. Cuối: `npm run verify` (EXIT 0) và `npm run verify:p1p2` (PASS/FAIL 0). Nếu fail: sửa code/test thật; flaky thì retry 1 lần rồi báo.
+- Report: files changed, diff summary, test counts trước/sau, rủi ro còn lại, lệnh đã chạy. Không claim pass nếu chưa có output thật. Không commit (project không git).
+- Ưu tiên an toàn dữ liệu: nếu mơ hồ giữa "chặn lượt mới" và "tự lưu ok", chọn chặn/không mất lượt 1 và ghi rõ.
