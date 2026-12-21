@@ -1,8 +1,10 @@
-# Checklist — rubik-trainer UX/UI/Logic (P0 → P2)
+# Checklist — rubik-trainer UX/UI/Logic (P0 → P5)
 
 > ⚠️ **Lưu ý 2026-12-21:** file này là bản ghi lịch sử đợt P0→P2 (2026-12-13/14, thời kỳ
-> server Node.js + SQLite). Từ 2026-12-18 kiến trúc đã chuyển **client-side** (localStorage
-> qua `src/api.ts`, không server runtime) — xem [DECISIONS.md](DECISIONS.md) và [STATUS.md](STATUS.md).
+> server Node.js + SQLite) và phần bổ sung P3–P5 (2026-12-21, branch
+> `feat/ux-camera-2026-12-21`). Từ 2026-12-18 kiến trúc đã chuyển **client-side**
+> (localStorage qua `src/api.ts`, không server runtime) — xem
+> [DECISIONS.md](DECISIONS.md) và [STATUS.md](STATUS.md).
 > Các mục còn nói `/api/*`, "không localStorage", cert HTTPS là lịch sử, KHÔNG còn là ràng buộc hiện hành.
 > Gate hiện tại: `npm run verify` (8 bước: typecheck, lint, test:unit, test:integration,
 > check:storage, build, test:e2e, verify:p1p2). Số liệu gate mới nhất: [STATUS.md](STATUS.md).
@@ -80,6 +82,53 @@ Worker: `deepseek-v4.1-flash-free` (đạt quota giữa chừng) + `muse-ember-1
 Bổ sung QA Task E: test timer-running giữ FacePad F nhưng Ngẫu nhiên/Đặt lại disabled; home 360×800/375×812/1280×800 cube+hint trong màn đầu; Learn guided + Random-mid-Play; resume basic-5 step 2. CSS cube home nay một nguồn trong `layout.css` (mobile 280, desktop 360), không còn override trùng trong `components.css`.
 
 Regression P1/P2 gồm: guide ẩn qua reload + PUT 500/timeout 8s; 0 chuỗi kỹ thuật 5 route; 16 bài, stepIndex reload, Play/Pause/Lùi, nhãn mặt, Glossary; scramble 20 token, không lưu công thức; PATCH +2 và DELETE xóa lượt + reload; BroadcastChannel 2 tab, queue last-write-wins; mobile 360×800/375×812 (không tràn, nút ≥44px, khối 3D trong 1 màn, lịch sử card).
+
+## P3–P5 — đã xong (2026-12-21, `feat/ux-camera-2026-12-21`)
+
+### P1–P2 — điều khiển khối & nhãn mặt
+- [ ] HUD 44px (`U`, `⤢`, `🔒/🔓`, `↺`, `−/+`) trên 375×640/390×664/430×710 và 1280×900; không tràn, không chồng
+- [ ] Toàn màn hình: khối phủ viewport, thoát bằng ✕/Esc, giữ state khối; mobile không cuộn
+- [ ] Khóa góc: kéo không xoay, `−/+` vẫn zoom, hiện “Đã khóa góc”; double-tap không reset khi khóa
+- [ ] Double-tap reset (280ms/8px) về góc mặc định; kéo không bị nhầm
+- [ ] Nhãn U/D/L/R/F/B trên 3D mọi màn + badge viên tâm 2D; toggle `U` lưu qua reload
+- [ ] Safe-area/Dynamic Island: HUD không chắn khối trên iPhone SE/14 Pro
+
+### P3 — tô màu tự do
+- [ ] Hoàn tác/Làm lại 30 bước; `Xoá trắng` xóa ngay + Hoàn tác khôi phục đúng
+- [ ] Khóa tâm mặc định: bấm tâm không đổi; Mở khóa → đổi được → khóa lại
+- [ ] Chẩn đoán “Còn X ô · Mặt tiếp: F 7/9”; đủ 54/54
+- [ ] Chuyển Tô màu 2D ↔ Xoay mặt/Ngẫu nhiên giữ bản tô dở; quay lại thấy “Đang giữ bản tô màu dở dang”
+- [ ] Mobile tab `F · 7/9 ✓`, preview ≥44px, không tràn ngang
+- [ ] `clear-paint.spec.ts` vẫn xanh (xóa ngay, ≥48×48, `touch-action: manipulation`)
+
+### P4 — scanner camera
+- [ ] Mở 📷 Quét camera: HTTPS + gesture; bị deny hiện hướng dẫn + upload + Tô màu 2D
+- [ ] Chụp F→R→B→L→U→D theo mũi tên; xác nhận “6/6 · Cần kiểm tra X ô (?)”
+- [ ] Chụp lại 1 mặt giữ 5 mặt; ô `?` tô tay sửa được
+- [ ] Áp dụng & Giải giải được (hoặc lỗi tiếng Việt rõ)
+- [ ] Fallback tải ảnh từng mặt khi không có camera; handoff “Chỉnh tay (Tô màu 2D)” giữ draft
+- [ ] Không có key ảnh/frame trong localStorage (check:storage + audit)
+
+### P5 — iPhone/PWA
+- [ ] Gợi ý “Chia sẻ ⎙ → Thêm vào MH chính” chỉ iOS Safari chưa standalone; ẩn bằng “Đã hiểu”, không hiện lại
+- [ ] Fullscreen + safe-area trên iPhone thực (Dynamic Island/Home bar); nút ≥44px, `touch-action: manipulation`, không hover-only
+- [ ] Đèn LED ấm: không nhầm đỏ–cam, vàng–trắng; nếu sai, app hiện `?` và chụp lại/tô tay
+
+### Checklist iPhone (thủ công) — 2026-12-21
+
+Chạy trên iPhone thật qua HTTPS (GitHub Pages hoặc `npm run cert` + LAN):
+- [ ] Truy cập HTTPS (không HTTP) — chỉ secure context mới có camera
+- [ ] Bấm 📷 Quét camera → prompt “Cho phép camera” → Cho phép; camera không đen
+- [ ] Chuyển app sang nền rồi quay lại: không treo/đen màn hình camera; nếu dừng, bấm chụp hoặc dùng fallback
+- [ ] Fullscreen: khối/HUD không chắn Dynamic Island, notch, thanh Home; xoay ngang vẫn dùng
+- [ ] Zoom `+/−`, khóa/mở khóa góc bằng ngón tay; kéo khi khóa không xoay
+- [ ] Bấm 2 lần nhanh vào khối = về góc mặc định (không bị double-tap zoom trang)
+- [ ] Đèn LED ấm trong phòng: tô/quét không nhầm đỏ–cam, vàng–trắng; nếu sai, app hiện `?`
+- [ ] Ánh sáng yếu: app cảnh báo “Thiếu sáng”; chụp lại ở đèn tốt hơn
+- [ ] Hoàn tác/Làm lại bằng ngón tay; Xoá trắng → Hoàn tác khôi phục đúng
+- [ ] Chuyển Tô màu 2D ↔ Xoay mặt giữ bản tô dở
+- [ ] Cài lên màn hình chính: Chia sẻ → Thêm vào MH chính; mở từ biểu tượng, không thanh browser; camera vẫn hỏi quyền
+- [ ] Xóa dữ liệu trình duyệt: mất thành tích (đã biết, không backup server)
 
 ## Ràng buộc giữ nguyên (không đổi khi làm P1/P2) — _bản ghi lịch sử 2026-12-13/14_
 

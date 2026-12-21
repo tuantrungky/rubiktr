@@ -64,11 +64,83 @@ Nút **🔊/🔇 Âm thanh** ở góc phải: bật/tắt tiếng khi xoay khố
     khối xoay nước đó. Ví dụ: bấm **R** = xoay mặt phải theo chiều kim đồng hồ.
   - **Tô màu 2D**: bé tô trực tiếp màu thật của khối lên lưới 2D
     (mỗi mặt tối đa 9 ô màu), rồi bấm **✨ Áp dụng & Giải**.
+- Nếu tô nhầm: bấm **↶ Hoàn tác** / **↷ Làm lại** (lưu 30 bước). `Xoá trắng`
+  xóa ngay, nhưng hiện dòng “Đã xoá trắng — bấm Hoàn tác để khôi phục”.
+- Viên tâm (đầu mỗi mặt) khóa mặc định để không đổi nhầm sơ đồ màu. Muốn đổi:
+  bấm **🔒 Khóa tâm** → **🔓 Đã mở tâm**, tô, rồi bấm lại để khóa.
+- Chuyển sang **Xoay mặt** rồi về **Tô màu 2D**: bản tô dở được giữ, app hiện
+  “Đang giữ bản tô màu dở dang”.
 - Muốn xáo màu: bấm **🎲 Ngẫu nhiên**. Muốn về khối ban đầu: bấm
   **Đặt lại** (ở chế độ tô màu là **Về solved**).
 - Bấm **✨ Giải khối** → app đưa ra **4 cách giải** để bé so sánh:
   **Theo bài học**, **Dễ làm**, **Nhanh**, và **Không tưởng ≤21** nước.
   Bé chọn cách nào thích thì bấm **Phát** để xem khối tự giải từng bước.
+
+---
+
+## 🎮 Điều khiển khối 3D — nút nằm ngay trên khối
+
+Khi xem khối 3D (Trang chủ, Học, Bấm giờ, Tự do), có các nút nhỏ ở góc khối
+(mỗi nút ≥44×44px, bấm bằng ngón tay):
+
+| Nút | Tác dụng |
+|---|---|
+| `U` | Hiện/ẩn nhãn mặt U D L R F B trên 6 viên tâm |
+| `⤢` / `✕` | Toàn màn hình (lên/xuống). Trên iPhone dùng chế độ toàn màn hình của CSS, không cần Fullscreen API; Esc thoát trên máy tính |
+| `🔒` / `🔓` | Khóa/mở khóa góc nhìn: khi khóa, kéo khối không xoay góc được (tránh xoay nhầm khi bấm nước); nút zoom vẫn chạy. Màn hình hiện “Đã khóa góc” |
+| `−` / `+` | Thu nhỏ / phóng to khối |
+| `↺` | Về góc nhìn ban đầu |
+
+- **Bấm 2 lần nhanh vào khối** (chưa khóa góc) = về góc nhìn ban đầu. Kéo
+  hoặc bấm nút không bị nhầm.
+- Nút `U` đổi được ở mọi màn 3D; mặc định bật ở bài `basic-1-notation`, tắt
+  ở các bài khác. Lựa chọn được lưu trên trình duyệt.
+- Trên iPhone, khối toàn màn hình tránh Dynamic Island / thanh Home nhờ
+  khoảng an toàn; không bị cuộn khi đang xem.
+
+---
+
+## 📷 Quét khối bằng camera (mục Tự do)
+
+1. Vào **Tự do** → bấm **📷 Quét camera**.
+2. Trình duyệt hỏi **Cho phép camera** → bấm **Cho phép**. Đây là lần đầu
+   nên cần chạm nút đó (trình duyệt chỉ mở camera khi bé chủ động bấm).
+3. Khối hiện ra trong khung 3×3. App hướng dẫn theo thứ tự: **F (Trước) →
+   R (Phải) → B (Sau) → L (Trái) → U (Trên) → D (Dưới)**. Mỗi bước có mũi tên
+   xoay khối và chữ nhắc.
+4. Đặt khối phẳng, ánh sáng đều, không đèn chiếu trực tiếp vào khối (dễ chói).
+   Bấm nút chụp lớn khi khối nằm gọn trong khung.
+5. Nếu một ô không nhận màu đúng, app đánh dấu **`?`** ở màn xác nhận. Bấm
+   **Chụp lại mặt [X]** để chụp lại đúng mặt đó (5 mặt khác giữ nguyên), hoặc
+   tô tay sửa ô đó.
+6. Ở màn xác nhận, app ghi “Đã quét 6/6 mặt · Cần kiểm tra X ô (?)”. Có thể:
+   - **Chỉnh tay (Tô màu 2D)**: chuyển sang tô màu để sửa rồi Giải.
+   - **Chụp lại mặt X**: chụp lại một mặt.
+   - **Áp dụng & Giải**: dùng khối đã quét (nếu hợp lệ) để giải.
+7. Nếu camera không mở (trình duyệt trong Zalo/Messenger, mạng không HTTPS,
+   hoặc đã chặn): app tự cho chọn **tải ảnh từng mặt**; hoặc bấm
+   **Chỉnh tay (Tô màu 2D)**. Muốn bật lại: iPhone → Cài đặt → Safari → Camera
+   (hoặc nút `aA` → Website settings) → Cho phép.
+
+Lưu ý:
+
+- Ảnh/frame khối **không được lưu** xuống trình duyệt hay gửi đi đâu — chỉ xử lý
+  trong bộ nhớ máy.
+- Ánh sáng ấm/cam đỏ dễ nhầm đỏ–cam hoặc vàng–trắng; app dựa vào 6 viên tâm
+  để hiệu chuẩn và hiện `?` khi không chắc. Nếu sai nhiều, chụp lại ở ánh sáng
+  đều hơn hoặc tô tay.
+- Quét 6 mặt mất vài giây; app không chạy camera khi không cần.
+
+---
+
+## 📱 Cài lên màn hình chính trên iPhone (PWA)
+
+1. Mở app bằng **Safari** (không phải Zalo/Messenger).
+2. Bấm **Chia sẻ ⎙** → cuộn xuống **Thêm vào MH chính** → **Thêm**.
+3. Mở app từ biểu tượng trên màn hình chính — chạy toàn màn hình, không có
+   thanh trình duyệt. App sẽ hiện mẹo nhẹ “Mẹo iPhone: Chia sẻ ⎙ → Thêm vào
+   MH chính” nếu chưa cài; bấm **Đã hiểu** để ẩn.
+4. Camera vẫn cần quyền: lần đầu mở quét sẽ được hỏi; nếu không, xem mục trên.
 
 ---
 

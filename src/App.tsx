@@ -153,7 +153,9 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(false)
   const [showFaceLabels, setShowFaceLabels] = useState(false)
   const [faceLabelsTouched, setFaceLabelsTouched] = useState(false)
+  const [rotateLocked, setRotateLocked] = useState(false)
   const [guideDismissed, setGuideDismissed] = useState(false)
+  const [pwaHintDismissed, setPwaHintDismissed] = useState(false)
   const [keymap, setKeymap] = useState<KeyMap>(DEFAULT_KEYMAP)
   const [theme, setTheme] = useState<Theme>('light')
   const [freeSolveView, setFreeSolveView] = useState<FreeSolveView>('3d')
@@ -197,10 +199,9 @@ export default function App() {
   const learnMoves = useMemo(() => parseMoves(activeNotation), [activeNotation])
   const currentStepHint = (currentStep as { readonly hint?: string } | undefined)?.hint ?? null
 
-  /** Chỉ bài Làm quen có công tắc nhãn mặt; mặc định bật ở đó, ẩn/tắt ở bài khác & Bấm giờ. */
+  /** Bài Làm quen mặc định bật nhãn mặt khi bé chưa chỉnh; các tab khác mặc định tắt rồi giữ theo lựa chọn đã lưu. */
   const isNotationLesson = route === 'learn' && selectedLessonId === 'basic-1-notation'
-  const effectiveFaceLabels =
-    isNotationLesson && (faceLabelsTouched ? showFaceLabels : true)
+  const effectiveFaceLabels = faceLabelsTouched ? showFaceLabels : isNotationLesson
 
   const refreshStats = useCallback(async () => {
     try {
@@ -247,6 +248,9 @@ export default function App() {
         break
       case 'guide_dismissed':
         if (typeof value === 'boolean') setGuideDismissed(value)
+        break
+      case 'pwa_hint_dismissed':
+        if (typeof value === 'boolean') setPwaHintDismissed(value)
         break
       case 'theme': {
         const nextTheme = parseTheme(value)
@@ -338,6 +342,9 @@ export default function App() {
     const savedFreeSolveView = parseFreeSolveView(values.free_solve_view)
     if (savedFreeSolveView) setFreeSolveView(savedFreeSolveView)
     if (typeof values.guide_dismissed === 'boolean') setGuideDismissed(values.guide_dismissed)
+    if (typeof values.pwa_hint_dismissed === 'boolean') {
+      setPwaHintDismissed(values.pwa_hint_dismissed)
+    }
     if (values.learn_ui_prefs !== undefined) {
       setLearnUiPrefs(normalizeLearnUiPrefs(values.learn_ui_prefs))
     }
@@ -854,6 +861,26 @@ export default function App() {
     updateAppState('guide_dismissed', true)
   }, [updateAppState])
 
+  const dismissPwaHint = useCallback(() => {
+    setPwaHintDismissed(true)
+    updateAppState('pwa_hint_dismissed', true)
+  }, [updateAppState])
+
+  const showIosPwaHint = useMemo(() => {
+    if (!stateLoaded || pwaHintDismissed) return false
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return false
+    const ua = navigator.userAgent
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    const isSafari =
+      /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua)
+    const isStandalone =
+      window.matchMedia?.('(display-mode: standalone)').matches === true ||
+      (navigator as { standalone?: boolean }).standalone === true
+    return isIos && isSafari && !isStandalone
+  }, [pwaHintDismissed, stateLoaded])
+
   const handleSoundToggle = useCallback(() => {
     const next = !soundEnabled
     setSoundEnabled(next)
@@ -875,6 +902,10 @@ export default function App() {
     setFaceLabelsTouched(true)
     updateAppState('show_face_labels', next)
   }, [effectiveFaceLabels, updateAppState])
+
+  const handleToggleRotateLocked = useCallback(() => {
+    setRotateLocked((prev) => !prev)
+  }, [])
 
   const handleThemeChange = useCallback(
     (next: Theme) => {
@@ -997,6 +1028,7 @@ export default function App() {
       speed={speed}
       reducedMotion={reducedMotion}
       showFaceLabels={effectiveFaceLabels}
+      rotateLocked={rotateLocked}
       controllerRef={controllerRef}
       label={
         route === 'learn'
@@ -1163,6 +1195,12 @@ export default function App() {
                   showKeyboardHints
                   keymap={keymap}
                   onResetView={() => controllerRef.current?.resetView()}
+                  onZoomIn={() => controllerRef.current?.zoomIn()}
+                  onZoomOut={() => controllerRef.current?.zoomOut()}
+                  rotateLocked={rotateLocked}
+                  onToggleRotateLocked={handleToggleRotateLocked}
+                  showFaceLabels={effectiveFaceLabels}
+                  onToggleFaceLabels={handleFaceLabelsToggle}
                 />
                 {isSolvedCube && wasScrambled && (
                   <p className="solved-banner" role="status">
@@ -1204,6 +1242,22 @@ export default function App() {
                 </details>
               </aside>
             </section>
+
+            {showIosPwaHint && (
+              <aside className="ios-pwa-hint" aria-label="Mẹo cài đặt trên iPhone">
+                <p>
+                  <strong>Mẹo iPhone:</strong> Bấm <strong>Chia sẻ ⎙</strong> →{' '}
+                  <strong>Thêm vào MH chính</strong> để mở toàn màn hình như ứng dụng.
+                </p>
+                <button
+                  type="button"
+                  className="button ios-pwa-hint-dismiss"
+                  onClick={dismissPwaHint}
+                >
+                  Đã hiểu
+                </button>
+              </aside>
+            )}
 
           </section>
         )}
@@ -1299,6 +1353,12 @@ export default function App() {
                       showKeyboardHints={false}
                       keymap={keymap}
                       onResetView={() => controllerRef.current?.resetView()}
+                      onZoomIn={() => controllerRef.current?.zoomIn()}
+                      onZoomOut={() => controllerRef.current?.zoomOut()}
+                      rotateLocked={rotateLocked}
+                      onToggleRotateLocked={handleToggleRotateLocked}
+                      showFaceLabels={effectiveFaceLabels}
+                      onToggleFaceLabels={handleFaceLabelsToggle}
                       header={
                         learnUiPrefs.notationPlacement === 'inside' ? (
                           <StepNotationBar
@@ -1519,6 +1579,12 @@ export default function App() {
                 showKeyboardHints
                 keymap={keymap}
                 onResetView={() => controllerRef.current?.resetView()}
+                onZoomIn={() => controllerRef.current?.zoomIn()}
+                onZoomOut={() => controllerRef.current?.zoomOut()}
+                rotateLocked={rotateLocked}
+                onToggleRotateLocked={handleToggleRotateLocked}
+                showFaceLabels={effectiveFaceLabels}
+                onToggleFaceLabels={handleFaceLabelsToggle}
               />
               {isSolvedCube && wasScrambled && (
                 <p className="solved-banner" role="status">
@@ -1643,6 +1709,11 @@ export default function App() {
             onSpeedChange={handleSpeedChange}
             reducedMotion={reducedMotion}
             keymap={keymap}
+            rotateLocked={rotateLocked}
+            onToggleRotateLocked={handleToggleRotateLocked}
+            showFaceLabels={effectiveFaceLabels}
+            onToggleFaceLabels={handleFaceLabelsToggle}
+            soundEnabled={soundEnabled}
             onOpenLesson={(lessonId) => {
               const target = LESSONS_BY_ID.get(lessonId)
               if (target) {
