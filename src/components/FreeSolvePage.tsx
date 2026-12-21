@@ -15,6 +15,7 @@ import { moveForKey, type KeyMap } from './FacePad'
 import { useFaceMoveQueue } from '../hooks/useFaceMoveQueue'
 import { usePaintHistory } from '../hooks/usePaintHistory'
 import { EMPTY } from '../utils/faceletModel'
+import CameraScannerModal from './CameraScannerModal'
 import SolutionsPanel from './SolutionsPanel'
 
 export type FreeSolveView = '3d' | '2d'
@@ -31,6 +32,7 @@ export interface FreeSolvePageProps {
   onToggleRotateLocked?: () => void
   showFaceLabels?: boolean
   onToggleFaceLabels?: () => void
+  soundEnabled?: boolean
   onOpenLesson?: (lessonId: string) => void
 }
 
@@ -47,6 +49,7 @@ export default function FreeSolvePage({
   onToggleRotateLocked,
   showFaceLabels: showFaceLabelsProp,
   onToggleFaceLabels,
+  soundEnabled = false,
   onOpenLesson,
 }: FreeSolvePageProps) {
   const [localRotateLocked, setLocalRotateLocked] = useState(false)
@@ -81,6 +84,8 @@ export default function FreeSolvePage({
   const [isPlaying, setIsPlaying] = useState(false)
   const [manualCancelToast, setManualCancelToast] = useState<string | null>(null)
   const [paintNotice, setPaintNotice] = useState<string | null>(null)
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const [uncertainIndices, setUncertainIndices] = useState<ReadonlySet<number>>(new Set())
   const [queueResetCount, setQueueResetCount] = useState(0)
 
   const paintHistory = usePaintHistory(SOLVED_STATE_STRING)
@@ -214,6 +219,7 @@ export default function FreeSolvePage({
     clearSolutions()
     hasUnsavedPaintDraftRef.current = false
     paintDraftRef.current = null
+    setUncertainIndices(new Set())
     if (inputMode === 'paint') {
       paintHistory.push(SOLVED_STATE_STRING)
     } else {
@@ -230,6 +236,14 @@ export default function FreeSolvePage({
       paintHistory.push(nextState)
       paintDraftRef.current = nextState
       hasUnsavedPaintDraftRef.current = true
+      setUncertainIndices((prev) => {
+        if (prev.size === 0) return prev
+        const updated = new Set(prev)
+        for (const idx of prev) {
+          if (nextState[idx] !== stateString[idx]) updated.delete(idx)
+        }
+        return updated
+      })
       const clearedAll = EMPTY.repeat(54)
       if (nextState === clearedAll && stateString !== clearedAll) {
         setPaintNotice('Đã xoá trắng — bấm Hoàn tác để khôi phục')
@@ -263,14 +277,14 @@ export default function FreeSolvePage({
     setStateString(restored)
   }, [paintHistory])
 
-  const handleSolve = useCallback(() => {
+  const solveForState = useCallback((targetState: string) => {
     setSolveError(null)
     setStatusNotice(null)
 
     let canonicalState: string
     let scheme
     try {
-      const validated = validateAndCanonicalize(stateString, deriveScheme(stateString))
+      const validated = validateAndCanonicalize(targetState, deriveScheme(targetState))
       canonicalState = validated.canonical
       scheme = validated.scheme
     } catch (cause) {
@@ -297,12 +311,14 @@ export default function FreeSolvePage({
     setIsPlaying(false)
     setActiveMove(null)
 
-    const snapshot = stateString
+    const snapshot = targetState
     engineRef.current = new CubeEngine(snapshot)
     controllerRef.current?.setCubeState(snapshot)
+    setStateString(snapshot)
     hasUnsavedPaintDraftRef.current = false
     paintDraftRef.current = null
     setPaintNotice(null)
+    setUncertainIndices(new Set())
 
     setInputMode('rotate')
     setSolveStartState(snapshot)
@@ -343,7 +359,41 @@ export default function FreeSolvePage({
         },
       },
     )
-  }, [stateString])
+  }, [])
+
+  const handleSolve = useCallback(() => {
+    solveForState(stateString)
+  }, [solveForState, stateString])
+
+  const handleCameraApplyAndSolve = useCallback(
+    (scannedState: string) => {
+      setCameraOpen(false)
+      paintHistory.reset(scannedState)
+      solveForState(scannedState)
+    },
+    [paintHistory, solveForState],
+  )
+
+  const handleCameraEditManual = useCallback(
+    (scannedState: string | null, uncertain: ReadonlySet<number>) => {
+      setCameraOpen(false)
+      clearSolutions()
+      setSolveError(null)
+      setPaintNotice(null)
+      setInputMode('paint')
+      if (scannedState && scannedState.length === 54) {
+        paintHistory.push(scannedState)
+        paintDraftRef.current = scannedState
+        hasUnsavedPaintDraftRef.current = true
+        setUncertainIndices(uncertain)
+        setStateString(scannedState)
+        setStatusNotice('Đã chuyển ảnh quét sang Tô màu 2D — chạm các ô ? để chỉnh lại.')
+      } else {
+        setUncertainIndices(new Set())
+      }
+    },
+    [clearSolutions, paintHistory],
+  )
 
   const handleExtendImpossible = useCallback(() => {
     if (!solveStartState || solveStartState.includes('.') || extendingImpossible) return
@@ -649,6 +699,7 @@ export default function FreeSolvePage({
             mode={inputMode}
             activeMove={activeMove}
             disabled={busy}
+            uncertainIndices={uncertainIndices}
             canUndo={paintHistory.canUndo}
             canRedo={paintHistory.canRedo}
             onUndo={handlePaintUndo}
@@ -701,8 +752,24 @@ export default function FreeSolvePage({
           >
             {inputMode === 'paint' ? '✨ Áp dụng & Giải' : '✨ Giải khối'}
           </button>
+          <button
+            type="button"
+            className="button free-solve-camera-btn"
+            disabled={busy || solving}
+            onClick={() => setCameraOpen(true)}
+          >
+            📷 Quét camera
+          </button>
         </div>
       </div>
+
+      <CameraScannerModal
+        open={cameraOpen}
+        soundEnabled={soundEnabled}
+        onClose={() => setCameraOpen(false)}
+        onApplyAndSolve={handleCameraApplyAndSolve}
+        onEditManual={handleCameraEditManual}
+      />
 
       {showSolutions ? (
         <SolutionsPanel

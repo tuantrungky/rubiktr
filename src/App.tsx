@@ -1670,6 +1670,7 @@ export default function App() {
             onToggleRotateLocked={handleToggleRotateLocked}
             showFaceLabels={effectiveFaceLabels}
             onToggleFaceLabels={handleFaceLabelsToggle}
+            soundEnabled={soundEnabled}
             onOpenLesson={(lessonId) => {
               const target = LESSONS_BY_ID.get(lessonId)
               if (target) {
