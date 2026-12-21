@@ -1,5 +1,12 @@
 # Checklist — rubik-trainer UX/UI/Logic (P0 → P2)
 
+> ⚠️ **Lưu ý 2026-12-21:** file này là bản ghi lịch sử đợt P0→P2 (2026-12-13/14, thời kỳ
+> server Node.js + SQLite). Từ 2026-12-18 kiến trúc đã chuyển **client-side** (localStorage
+> qua `src/api.ts`, không server runtime) — xem [DECISIONS.md](DECISIONS.md) và [STATUS.md](STATUS.md).
+> Các mục còn nói `/api/*`, "không localStorage", cert HTTPS là lịch sử, KHÔNG còn là ràng buộc hiện hành.
+> Gate hiện tại: `npm run verify` (8 bước: typecheck, lint, test:unit, test:integration,
+> check:storage, build, test:e2e, verify:p1p2). Số liệu gate mới nhất: [STATUS.md](STATUS.md).
+
 _Nguồn kế hoạch: [`docs/DISCUSSIONS/SYNTHESIS.md`](docs/DISCUSSIONS/SYNTHESIS.md) (tổng hợp 2 vòng tranh luận agy ↔ saq).
 Cập nhật: 2026-12-13. Người điều phối: KSB (master-orc)._
 
@@ -74,24 +81,21 @@ Bổ sung QA Task E: test timer-running giữ FacePad F nhưng Ngẫu nhiên/Đ�
 
 Regression P1/P2 gồm: guide ẩn qua reload + PUT 500/timeout 8s; 0 chuỗi kỹ thuật 5 route; 16 bài, stepIndex reload, Play/Pause/Lùi, nhãn mặt, Glossary; scramble 20 token, không lưu công thức; PATCH +2 và DELETE xóa lượt + reload; BroadcastChannel 2 tab, queue last-write-wins; mobile 360×800/375×812 (không tràn, nút ≥44px, khối 3D trong 1 màn, lịch sử card).
 
-## Ràng buộc giữ nguyên (không đổi khi làm P1/P2)
+## Ràng buộc giữ nguyên (không đổi khi làm P1/P2) — _bản ghi lịch sử 2026-12-13/14_
 
-- Không `localStorage`/`sessionStorage` — mọi dữ liệu qua `/api/*` (E2E `never writes localStorage or sessionStorage` phải tiếp tục xanh).
-- Server sample data tự làm sạch — không phụ thuộc seed.
-- `+2`/DNF chọn trước khi lưu → 1 POST/solve; Ao5/Ao12/Mean/Best client-side.
-- Cert tự ký LAN-only; không mở Tunnel public.
+- ~~Không `localStorage`/`sessionStorage` — mọi dữ liệu qua `/api/*`~~ → **đã thay (2026-12-18):** dữ liệu qua `localStorage` trong `src/api.ts` (prefix `rubik-trainer-`); `sessionStorage`/`IndexedDB`/`cookie` vẫn cấm (gate `check:storage`).
+- Server sample data tự làm sạch — không phụ thuộc seed. _(server là di sản)_
+- `+2`/DNF chọn trước khi lưu → 1 lần ghi/solve; Ao5/Ao12/Mean/Best client-side. _(vẫn đúng)_
+- Cert tự ký LAN-only; không mở Tunnel public. _(chỉ còn ý nghĩa với server di sản)_
 
 ## Verify gate (chạy trước khi báo "xong" mỗi bước)
 
+_Gate hiện hành (2026-12-21) — 8 bước trong [`verify.sh`](verify.sh):_
+
 ```bash
 cd /home/tpine/Documents/13-12-2026/rubik-trainer
-npx tsc --noEmit && npm run test:unit && npm run test:integration && npx vite build && npm run test:e2e
-```
-
-Hoặc chạy gate đầy đủ (thêm lint, check:storage, regression P1/P2):
-
-```bash
 npm run verify
+# = typecheck && lint && test:unit && test:integration && check:storage && build && test:e2e && verify:p1p2
 ```
 
 Tất cả phải xanh. WCAG: đo contrast bằng code (không tin số tay) — xem [`docs/DISCUSSIONS/04-debate-round2.md`](docs/DISCUSSIONS/04-debate-round2.md) điểm (C).
@@ -153,8 +157,8 @@ Tất cả phải xanh. WCAG: đo contrast bằng code (không tin số tay) —
 - [ ] Mobile-first: không vỡ layout trên màn hình nhỏ
 - [ ] Font hệ thống, không load CDN ngoài
 
-### 8. Dữ liệu (Phase 3)
+### 8. Dữ liệu — _bản ghi lịch sử (Phase 3, thời kỳ server) — đã thay thế_
 
-- [ ] Không có call localStorage/sessionStorage/IndexedDB/cookie nào trong code
-- [ ] Dữ liệu bền vững lưu qua SQLite server
-- [ ] HTTPS nội bộ (cert self-signed SAN localhost + 127.0.0.1 + LAN IP)
+- ~~Không có call localStorage/sessionStorage/IndexedDB/cookie nào trong code~~ → **ràng buộc hiện hành (gate `check:storage`):** localStorage chỉ được phép trong `src/api.ts` với prefix `rubik-trainer-`; sessionStorage/IndexedDB/cookie vẫn cấm.
+- ~~Dữ liệu bền vững lưu qua SQLite server~~ → dữ liệu lưu `localStorage` của trình duyệt (`rubik-trainer-state`, `-solves`, `-pb`, `-progressList`, `-db`).
+- ~~HTTPS nội bộ (cert self-signed SAN localhost + 127.0.0.1 + LAN IP)~~ → app không cần server; deploy tĩnh GitHub Pages.

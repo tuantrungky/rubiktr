@@ -1,83 +1,52 @@
-# STATUS — rubik-trainer (2026-12-14)
+# STATUS — rubik-trainer
 
-## Trạng thái
+_2026-12-21. Branch: `client-side`, HEAD `7ce6ed9`, remote `git@github.com:tuantrungky/rubiktr.git`._
 
-- P0 (bước 1–5): ✅ DONE.
-- P1 (bước 6–9): ✅ DONE — tiếng Việt trẻ em, PATCH/DELETE, tách Luyện công thức, mobile 360–390.
-- P2 (bước 10): ✅ DONE — BroadcastChannel + queue last-write-wins + beforeunload, regression E2E.
-- Gate: `npm run verify` EXIT 0 (typecheck 0 lỗi, lint PASS, unit 70/70/11 file, integration 7/7/2 file, check:storage PASS, build OK, E2E 12/12, verify:p1p2 toàn bộ PASS/74).
-- Bổ sung QA Task E: timer đang chạy giữ FacePad F trượt được nhưng Ngẫu nhiên/Đặt lại bị disabled; home cube+hint nằm trọn trong màn đầu ở 360×800/375×812/1280×800 (cube 280 mobile/360 desktop).
+## Trạng thái hiện tại (2026-12-21)
 
-## Model routing
+- **Kiến trúc: client-side thuần.** UI React 19 + Three.js; dữ liệu người dùng lưu trong `localStorage` qua `src/api.ts` (prefix `rubik-trainer-`). Không server runtime, không API, không Firebase/Vercel.
+- **Mốc chuyển đổi:** 2026-12-18 (`0f0953e` "client-side: replace server API with localStorage") + 2026-12-21 (`7893b9a` "green verify gate on localStorage branch"). `server/` chỉ còn là di sản cho test integration + static server E2E — UI không gọi gì trong đó.
+- **Tính năng đang có:** 16 bài học (7/5/4) với video thuật toán + quiz + glossary; timer WCA +2/DNF + Best/Ao5/Ao12/Mean; lịch sử sửa/xóa; Free Solve 3D/2D + paint mode + solver đa phương án 4 plans (lesson/easy/fast/Kociemba ≤21) trong Web Worker; 3 theme; keymap editor; PWA + deploy GitHub Pages base `/rubiktr/`.
+- **Repo:** đã là git repo (có remote GitHub). Các ghi chú cũ "project không phải git repo" trong lịch sử bên dưới không còn đúng.
 
-- Mặc định: `opencode/deepseek-v4.1-flash-free`; dự phòng: `opencode/muse-ember-1.1-free`.
-- `opencode/big-pickle` không dùng.
-- Run deepseek ds2: EXIT 1 (free usage limit). Run muse-ember: EXIT 143 (đã kill sau 5 retry endpoint unavailable). Code P1/P2 do run trước + KSB verify/fix; gate hiện tại PASS.
+## Verify gate (đo thực tế 2026-12-21, máy local)
 
-## Files chính
+| Bước | Kết quả |
+|---|---|
+| `npm run typecheck` (client + shared + server) | PASS, 0 lỗi |
+| `npm run lint` | PASS |
+| `npm run test:unit` (vitest — gộp unit + integration theo `vitest.config.ts`) | 186/186 (23 file) |
+| `npm run test:integration` | 13/13 (2 file) |
+| `npm run check:storage` | PASS (localStorage chỉ trong `src/api.ts`, prefix `rubik-trainer-`) |
+| `npm run build` | OK (Vite 8, ~2.5s) |
+| `npm run test:e2e` (Playwright, Chromium swiftshader) | 33/33 pass (1.2 phút) |
+| `npm run verify:p1p2` | PASS 75/75, 0 FAIL |
+| `bash verify.sh` (gộp 8 bước trên) | PASS toàn bộ |
 
-- Feature: `src/App.tsx`, `src/api.ts`, `server/db.ts`, `server/routes.ts`, `src/pages/HistoryPage.tsx`, `src/styles/*`.
-- Regression: `scripts/verify-p1p2.mjs` (server tự khởi động 8555, DB temp, 46 check), `verify.sh`, `checklist.md`.
-- Đã bỏ: `verify-ui.tmp.mjs` (bản tạm; thay bằng `scripts/verify-p1p2.mjs`).
+Ghi chú: số test đã tăng so với các báo cáo cũ (70 unit / 12 E2E / 74 p1p2) do thêm test regression qua nhiều đợt (audit, AUDIT-CS, mobile controls, learn redesign). Số ở bảng trên là số đo trực tiếp tại thời điểm ghi chú này.
 
-## Lưu ý
+## Residue đã biết (chưa dọn — cần quyết định của Tuan)
 
-- Project không phải git repo; `checklist.md` + file này là ledger thay cho git log.
-- Hiện tại: rời trang/lượt mới khi còn kết quả chưa chọn sẽ tự lưu `ok` (không tự áp +2/DNF). Nếu Tuan muốn đổi thành "hủy/báo nhắc", nói KSB.
-- Chứng chỉ self-signed LAN-only, không public tunnel; không có `localStorage`/`sessionStorage`.
+Các mảnh của thời kỳ server vẫn còn trong repo, **không ảnh hưởng runtime app** (UI không gọi `/api/*`, không `fetch(` trong `src/`):
 
-## Tiếp theo
+- `server/db.ts`, `server/index.ts`, `server/routes.ts`, `server/static.ts` — server HTTPS 8443 + SQLite (test integration vẫn import; `playwright.config.ts` webServer dùng `npm start` làm static server + `/api/health`).
+- `tests/integration/api.test.ts`, `migration.test.ts` — test cho server cũ.
+- `vite.config.ts` còn proxy `/api → https://127.0.0.1:8443` (vô hại vì không code nào gọi `/api`).
+- `package.json` còn scripts `start`, `cert`, `typecheck:server`.
+- `tests/e2e/learn-redesign.spec.ts` còn vài lời gọi thẳng `request.put('/api/state')` (đi qua webServer cũ, test vẫn xanh).
 
-- Tuan review UI/UX bằng mắt (app tại LAN IP), comment/đi chỉ từng dòng.
-- Không còn bước P1/P2 đang chờ; nếu thêm yêu cầu, tạo task mới và chạy lại `npm run verify`.
+Đây là code/config nên KHÔNG đụng trong đợt sync docs này; chỉ ghi nhận để quyết định dọn dẹp sau.
 
 ---
 
-## [Gộp từ docs/checklist/STATUS.md] Chi tiết gate & lỗi đã fix (2026-12-14, QA Task E + master fix)
+## Lịch sử — snapshot 2026-12-14 (thời kỳ server, giữ để đối chiếu)
 
-QA đã sửa `tests/e2e/app.spec.ts`, `scripts/verify-p1p2.mjs` và file này.
-Master-orc sau đó sửa `src/App.tsx` (timer disabled) và `src/styles/layout.css`/`components.css` (cube home một nguồn, mobile 280 / desktop 360) để fix 2 lỗi app thật. Không commit (project không git repo).
+_Dưới đây là nguyên văn snapshot trạng thái 2026-12-14 (kiến trúc server Node.js + SQLite, gate cũ). Giữ lại làm bản ghi lịch sử; các số liệu và ràng buộc trong phần này đã được thay thế bởi phần trên._
 
-### Gate thật (cuối cùng, toàn bộ xanh)
-
-| Bước | Exit | Kết quả |
-|---|---|---|
-| `npm run typecheck` | 0 | PASS, client + server |
-| `npm run lint` | 0 | PASS |
-| `npm run test:unit` | 0 | 70/70 PASS (11 file) |
-| `npm run test:integration` | 0 | 7/7 PASS (2 file) |
-| `npm run check:storage` | 0 | PASS — không localStorage/sessionStorage/IndexedDB/document.cookie |
-| `npm run build` | 0 | PASS (vite; chỉ cảnh báo chunk >500kB) |
-| `npm run test:e2e` | 0 | 12/12 PASS (27s) |
-| `npm run verify:p1p2` | 0 | toàn bộ PASS/74 |
-
-Kết luận gate: **PASS**. Chạy `npm run verify` sau khi build để giữ ledger.
-
-### Lỗi app đã fix (không nới assertion)
-
-#### 1. Timer đang chạy: Ngẫu nhiên/Đặt lại bị disabled nhưng FacePad vẫn chạy
-
-- E2E: `tests/e2e/app.spec.ts:328` `timer running: face pad F turns cube while Ngẫu nhiên and Đặt lại stay disabled`.
-- Nguyên nhân: `src/App.tsx` route timer chỉ truyền `disabled={busy}` cho ControlBar; handler chặn thật nhưng nút vẫn enabled.
-- Sửa: ControlBar timer dùng `disabled={busy || (route === 'timer' && (timerRunning || pendingResult !== null))}`; FacePad vẫn `disabled={busy}` nên F trượt được khi đang chạy.
-- Kiểm tra: e2e #10 PASS; verify `Timer khoá khi còn lượt chưa lưu` / `Timer không chạy...` PASS.
-
-#### 2. Home: cube/hint chưa nằm trọn trong màn hình đầu ở 3 viewport
-
-- Verify: `scripts/verify-p1p2.mjs` home no-scroll metrics trước mọi click.
-- Sửa: `src/styles/layout.css` cube home `clamp(320px,45dvh,460px)` desktop, `clamp(280px,34dvh,300px)` ≤640px; xoá override trùng trong `components.css`.
-- Số đo cuối: 360×800 cube 280, bottom 767.16, hint 783.16; 375×812 y hệt; 1280×800 cube 360, bottom 770.05, hint 786.05. Không tràn ngang, nút ≥44px, PASS.
-- Kiểm tra: e2e responsive PASS; verify 4 check home × 3 viewport PASS.
-
-### Đã sửa trong test-script của QA (không phải nguyên nhân 2 fail trên)
-
-- E2E home loads: canvas + `.cube-hint` ngay trên `/`, giữ screenshot byte check.
-- E2E scramble: `/Ngẫu nhiên/`, enabled ≤2s + 20 token + `data-cube-state` không uniform-solved; bỏ kỳ vọng disabled-đang-animation.
-- Thêm E2E: home tile F đổi state; keyboard `r→R` về uniform-solved rồi `Shift+R` xoay lại; 12 tiles chờ enabled; timer-running pad F; Learn basic-1 Bước 2 tile R expected tiến, tile sai→notice→Reset xóa; Learn Random giữa Play→freeCube notice + cube non-solved.
-  - 2 lỗi locator của QA đã tự sửa: tab "Bước 2" là `listitem` nên dùng `.lesson-step-tab` nth(1); summary đúng `0 / 13 bước`.
-- Verify: thêm resume basic-5 (`PUT stepIndex=2` → reload → Học → "Bước 2" + 6 `.move-chip`, PASS); giữ basic-1 + guide-card; `Tráo khối` → `/Ngẫu nhiên/`; TECH regex 5 route.
-
-### Việc còn lại
-
-- Không còn lỗi gate. Tuan review UI/UX bằng mắt (app tại LAN IP), comment/đi chỉ từng dòng.
-- Nếu thêm yêu cầu, tạo task mới và chạy lại `npm run verify`.
+- **Gate tại thời điểm đó:** unit 70/70 (11 file), integration 7/7 (2 file), E2E 12/12, verify:p1p2 PASS/74.
+- **QA fixes đã hoàn tất (2026-12-14, KSB):**
+  - Timer không khóa nút dừng khi chạy: `disabled={busy || (route==='timer' && (timerRunning || pendingResult !== null))}`.
+  - Cube trang chủ một nguồn CSS trong `layout.css`: mobile `clamp(320px,45dvh,460px)` / desktop ≤640px `clamp(280px,34dvh,300px)`; đo thực tế 360×800 cube 280px bottom 767.16 / hint 783.16; 1280×800 cube 360px bottom 770.05 / hint 786.05.
+  - Regression P1/P2: guide ẩn qua reload + PUT 500/timeout 8s; 0 chuỗi kỹ thuật ở 5 route; 16 bài, stepIndex reload, Play/Pause/Lùi, nhãn mặt, Glossary; scramble 20 token; PATCH +2 và DELETE xóa lượt; BroadcastChannel 2 tab queue last-write-wins; mobile 360×800/375×812.
+- **Routing model thời đó:** mặc định `opencode/deepseek-v4.1-flash-free`; `ds2` EXIT 1 (free usage limit); `muse-ember` EXIT 143 sau 5 retry; `big-pickle` không dùng.
+- **verify-p1p2 thời đó:** server tự khởi động 8555, DB temp, 46 check.

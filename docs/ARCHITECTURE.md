@@ -1,68 +1,63 @@
-# ARCHITECTURE — Rubik Trainer
+# Kiến trúc — rubik-trainer
 
-## Tổng quan module
+_Cập nhật: 2026-12-21 (thời kỳ client-side). Ảnh hưởng: toàn bộ tài liệu kiến trúc trước 2026-12-18 mô tả server Node.js + SQLite — xem DECISIONS.md để biết lý do thay đổi._
+
+## Sơ đồ tổng quan (hiện tại)
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                    Browser (client)                  │
-│  ┌─────────────┐   ┌──────────────────────────┐     │
-│  │  React 19   │   │  Three.js CubeScene      │     │
-│  │  UI (pages/ │◄──►  Controller (cube3d/)    │     │
-│  │  components)│   │  - 26 cubies + core      │     │
-│  └──────┬──────┘   │  - PivotGroup rotation   │     │
-│         │          │  - OrbitControls         │     │
-│         │          └────────────┬─────────────┘     │
-│         │                       │ applyMove()       │
-│  ┌──────▼───────────────────────▼─────────────┐     │
-│  │        shared/ (engine thuần TS)           │     │
-│  │  cubeEngine.ts  — trạng thái 54 sticker    │     │
-│  │  notation.ts    — parseMoves/serialize     │     │
-│  │  stats.ts       — Ao5/Ao100/Mean (WCA)     │     │
-│  └──────┬─────────────────────────────────────┘     │
-└─────────┼───────────────────────────────────────────┘
-          │ fetch /api/* (HTTPS nội bộ)
-┌─────────▼───────────────────────────────────────────┐
-│              Node.js 26 server (Phase 3)            │
-│  https + node:sqlite (DatabaseSync)                 │
-│  - solves, profiles, app_state, curriculum progress │
-└─────────────────────────────────────────────────────┘
+┌────────────────────────── Trình duyệt (client-side, không server) ──────────────────────────┐
+│                                                                                              │
+│  React 19 (App.tsx + pages/components)                                                       │
+│    ├── CubeScene (Three.js 0.187): 26 cubies + lõi, PivotGroup, OrbitControls, anim 380ms   │
+│    ├── Solver Web Worker (src/solver): từng tầng + Kociemba Two-Phase, ≤4 phương án         │
+│    └── src/api.ts ── localStorage (prefix rubik-trainer-)                                    │
+│            ├─ state: theme, keymap, sound, view, tiến độ bài học…                            │
+│            ├─ solves (≤2000) + pb (Best/Ao5/Ao12/Mean) + progressList                        │
+│            └─ BroadcastChannel đồng bộ đa tab + queue last-write-wins                        │
+│                                                                                              │
+│  shared/ (engine thuần TS, không dependency):                                               │
+│    cubeEngine · curriculum (16 bài) · notation · scramble · stats · glossary · types         │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Luồng dữ liệu (move → render)
+- Không có tầng mạng: app không gọi `fetch(`/`/api/*` ở bất kỳ đâu trong `src/`. Dữ liệu chỉ đọc/ghi qua `src/api.ts` → `localStorage`.
+- `server/` (Node.js + SQLite, HTTPS 8443) là **di sản Phase 3**: UI không dùng; vẫn còn cho `tests/integration/*` và làm static server cho Playwright (`playwright.config.ts` webServer = `npm start`, `/api/health`).
 
-1. User bấm move (hoặc scramble) → `parseMoves(str)` từ `shared/notation.ts`
-2. `applyMoves(cube, moves)` trong `shared/cubeEngine.ts` cập nhật trạng thái 54 sticker
-3. `CubeSceneController.applyMove(move)` animate lớp tương ứng (PivotGroup, 380ms)
-4. React UI cập nhật (history, timer, stats)
+## Luồng dữ liệu
 
-**Nguyên tắc:** engine là nguồn thật (source of truth). 3D chỉ là view — mỗi move engine apply phải được controller animate y hệt, snap ma trận chính xác sau mỗi bước.
+1. UI gọi hàm trong `src/api.ts` (`getSolves`, `postSolve`, `patchSolve`, `deleteSolve`, `getState`, `putState`, `getProgress`, `putProgress`, …).
+2. `src/api.ts` đọc/ghi `localStorage` dưới prefix `rubik-trainer-`; solve mới được validate (`isValidSolveRecord`) + gộp tóm tắt PB (`mergePbSummary`); danh sách solves giới hạn 2000 lượt.
+3. Preferences đổi qua `updateAppState` → apply optimistic + `BroadcastChannel` cho tab khác + queue `putState` (last-write-wins, chống race giữa các tab).
+4. Thống kê (Best/Ao5/Ao12/Mean) tính từ danh sách solves bằng `shared/stats.ts` — WCA chuẩn: +2 = +2000ms, DNF không tính vào Best/Ao.
 
-## Quyết định kỹ thuật (từ DECISIONS.md)
+## Quyết định thiết kế (bảng)
 
-| Quyết định | Giá trị | Lý do |
-|------------|---------|-------|
-| Màu WCA | U=#FACC15, D=#F8FAFC, F=#16A34A, B=#2563EB, R=#DC2626, L=#F97316 | Chuẩn quốc tế, dễ phân biệt |
-| Animation | 380ms mặc định, speeds [0.5, 1, 1.5, 2] | Mượt mà, kid-friendly |
-| Reduced motion | Highlight 250ms, không xoay | Tiếp cận (accessibility) |
-| Lưu trữ | SQLite server, KHÔNG localStorage | Hard constraint SPEC |
-| HTTPS | 127.0.0.1:8443 nội bộ, không public | Bảo mật LAN |
-| Âm thanh | Web Audio nhẹ, mặc định TẮT | Không phụ thuộc file ngoài |
-| Nhãn mặt 3D | Toggle, mặc định BẬT ở bài basic-1-notation | Pedagogical |
+| Hạng mục | Quyết định | Nguồn |
+|---|---|---|
+| Màu mặt WCA | U=#FACC15, D=#F8FAFC, F=#16A34A, B=#2563EB, R=#DC2626, L=#F97316 | SPEC §8 |
+| Animation mặt | ~380ms (1x), tốc độ 0.5/1/1.5/2x; `prefers-reduced-motion` → highlight 250ms | SPEC §8 |
+| Lưu trữ | **localStorage qua `src/api.ts`** (prefix `rubik-trainer-`, cap 2000 solves) — thay cho "SQLite server, KHÔNG localStorage" thời kỳ đầu | DECISIONS.md (2026-12-18) |
+| Ràng buộc storage | Gate `check:storage`: localStorage chỉ trong `src/api.ts`; sessionStorage/IndexedDB/cookie cấm toàn repo | scripts/check-no-browser-storage.mjs |
+| HTTPS/server nội bộ | Không còn với runtime app; chỉ là di sản dev (`server/`, cert tự ký LAN-only) | DECISIONS.md |
+| Deploy | GitHub Pages static, base `/rubiktr/` (`build:pages` + `gh-pages`); PWA manifest + sw tối giản (không cache offline) | package.json, public/sw.js |
+| Âm thanh | Web Audio, mặc định TẮT, lưu trong `rubik-trainer-state` | DECISIONS.md |
+| Nhãn mặt (U/D/L/R/F/B) | BẬT mặc định ở bài notation cơ bản | DECISIONS.md |
+| Solver | Đa phương án trong Web Worker: lesson/easy/fast/Kociemba ≤21 nước; không dependency ngoài | src/solver/multiplan.ts |
 
-## Các phase triển khai
+## Các phase
 
-| Phase | Phạm vi | Trạng thái |
-|-------|---------|-----------|
-| 1 | Foundation: tsconfig, build, WCA stats fix, React 19 mount | ✅ Xong |
-| 2 | Core 3D Engine: cube3d refactor, components tách, engine↔3D sync | ✅ Xong |
-| 3 | Server: Node.js HTTPS + node:sqlite API (solves, stats, progress) | ✅ Xong |
-| 4 | Frontend đầy đủ: giáo trình 16 bài, timer drill, thống kê | ⏳ |
-| 5 | Responsive polish + E2E (Playwright) | ⏳ |
+| Phase | Nội dung | Trạng thái |
+|---|---|---|
+| 1 | Engine 3D + scramble + notation | ✅ |
+| 2 | Giáo trình 16 bài + video thuật toán + quiz/glossary | ✅ |
+| 3 | ~~Server Node.js + SQLite API~~ → thay bằng localStorage (2026-12-18) | ✅ (đã chuyển hướng) |
+| 4 | Timer WCA + lịch sử + thống kê | ✅ |
+| 5 | UX/UI WCAG, mobile, đa tab, audit P0/P1/P2 | ✅ |
+| Bonus | Client-side pivot + PWA + GitHub Pages + Free Solve 2D/paint + solver đa phương án | ✅ (2026-12-21) |
 
 ## Quy ước code
 
-- **TypeScript strict** everywhere (`noEmit`, target ES2022, jsx react-jsx)
-- **Không dùng** any/escape hatch trong shared/
-- **CSS thuần** theo tokens (design system tối thiểu: màu, spacing, radius)
-- **Test**: Vitest, unit tests trong `tests/unit/` — engine, stats, notation, scramble
-- **Worker discipline**: 1 file = 1 owner, không 2 worker cùng sửa 1 file
+- Engine, solver, stats, curriculum viết thuần TypeScript trong `shared/` và `src/solver/` — test được bằng Vitest trực tiếp, không phụ thuộc DOM.
+- Mọi truy cập storage đi qua `src/api.ts`; file khác dùng `localStorage` sẽ bị gate `check:storage` chặn.
+- Types dùng chung ở `shared/types.ts`; UI không tự định nghĩa shape dữ liệu.
+- Video thuật toán render từ `videos-src/` (HyperFrames), build thành `src/assets/videos/*.mp4` + poster webp, import thẳng vào bundle — không CDN.

@@ -1,135 +1,109 @@
 # Rubik Trainer
 
-Web app học giải Rubik 3x3 bằng tiếng Việt, thiết kế cho trẻ dưới 15 tuổi (trọng tâm 8–14 tuổi).
+Webapp học giải Rubik 3×3 bằng tiếng Việt, cho trẻ dưới 15 tuổi.
+
+**Hoàn toàn client-side**: mọi dữ liệu người dùng lưu trong `localStorage` của trình duyệt — không server, không backend, không Firebase, không Vercel, không API bên thứ ba, không CDN.
 
 ## Tính năng
 
-- **Mô phỏng 3D trực quan**: khối Rubik xoay mượt từng lớp (Three.js), kéo xoay góc nhìn tự do, điều chỉnh tốc độ (0,5× / 1× / 1,5× / 2×), hỗ trợ `prefers-reduced-motion`.
-- **Sinh scramble chuẩn**: chuỗi 20 bước hợp lệ, xem trước trên khối 3D.
-- **Bấm giờ cuber**: hold-to-start, tính `Best`, `Ao5`, `Ao12`, `Mean` theo đúng luật WCA (bỏ nhanh nhất/chậm nhất, xử lý DNF).
-- **Engine thuần TypeScript**: mô phỏng trạng thái Rubik không phụ thuộc DOM — hỗ trợ ký hiệu chuẩn `U D L R F B`, lát giữa `M E S`, xoay rộng `r l u d f b`, xoay cả khối `x y z`.
-- **Giao diện kid-friendly**: nút lớn (≥44px), tương phản WCAG AA, điều khiển bàn phím, mobile-first.
-- **Giải theo màu**: tô 54 viên màu theo khối thật, app tự suy sơ đồ màu từ 6 viên tâm và trả lời giải từng nước.
+- **Trang chủ**: khối Rubik 3D tương tác (Three.js), xoay tự do, nút 🎲 Ngẫu nhiên / Đặt lại.
+- **Học**: 16 bài học (7 cơ bản, 5 trung cấp, 4 nâng cao) — từng bước có animation 3D, video minh họa thuật toán, quiz và glossary; tiến độ lưu theo từng bài.
+- **Tự do**: xoay khối tùy ý, chế độ **tô màu 2D** (tô 6 mặt rồi bấm "Giải"), nhận tối đa **4 phương án giải**:
+  - "Theo bài học" — giải từng tầng bám sát giáo trình;
+  - "Dễ làm" — beginner có rút gọn nước trùng liên tiếp;
+  - "Nhanh" — CFOP rút gọn (cross tối ưu + F2L từng khe + 2-Look OLL + 2-Look PLL);
+  - "Không tưởng ≤21" — solver Kociemba Two-Phase (≤21 nước).
 
-## Cho bé mới bắt đầu — 3 bước
+  Solver chạy trong Web Worker nên không chặn UI.
+- **Bấm giờ**: đồng hồ WCA (nhấn giữ để bắt đầu), scramble 20 bước, +2 giây / DNF; thống kê Best / Ao5 / Ao12 / Mean.
+- **Lịch sử**: danh sách các lượt giải, sửa hình phạt (+2/DNF), xóa lượt.
+- **Âm thanh & giao diện**: bật/tắt âm thanh (Web Audio, mặc định tắt), 3 giao diện (light / dark / neon), tùy biến phím điều khiển và các nút bấm giờ.
+- **PWA**: manifest + service worker có sẵn, cài được lên màn hình chính; deploy GitHub Pages với base `/rubiktr/`.
 
-Thẻ hướng dẫn nằm ở đầu màn hình Home (ngay dưới khối hero; bấm **"Tôi hiểu rồi"** để ẩn):
-
-1. Chạm nút có **viền đỏ** và chữ "Làm bước này" để đi bước tiếp theo.
-2. **Kéo khối** bằng chuột hoặc ngón tay để nhìn các mặt.
-3. Làm sai thì bấm **Đặt lại** để làm lại bước đó (ở màn Bấm giờ, "Đặt lại" nghĩa là xáo trộn mới cho lượt tiếp theo).
-
-Âm thanh: nút **"Âm thanh"** ở header bật/tắt tiếng khi xoay khối. App **không phát nhạc nền** — nếu muốn có nhạc, bố mẹ mở nhạc riêng bên ngoài app giúp bé.
-
-## Bàn phím & giải theo màu
-
-### Phím xoay mặc định (W A S D F X)
-
-| Phím | Mặt | Xoay thuận chiều kim đồng hồ | Xoay ngược chiều |
-|------|-----|------------------------------|------------------|
-| `W` | U — mặt trên | `W` | `Shift+W` |
-| `A` | L — mặt trái | `A` | `Shift+A` |
-| `S` | F — mặt trước | `S` | `Shift+S` |
-| `D` | R — mặt phải | `D` | `Shift+D` |
-| `F` | B — mặt sau | `F` | `Shift+F` |
-| `X` | D — mặt dưới | `X` | `Shift+X` |
-
-Chữ thường = xoay thuận chiều kim đồng hồ; giữ `Shift` + phím = xoay ngược (prime).
-
-### Đổi phím trong KeyMapEditor
-
-Bảng **"Phím tắt xoay mặt"** nằm trong mục **"Cài đặt nâng cao"** ở cột bên phải màn hình Home (bấm vào dòng này để mở ra):
-
-1. Bấm vào nút phím hiện tại của mặt cần đổi → nút báo "nhấn phím...".
-2. Nhấn phím mới — chỉ chấp nhận chữ `a–z` hoặc số `0–9`; nếu phím đã gán cho mặt khác, app báo lỗi và giữ nguyên.
-3. `Escape` để hủy; nút **"Đặt lại mặc định"** trả bảng phím về mặc định (W A S D F X).
-
-### Tính năng "Giải theo màu"
-
-Bấm link nhỏ **"Giải theo màu"** dưới 3 nút ở hero (màn hình Home) để mở bảng tô 6 mặt (54 ô) trong mục nâng cao:
-
-- Chọn một màu rồi chạm từng ô để tô đúng màu đang thấy trên khối thật. Mỗi màu giới hạn tối đa **9 viên** (bảng màu hiện đếm `x/9`); dùng công cụ **Tẩy** để bỏ màu trước khi tô màu khác.
-- **6 viên tâm** (ô giữa mỗi mặt) quy định sơ đồ màu của khối — app tự suy ra cách giải theo đúng sơ đồ đó.
-- Bấm **"Giải"** để nhận lời giải từng nước; **"Áp dụng trạng thái đã tô lên khối 3D"** để đưa trạng thái đã tô lên khối 3D.
-- ⚠️ **Lưu ý về độ dài lời giải**: phương pháp sơ cấp (beginner, từng lớp) cho lời giải khá dài — đo thực tế trên 30 scramble ngẫu nhiên: trung bình ~140 nước (min 77 – max 194, xem `tests/unit/saq-solver-check.test.ts`). Vì vậy animation xem lại lời giải ở tốc độ 1× sẽ kéo dài; hãy tăng tốc 1,5×/2× hoặc bỏ qua animation khi cần.
-
-## Stack
+## Công nghệ
 
 | Lớp | Công nghệ |
 |-----|-----------|
-| Frontend | React 19 + Vite 8 + TypeScript (strict) |
-| 3D | Three.js 0.187 (thuần, không framework 3D) |
-| Engine | TypeScript thuần trong `shared/` (dùng chung client + test) |
-| Server (Phase 3) | Node.js 26 `https` + built-in `node:sqlite` |
-| Test | Vitest |
+| UI | React 19 + TypeScript (strict) + Vite 8 |
+| 3D | Three.js 0.187 — 26 cubies + lõi, OrbitControls |
+| Engine Rubik | TypeScript thuần trong `shared/` — U D L R F B, lát giữa M E S, xoay rộng r l u d f b, xoay khối x y z |
+| Solver | `src/solver/` — giải từng tầng + Kociemba Two-Phase, chạy trong Web Worker |
+| Dữ liệu | `localStorage` qua `src/api.ts` (duy nhất, prefix `rubik-trainer-`) |
+| Test | Vitest (unit + integration) + Playwright (E2E, Chromium) |
+| Deploy | GitHub Pages — `npm run build:pages` + `npm run deploy` (base `/rubiktr/`) |
+
+Không có dependency runtime nào ngoài bundle: không font/CDN ngoài, không service bên ngoài.
 
 ## Cài đặt & chạy
 
 ```bash
-# Cài dependencies
 npm install
-
-# Chạy dev server (http://127.0.0.1:5173)
-npm run dev
-
-# Chạy server Phase 3 (HTTPS nội bộ + SQLite) — lần đầu tạo cert:
-bash scripts/gen-cert.sh
-npm start          # https://127.0.0.1:8443
-
-# Chạy unit tests
-npx vitest run
-
-# Build production (sinh dist/)
-npx vite build
-
-# E2E Playwright (chạy sau `npx vite build`).
-# Playwright tự start HTTPS server port 8543 với DB riêng trong /tmp rồi kill sau test.
-npx playwright test
+npm run dev        # dev server http://127.0.0.1:5173
+npm run build      # build production vào dist/
+npm run preview    # xem thử bản build (http://127.0.0.1:4173)
+npm run verify     # gate đầy đủ: typecheck, lint, test, check:storage, build, E2E, regression P1/P2
 ```
 
-### API server (Phase 3)
+Deploy lên GitHub Pages:
 
-| Endpoint | Mô tả |
-|---|---|
-| `GET /api/health` | Kiểm tra server + SQLite |
-| `GET /api/profile` / `PUT /api/profile` | Hồ sơ mặc định (tên + emoji) |
-| `GET /api/solves?limit=100` / `POST /api/solves` | Lịch sử và lưu lượt giải |
-| `GET /api/stats` | Best / Mean / Ao5 / Ao12 (chuẩn WCA, dùng `shared/stats.ts`) |
-| `GET /api/progress?lessonId=...` / `PUT /api/progress` | Tiến độ bài học (không tụt bước) |
-| `GET /api/state?key=...` / `PUT /api/state` | Cài đặt UI (sound_enabled, ...) |
+```bash
+npm run build:pages   # build với VITE_BASE=/rubiktr/
+npm run deploy        # đẩy dist/ lên nhánh gh-pages
+```
 
-- DB mặc định: `server/data/app.db` (WAL, tự tạo schema + seed). Override bằng `DB_PATH`.
-- Cert mặc định: `server/certs/dev.key` + `dev.crt`. Mở LAN: `LAN_IP=<ip> bash scripts/gen-cert.sh` rồi `HOST=0.0.0.0 npm start`.
+> **Lưu ý**: thư mục `server/` cùng các script `npm start` / `npm run cert` là **di sản** từ thời kỳ Phase 3 (server HTTPS nội bộ + SQLite). UI hiện tại không dùng chúng; chúng chỉ còn được giữ cho test integration và làm static server cho Playwright E2E. Xem [DECISIONS.md](DECISIONS.md).
+
+## Dữ liệu (localStorage)
+
+Toàn bộ dữ liệu người dùng nằm trong trình duyệt, do `src/api.ts` quản lý duy nhất, prefix `rubik-trainer-`:
+
+| Key | Nội dung |
+|-----|----------|
+| `rubik-trainer-state` | Preferences: theme, keymap, sound, free_solve_view, learn_ui_prefs, bài học gần nhất… |
+| `rubik-trainer-solves` | Danh sách lượt giải (giới hạn 2000 lượt gần nhất) |
+| `rubik-trainer-pb` | Tóm tắt thống kê (Best/Ao5/Ao12/Mean, tổng số lượt) |
+| `rubik-trainer-progressList` | Tiến độ 16 bài học |
+| `rubik-trainer-db` | Marker health-check |
+
+Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
+
+- `localStorage` **chỉ** được phép xuất hiện trong `src/api.ts`, và mọi key phải mang prefix `rubik-trainer-`.
+- `sessionStorage`, `IndexedDB`, `document.cookie` — **cấm** ở mọi nơi.
+- Xóa dữ liệu trình duyệt = mất toàn bộ lượt giải/tiến độ (không có backup phía server).
 
 ## Cấu trúc thư mục
 
 ```
-rubik-trainer/
-├── shared/           # Engine thuần TS (cubeEngine, stats, notation) — dùng chung
 ├── src/
-│   ├── cube3d/       # Bộ render Three.js (CubeSceneController, constants)
-│   ├── components/   # React components (Timer, ControlBar, ...)
-│   ├── pages/        # Màn hình (Home, Practice, ...)
-│   ├── styles/       # CSS thuần (tokens, global, layout, components)
-│   └── main.tsx      # Entrypoint React 19
-├── server/           # Node.js HTTPS + SQLite API (Phase 3)
-├── tests/unit/       # Unit tests (Vitest)
-├── SPEC.md           # Đặc tả kỹ thuật đầy đủ
-└── DECISIONS.md      # Các quyết định triển khai
+│   ├── App.tsx              # UI chính + routes (home / learn / freeplay / timer / history)
+│   ├── api.ts               # tầng dữ liệu duy nhất — localStorage (prefix rubik-trainer-)
+│   ├── pages/               # FreeSolvePage, HistoryPage
+│   ├── components/          # CubeViewport, Stepper, TimerDisplay, FaceletEditor, SolutionsPanel…
+│   ├── cube3d/              # scene Three.js (CubeSceneController)
+│   ├── solver/              # multiplan (4 phương án) + kociemba + Web Worker
+│   ├── sound.ts             # Web Audio (mặc định tắt)
+│   └── assets/videos/       # 28 video thuật toán + sexy-move
+├── shared/                  # engine thuần TS: cubeEngine, curriculum (16 bài), notation,
+│                            # scramble, stats, glossary, types
+├── server/                  # di sản Phase 3 — UI không dùng (xem DECISIONS.md)
+├── scripts/                 # check-no-browser-storage, verify-p1p2, gen-icons, gen-cert (di sản)
+├── tests/                   # unit / integration / e2e
+├── videos-src/              # nguồn HyperFrames để render video thuật toán
+└── public/                  # manifest.webmanifest, sw.js, icons
 ```
 
 ## Quy ước bảo mật & dữ liệu
 
-- **TUYỆT ĐỐI không dùng** `localStorage` / `sessionStorage` / `IndexedDB` / `document.cookie` để lưu tiến độ, thành tích hay cấu hình. Mọi dữ liệu bền vững đi qua SQLite phía server.
-- **HTTPS nội bộ bắt buộc** (`https://127.0.0.1:8443` hoặc IP LAN), không mở public ra Internet.
-- Không phụ thuộc CDN ngoài — toàn bộ tài nguyên đóng gói cục bộ trong `dist/`.
+- Không backend, không API, không env vars, không secrets trong repo.
+- Dữ liệu chỉ sống trong `localStorage` của chính trình duyệt người dùng; không gửi đi đâu cả.
+- `localStorage` bị khóa trong `src/api.ts` bằng gate `check:storage` (CI chạy trong `npm run verify`).
+- Cert tự ký trong `server/certs/` (nếu có) là di sản LAN-only, không liên quan runtime app.
 
-## Trạng thái triển khai
+## Trạng thái (2026-12-21)
 
-- ✅ Phase 1: Foundation (build, tsconfig, WCA stats đúng luật)
-- ✅ Phase 2: Core 3D Engine (cube3d refactor, components tách biệt)
-- ✅ Phase 3: Server Node.js + SQLite API (HTTPS 8443, REST, static dist/)
-- ✅ Phase 4: Frontend đầy đủ (giáo trình 16 bài, timer, drill)
-- ✅ Phase 5: Responsive polish + E2E Playwright (6 kịch bản)
+- ✅ Hoàn tất các phase phát triển: engine 3D → giáo trình 16 bài → timer/lịch sử → UX/UI WCAG.
+- ✅ Chuyển đổi client-side (2026-12-18): thay server API bằng `localStorage`.
+- ✅ PWA + deploy GitHub Pages base `/rubiktr/`.
+- ✅ Verify gate xanh (đo thực tế 2026-12-21): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit+integration 186/186 ✓, E2E 33/33 ✓.
 
-Chi tiết phase xem `docs/ARCHITECTURE.md`.
+Xem thêm [STATUS.md](STATUS.md) (trạng thái chi tiết) và [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc).

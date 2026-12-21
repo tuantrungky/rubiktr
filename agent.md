@@ -6,22 +6,22 @@ _Đọc file này trước khi làm việc gì với repo. Mục đích: không 
 
 - **App:** rubik-trainer — webapp học giải Rubik 3×3 cho trẻ em.
 - **Đường dẫn:** `/home/tpine/Documents/13-12-2026/rubik-trainer`
-- **Chạy:** `python3 ~/.hermes/bin/https-serve.py 8443 <dir>` → `https://127.0.0.1:8443` (cert tự ký LAN-only, SAN theo IP LAN). `/api/health` kiểm tra.
-- **DB:** SQLite. Schema version hiện tại: `1`.
+- **Chạy (2026-12-21):** app client-side thuần — `npm run dev` → `http://127.0.0.1:5173` (hoặc bản deploy GitHub Pages base `/rubiktr/`). Không cần server; `server/` + `npm start` (HTTPS 8443) chỉ còn là di sản cho integration test + static server E2E.
+- **Dữ liệu:** `localStorage` qua `src/api.ts` (prefix `rubik-trainer-`: `-state`, `-solves` ≤2000, `-pb`, `-progressList`, `-db`). Không còn SQLite runtime; schema SQLite trong `server/db.ts` là di sản.
 
-## Trạng thái hiện tại (2026-12-13)
+## Trạng thái hiện tại (2026-12-21)
 
-- **P0 (5 bước) ✅ DONE** — race saveSolve, timer lock, lõi 3D, stats, WCAG. Verify gate PASS: tsc 0, unit 43/43, integration 5/5, build OK, E2E 6/6, contrast ≥4.5.
-- **P1 (bước 6–9) + P2 (bước 10) ⏳ CHƯA** — để mai. Chi tiết: [`checklist.md`](checklist.md) + [`docs/DISCUSSIONS/SYNTHESIS.md`](docs/DISCUSSIONS/SYNTHESIS.md).
-- **opencode hết quota** giữa lúc làm P0 → đã fallback master-orc cho bước 5. Kiểm tra quota trước khi dispatch.
+- **P0 + P1 + P2 ✅ DONE** (2026-12-13/14) + **chuyển đổi client-side ✅** (2026-12-18, `0f0953e` + `7893b9a`). Chi tiết: [`STATUS.md`](STATUS.md), [`checklist.md`](checklist.md), [`DECISIONS.md`](DECISIONS.md).
+- **Verify gate xanh** (đo thực tế 2026-12-21): typecheck 0 lỗi, lint PASS, unit+integration 186/186, integration 13/13, check:storage PASS, build OK, E2E 33/33, verify:p1p2 75/75.
+- **Residue chưa dọn** (chờ quyết định Tuan): `server/*.ts`, `tests/integration/*`, proxy `/api` trong `vite.config.ts`, scripts `start`/`cert` trong `package.json`, vài lời gọi `/api/state` trong `tests/e2e/learn-redesign.spec.ts`. UI không dùng bất kỳ thứ nào trong số đó.
 
-## Ràng buộc cứng (KHÔNG bao giờ vi phạm)
+## Ràng buộc cứng (KHÔNG bao giờ vi phạm) — cập nhật 2026-12-21
 
-1. **Không `localStorage`/`sessionStorage`/IndexedDB/cookie** cho dữ liệu người dùng — mọi thứ qua `/api/*`. E2E `never writes localStorage or sessionStorage` phải luôn xanh.
-2. **Server sample data tự làm sạch** — không phụ thuộc seed.
-3. **`+2`/DNF chọn trước khi lưu** → 1 POST/solve; Ao5/Ao12/Mean/Best client-side.
-4. **Cert tự ký, LAN-only** — không mở Cloudflare Tunnel public.
-5. **Giữ API cũ** — không đổi endpoint hiện có khi thêm mới.
+1. **`localStorage` chỉ trong `src/api.ts`, prefix `rubik-trainer-`**; `sessionStorage`/IndexedDB/cookie **cấm** toàn repo. Gate `npm run check:storage` phải luôn xanh. _(Thay cho ràng buộc cũ "cấm localStorage, mọi thứ qua /api/*" — đã hết hiệu lực từ 2026-12-18.)_
+2. Không phụ thuộc seed/sample data. _(server là di sản)_
+3. **`+2`/DNF chọn trước khi lưu** → 1 lần ghi/solve; Ao5/Ao12/Mean/Best client-side (`shared/stats.ts`).
+4. Cert tự ký LAN-only; không mở Cloudflare Tunnel public. _(chỉ còn liên quan server di sản)_
+5. Không đổi API cũ khi thêm mới. _(API `/api/*` chỉ còn trong server di sản + test)_
 6. **Không xóa test đang xanh.**
 7. **WCAG: đo contrast bằng code, không tin số tay** (bài học saq — agy tự phát hiện mình tính tay sai `4.12`→`4.39`).
 
@@ -41,7 +41,8 @@ _Đọc file này trước khi làm việc gì với repo. Mục đích: không 
 
 ```bash
 cd /home/tpine/Documents/13-12-2026/rubik-trainer
-npx tsc --noEmit && npm run test:unit && npm run test:integration && npx vite build && npm run test:e2e
+npm run verify
+# = typecheck && lint && test:unit && test:integration && check:storage && build && test:e2e && verify:p1p2
 ```
 
 - Worker non-zero ≠ fail: đọc log verify thật.
@@ -52,27 +53,31 @@ npx tsc --noEmit && npm run test:unit && npm run test:integration && npx vite bu
 
 | File | Nội dung |
 |------|----------|
-| [`checklist.md`](checklist.md) | Trạng thái 10 bước P0/P1/P2 + lệnh verify từng bước |
+| [`STATUS.md`](STATUS.md) | Trạng thái + số liệu verify gate mới nhất (đo thực tế) |
+| [`checklist.md`](checklist.md) | Bản ghi lịch sử 10 bước P0/P1/P2 + gate hiện hành |
 | [`docs/DISCUSSIONS/SYNTHESIS.md`](docs/DISCUSSIONS/SYNTHESIS.md) | Tổng hợp tranh luận: 8 đồng thuận + 3 bất đồng chốt + kế hoạch 10 bước |
 | [`docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md`](docs/DISCUSSIONS/01-agy-review-ux-ui-logic.md) | agy review: 25 phát hiện, phân loại P0/P1/P2 |
 | [`docs/DISCUSSIONS/02-saq-review-qa-edge-cases.md`](docs/DISCUSSIONS/02-saq-review-qa-edge-cases.md) | saq review: 5 test thiếu, 5 edge case, 3 câu hướng dẫn |
 | [`docs/DISCUSSIONS/03-debate-round1.md`](docs/DISCUSSIONS/03-debate-round1.md) | Tranh luận vòng 1 (phản biện) |
 | [`docs/DISCUSSIONS/04-debate-round2.md`](docs/DISCUSSIONS/04-debate-round2.md) | Tranh luận vòng 2 (CHỐT 3 điểm A/B/C) |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc app |
-| [`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md) | Checklist test hiện có |
-| [`HUONG-DAN-SU-DUNG.md`](HUONG-DAN-SU-DUNG.md) | Hướng dẫn sử dụng cho trẻ em (90 dòng, chưa nhúng in-app) |
+| [`docs/AUDIT-CS/`](docs/AUDIT-CS/) | Audit UX/UI + logic + e2e trên baseline client-side (`7893b9a`) |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc app (đã cập nhật client-side) |
+| [`HUONG-DAN-SU-DUNG.md`](HUONG-DAN-SU-DUNG.md) | Hướng dẫn sử dụng cho trẻ em (đã cập nhật theo UI hiện tại) |
 | [`SPEC.md`](SPEC.md), [`DECISIONS.md`](DECISIONS.md), [`README.md`](README.md) | Spec, quyết định thiết kế, readme |
 
-## File chính cần biết khi implement P1/P2
+## File chính cần biết khi implement
 
-- `src/App.tsx` — UI chính, luồng Practice/Timer, saveSolve.
+- `src/App.tsx` — UI chính, routes, updateAppState/BroadcastChannel, luồng timer.
+- `src/api.ts` — **tầng dữ liệu duy nhất** (localStorage, prefix `rubik-trainer-`).
 - `src/components/TimerDisplay.tsx` — hold-to-start, pointer handlers.
 - `src/cube3d/constants.ts` (`CORE_RADIUS`), `src/cube3d/CubeSceneController.ts` — lõi 3D.
-- `shared/stats.ts` (`formatTimeMs`, `computeMeanOfValid`), `shared/notation.ts` (`isValidNotation`).
-- `server/db.ts`, `server/routes.ts` — API + schema (thêm PATCH/DELETE ở bước 7).
-- `src/styles/global.css`, `src/styles/components.css`, `src/styles/layout.css` — WCAG + mobile (bước 9 xóa CSS chết 1–156).
-- `tests/e2e/app.spec.ts` (6 E2E), `tests/unit/*`, `tests/integration/*`.
-- `shared/types.ts` — types dùng chung (đã có `client_id`).
+- `shared/stats.ts` (`formatTimeMs`, `computeMeanOfValid`, Ao5/Ao12), `shared/notation.ts` (`isValidNotation`), `shared/curriculum.ts` (16 bài).
+- `src/solver/multiplan.ts` + `src/solver/kociemba/` — solver đa phương án (4 plans) trong Web Worker.
+- `scripts/check-no-browser-storage.mjs` — gate storage; `scripts/verify-p1p2.mjs` — regression P1/P2.
+- `server/*`, `tests/integration/*` — di sản, chỉ cần khi động vào test server.
+- `src/styles/global.css`, `src/styles/components.css`, `src/styles/layout.css` — WCAG + mobile.
+- `tests/e2e/*` (33 E2E), `tests/unit/*` (21 file), `tests/integration/*` (2 file).
+- `shared/types.ts` — types dùng chung.
 
 ## Quy ước giao tiếp
 

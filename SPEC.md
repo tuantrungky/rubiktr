@@ -1,8 +1,16 @@
 # SPEC.md — Rubik Trainer Webapp (Tiếng Việt cho trẻ dưới 15 tuổi)
 
-> **Trạng thái tài liệu:** Bản đặc tả kỹ thuật & kiến trúc (Plan/Review) — chưa triển khai code.  
+> ⚠️ **TRẠNG THÁI TÀI LIỆU (cập nhật 2026-12-21):** Đây là bản đặc tả gốc thời gian đoạn
+> thiết kế (2026-12-13/14). **Code đã triển khai xong** và kiến trúc đã thay đổi so với đặc tả:
+> từ 2026-12-18 app chạy **client-side 100%** (localStorage qua `src/api.ts`, không server
+> runtime, deploy GitHub Pages `/rubiktr/`) — xem [DECISIONS.md](DECISIONS.md) và
+> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Các mục nói về server Node.js + SQLite,
+> HTTPS 8443, cert tự ký, "cấm localStorage" là **lịch sử thiết kế**, không còn ràng buộc
+> hiện hành (ràng buộc storage hiện tại: gate `check:storage`). Trạng thái triển khai + số
+> liệu test mới nhất: [STATUS.md](STATUS.md).
+>
 > **Workspace:** `/home/tpine/Documents/13-12-2026/rubik-trainer/`  
-> **Môi trường đã xác minh:** Node.js `v26.8.2`, npm `11.19.1`, `node:sqlite` built-in (`DatabaseSync`, `StatementSync`), `/usr/bin/openssl`, Chromium & Playwright sẵn sàng cho bước kiểm thử.
+> **Môi trường đã xác minh (thời điểm đó):** Node.js `v26.8.2`, npm `11.19.1`, `node:sqlite` built-in (`DatabaseSync`, `StatementSync`), `/usr/bin/openssl`, Chromium & Playwright sẵn sàng cho bước kiểm thử.
 
 ---
 
@@ -22,11 +30,11 @@
 4. **Kid-friendly & Accessibility:**
    - Giao diện sáng sủa, nút bấm lớn (`≥ 44px`, CTA chính `48–56px`), tương phản đạt WCAG AA, điều khiển đầy đủ bằng bàn phím, hỗ trợ `prefers-reduced-motion`, thiết kế mobile-first.
 
-### 1.3. Quy ước kỹ thuật bắt buộc (Hard Constraints)
-- **Lưu trữ bền vững 100% qua SQLite phía server (`node:sqlite`):** TUYỆT ĐỐI KHÔNG dùng `localStorage`, `sessionStorage`, `IndexedDB`, hay `document.cookie` để lưu tiến độ, thành tích hoặc cấu hình.
-- **HTTPS nội bộ bắt buộc:** Mọi traffic giữa trình duyệt và app chạy qua HTTPS nội bộ (`https://127.0.0.1:8443` hoặc IP LAN nội bộ), KHÔNG mở public ra Internet.
-- **Không phụ thuộc CDN ngoài:** Toàn bộ font hệ thống, icon SVG nội tuyến và thư viện JS được đóng gói cục bộ trong `dist/` để app chạy ổn định offline/LAN và không phát sinh lỗi console do mạng ngoài.
-- **Kỷ luật phối hợp đa worker:** Khi triển khai, chia ownership rạch ròi theo module/thư mục — không để 2 worker cùng sửa 1 file.
+### 1.3. Quy ước kỹ thuật bắt buộc (Hard Constraints) — _bản ghi thiết kế gốc, đã thay đổi 2026-12-18_
+- ~~**Lưu trữ bền vững 100% qua SQLite phía server (`node:sqlite`):** TUYỆT ĐỐI KHÔNG dùng `localStorage`, `sessionStorage`, `IndexedDB`, hay `document.cookie`~~ → **hiện hành:** dữ liệu lưu `localStorage` qua lớp duy nhất `src/api.ts` (prefix `rubik-trainer-`); `sessionStorage`/`IndexedDB`/`document.cookie` vẫn cấm (gate `check:storage`). Xem [DECISIONS.md](DECISIONS.md).
+- ~~**HTTPS nội bộ bắt buộc:** Mọi traffic giữa trình duyệt và app chạy qua HTTPS nội bộ (`https://127.0.0.1:8443` hoặc IP LAN nội bộ), KHÔNG mở public ra Internet.~~ → **hiện hành:** app tĩnh, không có traffic server; deploy GitHub Pages. Server 8443 chỉ là di sản dev.
+- **Không phụ thuộc CDN ngoài:** Toàn bộ font hệ thống, icon SVG nội tuyến và thư viện JS được đóng gói cục bộ trong `dist/` để app chạy ổn định offline/LAN và không phát sinh lỗi console do mạng ngoài. *(Vẫn đúng.)*
+- **Kỷ luật phối hợp đa worker:** Khi triển khai, chia ownership rạch ròi theo module/thư mục — không để 2 worker cùng sửa 1 file. *(Vẫn đúng.)*
 
 ---
 
@@ -46,16 +54,16 @@
 - **Thống kê & Cài đặt (Stats & Settings):**
   - Tổng sao, số bài hoàn thành, số lượt giải/drill, biểu đồ xu hướng SVG tự vẽ (không cần thư viện chart nặng), bảng lịch sử lượt giải gần đây.
   - Đổi tên/emoji hồ sơ đơn (`profiles`), bật/tắt `Giảm chuyển động`, `Nhãn chữ trên mặt`, `Âm thanh nhẹ`, `Chế độ chạm Timer`, tốc độ animation mặc định — tất cả lưu vào `app_state` SQLite.
-- **Server & Fallback:**
-  - Node 26 HTTPS server phục vụ static `dist/` + REST API + `node:sqlite`.
-  - Script `scripts/gen-cert.sh` tạo chứng chỉ self-signed SAN bằng `openssl`.
-  - Khi backend tạm mất kết nối: hiển thị banner tiếng Việt rõ ràng + nút **"Thử kết nối lại"**, không crash, vẫn đọc bài/xem 3D/bấm giờ tạm trên RAM (không ghi browser storage).
+- **Server & Fallback:** _(đã thay bằng kiến trúc client-side 2026-12-18 — xem DECISIONS.md)_
+  - ~~Node 26 HTTPS server phục vụ static `dist/` + REST API + `node:sqlite`.~~ → di sản: `server/` không còn được UI dùng.
+- Script `scripts/gen-cert.sh` tạo chứng chỉ self-signed SAN bằng `openssl`. _(di sản)_
+- ~~Khi backend tạm mất kết nối: hiển thị banner tiếng Việt rõ ràng + nút "Thử kết nối lại", không crash, vẫn đọc bài/xem 3D/bấm giờ tạm trên RAM (không ghi browser storage).~~ → không còn: app client-side, dữ liệu ghi thẳng vào localStorage.
 
 ### 2.2. Ngoài phạm vi MVP (Phase 2 / Mở rộng sau)
 - Bộ đầy đủ **57 OLL** và **21 PLL** (MVP chỉ dạy **2-Look OLL** và **2-Look PLL** phổ biến để trẻ giải được mọi thế mặt cuối mà không bị ngợp).
 - Kết nối Smart Cube qua Web Bluetooth.
 - Giao diện đa hồ sơ (nhiều bé dùng chung 1 máy có chuyển đổi tài khoản) — tuy nhiên DB đã thiết kế sẵn cột `profile_id` để nâng cấp không cần đập lại bảng.
-- Quét màu Rubik bằng camera / bộ giải tự động tìm đường ngắn nhất (Kociemba solver).
+- ~~Quét màu Rubik bằng camera / bộ giải tự động tìm đường ngắn nhất (Kociemba solver).~~ → **đã làm (2026-12-21):** `src/solver/` có Kociemba Two-Phase (phương án "Không tưởng ≤21" trong Free Solve) + scan/tô màu 2D; camera chưa làm.
 - Thi đấu nhiều người / bảng xếp hạng online (không phù hợp định hướng local/LAN nội bộ).
 
 ---
@@ -68,9 +76,10 @@
 | Frontend UI | **Vite + React 19/18 + TypeScript** | Build nhanh, type-safe dùng chung types/engine với backend, hệ sinh thái ổn định. |
 | Đồ họa 3D | **Three.js thuần (`three` + `@types/three`) bọc trong React** | **Không dùng React Three Fiber (R3F)**: thao tác reparent 9 cubies vào pivot group mỗi frame và snap quaternion ở 60fps dễ kiểm soát hơn nhiều khi dùng Three.js thuần; bundle nhỏ hơn, ít xung đột version React, dễ `dispose()` sạch bộ nhớ. |
 | Styling | **CSS thuần (CSS Variables + Grid/Flexbox)** | Nhẹ, zero-runtime overhead, dễ quản lý design tokens cho nút to/contrast cao và `@media (prefers-reduced-motion: reduce)` mà không cần Tailwind. |
-| Backend Runtime | **Node.js 26 (`node:https` + `node:http` tùy chọn redirect/test)** | Đã xác minh chạy `v26.8.2` trên máy. Không cần Express/Fastify; router HTTP thuần ~100 dòng đủ sạch, ít dependency, khởi động tức thì. |
-| Database | **Built-in `node:sqlite` (`DatabaseSync`)** | Có sẵn trong Node 26, **không cần `better-sqlite3`** (tránh biên dịch C++ native addon khi cài đặt). Dùng `WAL`, `foreign_keys = ON`, prepared statements. |
-| TLS nội bộ | **Self-signed SAN cert qua `/usr/bin/openssl`** | Phục vụ Single-Origin HTTPS (`https://127.0.0.1:8443`), không phụ thuộc `mkcert` (chưa cài sẵn trên máy). |
+| Backend Runtime | ~~**Node.js 26 (`node:https` + `node:http` tùy chọn redirect/test)**~~ | _Đã thay (2026-12-18): app client-side thuần, không backend. `server/` là di sản cho test._ |
+| Database | ~~**Built-in `node:sqlite` (`DatabaseSync`)**~~ | _Đã thay: `localStorage` qua `src/api.ts` (prefix `rubik-trainer-`). Schema SQLite trong `server/db.ts` là di sản._ |
+| TLS nội bộ | ~~**Self-signed SAN cert qua `/usr/bin/openssl`**~~ | _Chỉ còn cho server di sản (`npm run cert`); app không cần TLS._ |
+| Deploy | **GitHub Pages tĩnh** (base `/rubiktr/`) | `npm run build:pages` + `npm run deploy` (gh-pages); PWA manifest + sw tối giản. |
 
 ### 3.2. Sơ đồ kiến trúc tổng quan
 
@@ -118,6 +127,12 @@ Khi giao việc cho nhiều agent/worker, phân tách tuyệt đối theo ranh g
 ---
 
 ## 4. Cây thư mục gợi ý (Suggested File Tree)
+
+> **Ghi chú 2026-12-21:** cây dưới đây là cây *đề xuất* thời thiết kế, khác thực tế hiện tại:
+> `server/config.ts`, `migrations.ts`, `validation.ts` không bao giờ được tạo; `src/api/client.ts`
+> đã thay bằng `src/api.ts` (localStorage); thực tế còn có `src/solver/` (solver đa phương án),
+> `src/pages/`, `videos-src/`, `public/` (PWA). Cây thực tế: xem mục "Cấu trúc thư mục" trong
+> [README.md](README.md).
 
 ```text
 rubik-trainer/
