@@ -7,7 +7,7 @@ async function assertZeroAxeViolations(page: Page, contextLabel: string) {
   expect(results.violations, `Axe violations on ${contextLabel}`).toEqual([])
 }
 
-test('Free Solve desktop 1280x900: random -> 4 plans (impossible <= 21) -> stepper -> 2D rotate & paint -> 0 storage', async ({
+test('Free Solve desktop 1280x900: random -> 4 plans (impossible <= 21) -> stepper -> 2D rotate & paint -> localStorage namespaced', async ({
   page,
 }) => {
   const errors: string[] = []
@@ -100,8 +100,14 @@ test('Free Solve desktop 1280x900: random -> 4 plans (impossible <= 21) -> stepp
   const storage = await page.evaluate(() => ({
     local: window.localStorage.length,
     session: window.sessionStorage.length,
+    keys: Array.from({ length: window.localStorage.length }, (_, index) =>
+      window.localStorage.key(index) ?? '',
+    ),
   }))
-  expect(storage).toEqual({ local: 0, session: 0 })
+  // Client-side cố ý ghi localStorage: phải có dữ liệu trong namespace, không dùng sessionStorage.
+  expect(storage.session).toBe(0)
+  expect(storage.local).toBeGreaterThan(0)
+  expect(storage.keys.every((key) => key.startsWith('rubik-trainer-'))).toBe(true)
   expect(errors).toEqual([])
 })
 

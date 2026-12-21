@@ -158,7 +158,6 @@ export default function App() {
   const [customizeOpen, setCustomizeOpen] = useState(false)
   const [learnPanelOpen, setLearnPanelOpen] = useState(false)
   const [mobileHeaderSettingsOpen, setMobileHeaderSettingsOpen] = useState(false)
-  const [offlineBannerDismissed, setOfflineBannerDismissed] = useState(false)
 
   const [stats, setStats] = useState<Stats | null>(null)
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
@@ -298,13 +297,6 @@ export default function App() {
   )
 
   const loadServerSettings = useCallback(async () => {
-    try {
-    } catch (cause) {
-      console.warn('Server chưa sẵn sàng:', cause)
-      setStateLoaded(true)
-      return
-    }
-
     let values: Record<string, unknown> = {}
     try {
       const state = await getState()

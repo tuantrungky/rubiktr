@@ -17,6 +17,16 @@ async function gotoRoute(page: Page, label: (typeof ROUTES)[number]) {
   await expect(page.locator('.face-strip-tile')).toHaveCount(12)
 }
 
+async function seedState(page: Page, values: Record<string, unknown>): Promise<void> {
+  await page.addInitScript(
+    ({ key, seed }) => {
+      const current = JSON.parse(window.localStorage.getItem(key) || '{}') as Record<string, unknown>
+      window.localStorage.setItem(key, JSON.stringify({ ...seed, ...current }))
+    },
+    { key: 'rubik-trainer-state', seed: values },
+  )
+}
+
 async function readStripMetrics(page: Page) {
   return page.evaluate(() => {
     const canvas = document.querySelector('.cube-viewport canvas')
@@ -66,7 +76,6 @@ async function readStripMetrics(page: Page) {
 
 test('Mobile 2x6 strip geometry, no-scroll tap, >=44px, consistency, 0 horizontal overflow across 4 tabs', async ({
   page,
-  request,
 }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
@@ -74,8 +83,7 @@ test('Mobile 2x6 strip geometry, no-scroll tap, >=44px, consistency, 0 horizonta
     if (m.type() === 'error') errors.push(`console: ${m.text()}`)
   })
 
-  await request.put('/api/state', { data: { key: 'guide_dismissed', value: true } })
-  await request.put('/api/state', { data: { key: 'free_solve_view', value: '3d' } })
+  await seedState(page, { guide_dismissed: true, free_solve_view: '3d' })
 
   for (const vp of SAFARI_VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height })
@@ -154,9 +162,8 @@ test('Mobile 2x6 strip geometry, no-scroll tap, >=44px, consistency, 0 horizonta
 
 test('Tap vs drag: tap strip turns cube, drag canvas & drag from strip do not turn cube', async ({
   page,
-  request,
 }) => {
-  await request.put('/api/state', { data: { key: 'guide_dismissed', value: true } })
+  await seedState(page, { guide_dismissed: true })
   await page.setViewportSize({ width: 390, height: 664 })
   await page.goto('/')
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
@@ -204,10 +211,8 @@ test('Tap vs drag: tap strip turns cube, drag canvas & drag from strip do not tu
 
 test('Learn, Timer, FreeSolve behaviors + sticky elementFromPoint + safe-area + axe', async ({
   page,
-  request,
 }) => {
-  await request.put('/api/state', { data: { key: 'guide_dismissed', value: true } })
-  await request.put('/api/state', { data: { key: 'free_solve_view', value: '3d' } })
+  await seedState(page, { guide_dismissed: true, free_solve_view: '3d' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
 

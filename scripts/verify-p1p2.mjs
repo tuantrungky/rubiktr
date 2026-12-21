@@ -1,25 +1,35 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
-import { rm } from 'node:fs/promises'
 
 const PORT = 8555
-const BASE = `https://127.0.0.1:${PORT}`
-const DB_PATH = '/tmp/rubik-verify-p1p2.db'
-const server = spawn('npm', ['start'], {
-  env: { ...process.env, PORT: String(PORT), DB_PATH },
-  stdio: 'ignore',
-  detached: true,
-})
+const BASE = `http://127.0.0.1:${PORT}`
+const preview = spawn(
+  'npm',
+  [
+    'run',
+    'preview',
+    '--',
+    '--port',
+    String(PORT),
+    '--strictPort',
+    '--host',
+    '127.0.0.1',
+    '--bypass-lock',
+  ],
+  {
+    stdio: 'ignore',
+    detached: true,
+  },
+)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-const stopServer = () => {
+const stopPreview = () => {
   try {
-    process.kill(-server.pid, 'SIGTERM')
+    process.kill(-preview.pid, 'SIGTERM')
   } catch {
-    server.kill()
+    preview.kill()
   }
 }
-await rm(DB_PATH, { force: true })
-process.on('exit', stopServer)
+process.on('exit', stopPreview)
 const TECH = /Phase\s*\d|Three\.js|npm\s+start|cubeEngine|controller|cubie/i
 const results = []
 const check = (name, ok, extra = '') => {
@@ -31,35 +41,57 @@ const browser = await chromium.launch({
   executablePath: '/usr/bin/chromium',
   args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 })
-const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 900 } })
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+const apiRequests = []
+context.on('request', (request) => {
+  try {
+    const pathname = new URL(request.url()).pathname
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      apiRequests.push(`${request.method()} ${pathname}`)
+    }
+  } catch {
+    /* URL không hợp lệ — bỏ qua */
+  }
+})
 const page = await context.newPage()
 const errors = []
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`) })
 
-const apiJson = async (path) => JSON.parse(await (await context.request.get(BASE + path)).text())
 const bodyText = () => page.evaluate(() => document.body.innerText)
+const STATE_KEY = 'rubik-trainer-state'
+const SOLVES_KEY = 'rubik-trainer-solves'
 
-async function waitForServer() {
+const readLocal = (key) =>
+  page.evaluate((storageKey) => {
+    const raw = window.localStorage.getItem(storageKey)
+    return raw ? JSON.parse(raw) : null
+  }, key)
+const readState = async () => (await readLocal(STATE_KEY)) ?? {}
+const readSolves = async () => (await readLocal(SOLVES_KEY)) ?? { items: [], total: 0 }
+const readProgress = async (lessonId) =>
+  (await readLocal(`rubik-trainer-progress_${lessonId}`)) ?? null
+
+async function waitForPreview() {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     try {
-      const res = await context.request.get(BASE + '/api/health')
+      const res = await context.request.get(BASE + '/')
       if (res.ok()) return
     } catch { /* chưa xong */ }
     await sleep(200)
   }
-  throw new Error('server khong khoi dong tren ' + BASE)
+  throw new Error('preview khong khoi dong tren ' + BASE)
 }
-await waitForServer()
+await waitForPreview()
 
-// Đưa server về trạng thái đầu để kiểm tra lặp lại được.
-await context.request.put(BASE + '/api/state', { data: { key: 'guide_dismissed', value: false } })
-const existingSolves = JSON.parse(await (await context.request.get(BASE + '/api/solves?limit=100')).text())
-for (const solve of existingSolves.items ?? []) {
-  await context.request.delete(BASE + '/api/solves/' + solve.id)
-}
-
+// Trạng thái localStorage sạch để kiểm tra lặp lại được.
 await page.goto(BASE + '/')
+await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
+await page.evaluate(() => {
+  window.localStorage.clear()
+  window.sessionStorage.clear()
+})
+await page.reload()
 await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.waitForTimeout(700)
 
@@ -67,8 +99,8 @@ await page.waitForTimeout(700)
 check('guide card hiện lần đầu', await page.getByRole('heading', { name: '3 điều bé cần biết trước khi bắt đầu' }).isVisible())
 await page.getByRole('button', { name: 'Tôi hiểu rồi' }).click()
 await page.waitForTimeout(350)
-const stateAfterDismiss = await apiJson('/api/state')
-check('PUT /api/state guide_dismissed=true', stateAfterDismiss.values.guide_dismissed === true)
+const stateAfterDismiss = await readState()
+check('localStorage state guide_dismissed=true', stateAfterDismiss.guide_dismissed === true)
 await page.reload()
 await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.waitForTimeout(700)
@@ -103,8 +135,8 @@ const activeStepBefore = Number(((await page.locator('.lesson-step-tab.active').
 await page.locator('.lesson-step-tab').nth(activeStepBefore).click()
 await page.waitForTimeout(500)
 const expectedStep = activeStepBefore + 1
-const progress = await apiJson('/api/progress?lessonId=basic-1-notation')
-check(`PUT /api/progress lưu stepIndex=${expectedStep - 1}`, progress.stepIndex === expectedStep - 1, JSON.stringify(progress))
+const progress = await readProgress('basic-1-notation')
+check(`localStorage progress lưu stepIndex=${expectedStep - 1}`, progress?.stepIndex === expectedStep - 1, JSON.stringify(progress))
 await page.reload()
 await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.getByRole('button', { name: 'Học', exact: true }).click()
@@ -135,8 +167,8 @@ const beforeLabels = await labelToggle.isChecked()
 await labelToggle.click()
 await page.waitForTimeout(400)
 check('toggle nhãn mặt đổi trạng thái', (await labelToggle.isChecked()) !== beforeLabels)
-const stateLabels = await apiJson('/api/state')
-check('nhãn mặt lưu server', stateLabels.values.show_face_labels === (await labelToggle.isChecked()))
+const stateLabels = await readState()
+check('nhãn mặt lưu localStorage', stateLabels.show_face_labels === (await labelToggle.isChecked()))
 
 await page.getByRole('button', { name: '📖 Từ điển thuật ngữ', exact: true }).click()
 check('GlossaryPopover mở', await page.getByRole('dialog', { name: 'Từ điển thuật ngữ Rubik' }).isVisible())
@@ -147,15 +179,33 @@ check('GlossaryPopover đóng bằng Esc', (await page.getByRole('dialog', { nam
 // last_lesson_id phải trỏ basic-5: đó là điều kiện boot resume đọc bài cuối (như người dùng
 // thật đã học bài này), còn việc lọc bước text-only là phần đang kiểm chứng.
 await page.waitForTimeout(300)
-const resumedProgressPut = await context.request.put(BASE + '/api/progress', {
-  data: { lessonId: 'basic-5-yellow-cross', stepIndex: 2, completed: true },
+await page.evaluate(() => {
+  const lessonId = 'basic-5-yellow-cross'
+  const stateKey = 'rubik-trainer-state'
+  const state = JSON.parse(window.localStorage.getItem(stateKey) || '{}')
+  state.last_lesson_id = lessonId
+  window.localStorage.setItem(stateKey, JSON.stringify(state))
+
+  const updatedAt = new Date().toISOString()
+  window.localStorage.setItem(
+    `rubik-trainer-progress_${lessonId}`,
+    JSON.stringify({ profileId: 1, lessonId, stepIndex: 2, completed: true, updatedAt }),
+  )
+  const listKey = 'rubik-trainer-progressList'
+  const list = JSON.parse(window.localStorage.getItem(listKey) || '{"items":[],"total":0}')
+  const existing = list.items.find((item) => item.lessonId === lessonId)
+  if (existing) {
+    existing.stepIndex = 2
+    existing.completed = true
+    existing.updatedAt = updatedAt
+  } else {
+    list.items.push({ profileId: 1, lessonId, stepIndex: 2, completed: true, updatedAt })
+  }
+  list.total = list.items.length
+  window.localStorage.setItem(listKey, JSON.stringify(list))
 })
-check('PUT /api/progress basic-5 stepIndex=2', resumedProgressPut.ok())
-await context.request.put(BASE + '/api/state', {
-  data: { key: 'last_lesson_id', value: 'basic-5-yellow-cross' },
-})
-const resumedProgress = await apiJson('/api/progress?lessonId=basic-5-yellow-cross')
-check('server giữ basic-5 stepIndex=2', resumedProgress.stepIndex === 2, JSON.stringify(resumedProgress))
+const resumedProgress = await readProgress('basic-5-yellow-cross')
+check('localStorage giữ basic-5 stepIndex=2', resumedProgress?.stepIndex === 2, JSON.stringify(resumedProgress))
 await page.reload()
 await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.getByRole('button', { name: 'Học', exact: true }).click()
@@ -185,10 +235,11 @@ check('Timer không chạy khi còn lượt chưa lưu', (await page.locator('.t
 
 await page.getByRole('button', { name: 'Lưu', exact: true }).click()
 await page.getByText('Đã lưu lượt giải.').waitFor()
-const solves = await apiJson('/api/solves?limit=5')
+const solves = await readSolves()
 const latest = solves.items[0]
 check('lượt bấm giờ lưu scramble 20 token', latest.scramble.trim().split(/\s+/).length === 20, latest.scramble)
 check('lượt bấm giờ không lưu công thức', latest.algorithm === null, String(latest.algorithm))
+check('stats cập nhật số lần sau khi lưu', (await page.locator('.stat-row').innerText()).includes('Số lần: 1'), await page.locator('.stat-row').innerText())
 
 // --- Bước 7: sửa +2 và xóa trên lịch sử, reload giữ trạng thái ---
 await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
@@ -197,8 +248,12 @@ await page.locator('.history-table tbody tr').first().waitFor()
 await page.locator('.history-table tbody tr').first().getByRole('button', { name: '+2', exact: true }).click()
 await page.waitForTimeout(500)
 check('HistoryPage PATCH +2 cập nhật pill', (await page.locator('.history-table tbody tr').first().locator('.status-pill').innerText()).trim() === '+2 giây')
-const afterPatch = await apiJson('/api/solves?limit=1')
-check('server nhận status plus2', afterPatch.items[0].status === 'plus2' && afterPatch.items[0].effectiveMs === afterPatch.items[0].timeMs + 2000)
+const afterPatch = await readSolves()
+check(
+  'localStorage nhận status plus2 + effectiveMs',
+  afterPatch.items[0].status === 'plus2' && afterPatch.items[0].effectiveMs === afterPatch.items[0].timeMs + 2000,
+  JSON.stringify(afterPatch.items[0]),
+)
 await page.reload()
 await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
 await page.getByRole('heading', { name: 'Các lượt giải của bạn' }).waitFor()
@@ -207,7 +262,7 @@ check('reload lịch sử vẫn +2', (await page.locator('.history-table tbody t
 await page.locator('.history-table tbody tr').first().getByRole('button', { name: 'Xóa', exact: true }).click()
 await page.getByRole('button', { name: 'Xóa luôn', exact: true }).click()
 await page.waitForTimeout(500)
-const afterDelete = await apiJson('/api/solves?limit=1')
+const afterDelete = await readSolves()
 check('HistoryPage DELETE xóa lượt', afterDelete.total === 0, JSON.stringify(afterDelete))
 
 // --- Bước 10: lượt mới chặn khi còn lượt chưa lưu, rồi sinh scramble mới ---
@@ -228,7 +283,7 @@ await page.keyboard.up('Space')
 await page.locator('.result-card').waitFor()
 await page.getByRole('button', { name: 'Lưu', exact: true }).click()
 await page.getByText('Đã lưu lượt giải.').waitFor()
-const twoRuns = await apiJson('/api/solves?limit=5')
+const twoRuns = await readSolves()
 check('đã lưu lượt mới', twoRuns.total === 1 && twoRuns.items[0]?.scramble === scrambleB, JSON.stringify(twoRuns.items?.map((item) => item.scramble)))
 
 // --- Bước 10: 2 tab đồng bộ qua BroadcastChannel ---
@@ -251,46 +306,37 @@ await soundA.click()
 await soundA.click()
 await soundA.click()
 await page.waitForTimeout(1200)
-const soundState = await apiJson('/api/state')
-check('queue PUT /api/state last-write-wins', typeof soundState.values.sound_enabled === 'boolean', JSON.stringify(soundState.values.sound_enabled))
-check('UI khớp server sau khi bấm liên tiếp', String(soundState.values.sound_enabled) === (await soundA.getAttribute('aria-pressed')), `${pressBefore} -> ${soundState.values.sound_enabled}`)
+const soundState = await readState()
+check('localStorage state last-write-wins', typeof soundState.sound_enabled === 'boolean', JSON.stringify(soundState.sound_enabled))
+check('UI khớp localStorage sau khi bấm liên tiếp', String(soundState.sound_enabled) === (await soundA.getAttribute('aria-pressed')), `${pressBefore} -> ${soundState.sound_enabled}`)
 
-// --- Bước 6/10: mock 500 -> banner tiếng Việt, không treo UI ---
-const errPage = await context.newPage()
-await errPage.goto(BASE + '/')
-await errPage.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
-await errPage.route('**/api/state', async (route) => {
-  if (route.request().method() === 'PUT') {
-    await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'boom', code: 'SERVER_ERROR' }) })
-    return
-  }
-  await route.fallback()
-})
-await errPage.getByRole('button', { name: /Âm thanh/ }).click()
-await errPage.waitForTimeout(600)
-check('PUT 500 hiện banner lỗi tiếng Việt', await errPage.getByText(/Không kết nối được máy chủ lưu điểm/).isVisible())
-check('UI vẫn phản hồi sau lỗi 500', await errPage.getByRole('button', { name: 'Học', exact: true }).isEnabled())
-await errPage.unroute('**/api/state')
+// --- Client-side storage: namespaced, không sessionStorage, không gọi API ---
+const storageAudit = await page.evaluate(() => ({
+  localKeys: Array.from({ length: window.localStorage.length }, (_, index) =>
+    window.localStorage.key(index) ?? '',
+  ),
+  sessionCount: window.sessionStorage.length,
+}))
+check('localStorage chỉ chứa key rubik-trainer-*', storageAudit.localKeys.every((key) => key.startsWith('rubik-trainer-')), JSON.stringify(storageAudit.localKeys))
+check('sessionStorage không được dùng', storageAudit.sessionCount === 0, String(storageAudit.sessionCount))
+check('không gọi /api/* (client-side)', apiRequests.length === 0, apiRequests.join(', '))
 
-// --- Bước 6: PUT timeout 8s -> báo lỗi, không treo ---
-const timeoutPage = await context.newPage()
-await timeoutPage.goto(BASE + '/')
-await timeoutPage.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
-await timeoutPage.route('**/api/state', async (route) => {
-  if (route.request().method() === 'PUT') {
-    await new Promise((resolve) => setTimeout(resolve, 8600))
-    await route.abort('timedout').catch(() => {})
-    return
+// --- Bước 6/10: localStorage lỗi ghi -> app không treo UI ---
+const storageErrPage = await context.newPage()
+await storageErrPage.addInitScript(() => {
+  Storage.prototype.setItem = function setItem() {
+    throw new DOMException('QuotaExceededError', 'QuotaExceededError')
   }
-  await route.fallback()
 })
-const timeoutStart = Date.now()
-await timeoutPage.getByRole('button', { name: /Âm thanh/ }).click()
-await timeoutPage.getByText(/Không kết nối được máy chủ lưu điểm/).waitFor({ timeout: 15000 })
-const timeoutElapsed = Date.now() - timeoutStart
-check('PUT timeout báo lỗi trong ~8s', timeoutElapsed >= 7000 && timeoutElapsed < 12000, `${timeoutElapsed}ms`)
-check('UI không treo sau timeout', await timeoutPage.getByRole('button', { name: 'Học', exact: true }).isEnabled())
-await timeoutPage.close()
+await storageErrPage.goto(BASE + '/')
+await storageErrPage.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
+const errSound = storageErrPage.getByRole('button', { name: /Âm thanh/ })
+const errSoundBefore = await errSound.getAttribute('aria-pressed')
+await errSound.click()
+await storageErrPage.waitForTimeout(400)
+check('localStorage lỗi ghi vẫn cập nhật UI', (await errSound.getAttribute('aria-pressed')) !== errSoundBefore)
+check('localStorage lỗi ghi vẫn không treo UI', await storageErrPage.getByRole('button', { name: 'Học', exact: true }).isEnabled())
+await storageErrPage.close()
 
 // --- Home no-scroll (Plan 1-4 §6.3): khối thấy ngay khi tải `/`, chưa bấm gì ---
 for (const [width, height] of [[360, 800], [375, 812], [1280, 800]]) {
@@ -330,10 +376,26 @@ for (const [width, height] of [[360, 800], [375, 812], [1280, 800]]) {
 }
 
 // --- Bước 9: mobile 360×800 và 375×812 ---
-const longSolve = await context.request.post(BASE + '/api/solves', {
-  data: { timeMs: 34567, status: 'ok', scramble: "R U R' U' F2 D L2 B", clientId: 'mobile-card-check' },
+const longSolveSaved = await page.evaluate(() => {
+  const key = 'rubik-trainer-solves'
+  const store = JSON.parse(window.localStorage.getItem(key) || '{"items":[],"total":0,"lastId":0}')
+  const id = (store.lastId ?? 0) + 1
+  const timeMs = 34567
+  const solve = {
+    id,
+    timeMs,
+    status: 'ok',
+    scramble: "R U R' U' F2 D L2 B",
+    algorithm: null,
+    clientId: 'mobile-card-check',
+    createdAt: new Date().toISOString(),
+    effectiveMs: timeMs,
+  }
+  const items = [solve, ...(store.items ?? [])]
+  window.localStorage.setItem(key, JSON.stringify({ items, total: items.length, lastId: id }))
+  return items.length
 })
-check('tạo lượt cho kiểm tra card lịch sử', longSolve.status() === 200)
+check('tạo lượt cho kiểm tra card lịch sử', longSolveSaved >= 1, `total=${longSolveSaved}`)
 
 for (const [width, height] of [[360, 800], [375, 812]]) {
   const mobile = await context.newPage()
@@ -397,6 +459,5 @@ check('không có console error/pageerror', errors.length === 0, errors.join(' |
 
 console.log(results.join('\n'))
 await browser.close()
-stopServer()
-await rm(DB_PATH, { force: true })
+stopPreview()
 if (results.some((line) => line.startsWith('FAIL'))) process.exitCode = 1

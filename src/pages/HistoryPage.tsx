@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  ApiError,
   deleteSolve,
   getSolves,
   patchSolve,
@@ -81,8 +80,7 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
         await onChanged?.()
       } catch (cause) {
         setActionError(errorMessage(cause))
-        // 404: lượt đã bị xóa ở chỗ khác — nạp lại danh sách để UI khớp server.
-        // localStorage: no 404 handling needed
+        // Lưu cục bộ: không cần xử lý lỗi 404 như server cũ.
       } finally {
         busyRef.current = false
         setBusyId(null)
@@ -104,7 +102,7 @@ export default function HistoryPage({ onChanged }: HistoryPageProps) {
         await onChanged?.()
       } catch (cause) {
         setActionError(errorMessage(cause))
-        // localStorage: no 404 handling needed
+        // Lưu cục bộ: không cần xử lý lỗi 404 như server cũ.
       } finally {
         busyRef.current = false
         setBusyId(null)

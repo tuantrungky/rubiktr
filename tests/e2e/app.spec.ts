@@ -3,6 +3,16 @@ import { expect, test, type Page } from '@playwright/test'
 const MOBILE_SCREENSHOT = '/tmp/rubik-trainer-mobile-375.png'
 const DESKTOP_SCREENSHOT = '/tmp/rubik-trainer-desktop-1280.png'
 
+async function seedState(page: Page, values: Record<string, unknown>): Promise<void> {
+  await page.addInitScript(
+    ({ key, seed }) => {
+      const current = JSON.parse(window.localStorage.getItem(key) || '{}') as Record<string, unknown>
+      window.localStorage.setItem(key, JSON.stringify({ ...seed, ...current }))
+    },
+    { key: 'rubik-trainer-state', seed: values },
+  )
+}
+
 async function openPractice(page: Page): Promise<void> {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Rubik Trainer', level: 1 })).toBeVisible()
@@ -74,8 +84,8 @@ test('home loads and cube canvas renders with WebGL', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('scramble creates 20 tokens and changes the rendered cube', async ({ page, request }) => {
-  await request.put('/api/state', { data: { key: 'animation_speed', value: 2 } })
+test('scramble creates 20 tokens and changes the rendered cube', async ({ page }) => {
+  await seedState(page, { animation_speed: 2 })
 
   await openPractice(page)
   await expect(page.getByRole('button', { name: '2×', exact: true })).toHaveAttribute(
@@ -113,12 +123,14 @@ test('scramble creates 20 tokens and changes the rendered cube', async ({ page, 
   expect(Buffer.compare(before, after)).not.toBe(0)
 })
 
-test('hold-to-start timer saves a solve to the server and stats update', async ({ page, request }) => {
-  const beforeResponse = await request.get('/api/solves?limit=1')
-  const before = (await beforeResponse.json()) as { total: number }
-  const expectedTotal = before.total + 1
-
+test('hold-to-start timer saves a solve to localStorage and stats update', async ({ page }) => {
   await openPractice(page)
+  const expectedTotal = await page.evaluate(() => {
+    const raw = window.localStorage.getItem('rubik-trainer-solves')
+    const stored = raw ? (JSON.parse(raw) as { total?: number; items?: unknown[] }) : null
+    return (stored?.total ?? stored?.items?.length ?? 0) + 1
+  })
+
   const timer = page.getByRole('button', { name: /Đồng hồ bấm giờ/ })
   await timer.scrollIntoViewIfNeeded()
   await timer.focus()
@@ -142,22 +154,37 @@ test('hold-to-start timer saves a solve to the server and stats update', async (
 
   await expect
     .poll(async () => {
-      const response = await request.get('/api/solves?limit=1')
-      const body = (await response.json()) as {
-        total: number
-        items: Array<{ timeMs: number; status: string }>
-      }
-      return { total: body.total, status: body.items[0]?.status, timeMs: body.items[0]?.timeMs }
+      return page.evaluate(() => {
+        const raw = window.localStorage.getItem('rubik-trainer-solves')
+        const body = raw
+          ? (JSON.parse(raw) as {
+              total?: number
+              items?: Array<{ timeMs: number; status: string; effectiveMs?: number }>
+            })
+          : { total: 0, items: [] }
+        const latest = body.items?.[0]
+        return {
+          total: body.total ?? body.items?.length ?? 0,
+          status: latest?.status,
+          timeMs: latest?.timeMs,
+          effectiveMs: latest?.effectiveMs,
+        }
+      })
     })
     .toMatchObject({ total: expectedTotal, status: 'ok' })
+  const savedSolve = await page.evaluate(() => {
+    const raw = window.localStorage.getItem('rubik-trainer-solves')
+    const body = raw ? (JSON.parse(raw) as { items?: Array<{ timeMs: number; effectiveMs?: number }> }) : {}
+    return body.items?.[0]
+  })
+  expect(savedSolve?.effectiveMs).toBe(savedSolve?.timeMs)
 
   await expect(page.locator('.stat-row')).toContainText(`Số lần: ${expectedTotal}`)
 })
 
-test('sound and speed settings persist on the server across reload', async ({ page, request }) => {
+test('sound and speed settings persist in localStorage across reload', async ({ page }) => {
   // Đặt mặc định sạch để chắc chắn thay đổi đến từ thao tác UI, không phải test trước.
-  await request.put('/api/state', { data: { key: 'sound_enabled', value: false } })
-  await request.put('/api/state', { data: { key: 'animation_speed', value: 1 } })
+  await seedState(page, { sound_enabled: false, animation_speed: 1 })
 
   await openPractice(page)
 
@@ -174,9 +201,11 @@ test('sound and speed settings persist on the server across reload', async ({ pa
 
   await expect
     .poll(async () => {
-      const response = await request.get('/api/state')
-      const body = (await response.json()) as { values: Record<string, unknown> }
-      return body.values
+      return page.evaluate(() => {
+        const raw = window.localStorage.getItem('rubik-trainer-state')
+        const body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
+        return body
+      })
     })
     .toMatchObject({ sound_enabled: true, animation_speed: 2 })
 
@@ -192,7 +221,7 @@ test('sound and speed settings persist on the server across reload', async ({ pa
   )
 })
 
-test('never writes any keys to localStorage/sessionStorage', async ({ page }) => {
+test('writes only expected namespaced keys to localStorage, no sensitive data', async ({ page }) => {
   await page.addInitScript(() => {
     const writes: string[] = []
     ;(window as unknown as { __storageWrites: string[] }).__storageWrites = writes
@@ -215,18 +244,35 @@ test('never writes any keys to localStorage/sessionStorage', async ({ page }) =>
   await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Các lượt giải của bạn' })).toBeVisible()
 
-  const result = await page.evaluate(() => ({
-    local: window.localStorage.length,
-    session: window.sessionStorage.length,
-    writes: (window as unknown as { __storageWrites?: string[] }).__storageWrites ?? [],
-  }))
+  const result = await page.evaluate(() => {
+    const entries: Record<string, string> = {}
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index)
+      if (key) entries[key] = window.localStorage.getItem(key) ?? ''
+    }
+    return {
+      local: window.localStorage.length,
+      session: window.sessionStorage.length,
+      keys: Object.keys(entries),
+      values: Object.values(entries),
+      writes: (window as unknown as { __storageWrites?: string[] }).__storageWrites ?? [],
+    }
+  })
 
-  expect(result.local).toBe(0)
+  // App cố ý lưu localStorage: chỉ key trong namespace rubik-trainer-, không sessionStorage.
   expect(result.session).toBe(0)
-  expect(result.writes).toEqual([])
+  expect(result.local).toBeGreaterThan(0)
+  expect(result.keys.every((key) => key.startsWith('rubik-trainer-'))).toBe(true)
+  expect(result.writes.length).toBeGreaterThan(0)
+  expect(result.writes.every((write) => write.startsWith('localStorage:rubik-trainer-'))).toBe(true)
+  expect(result.writes).toContain('localStorage:rubik-trainer-state')
+  // Không ghi dữ liệu nhạy cảm (mật khẩu, token, email, ...).
+  const sensitive = /password|passwd|secret|token|auth|cookie|email|credit/i
+  expect(result.keys.some((key) => sensitive.test(key))).toBe(false)
+  expect(result.values.some((value) => sensitive.test(value))).toBe(false)
 })
 
-test('lesson step progress persists via SQLite across page reload', async ({ page }) => {
+test('lesson step progress persists via localStorage across page reload', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.cube-viewport canvas')).toBeVisible()
