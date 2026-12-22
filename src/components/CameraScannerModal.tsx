@@ -9,7 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { usePaintHistory } from '../hooks/usePaintHistory'
-import { deriveScheme, validateAndCanonicalize } from '../solver/solve'
+import { SolveError, deriveScheme, validateAndCanonicalize } from '../solver/solve'
 import { playChime } from '../sound'
 import { FACE_LABELS_VI, type FaceLetter } from '../utils/faceletModel'
 import {
@@ -33,6 +33,63 @@ export interface CameraScannerModalProps {
 }
 
 type ScannerPhase = 'capture' | 'confirm'
+
+const SOLVE_ERROR_GUIDANCE: readonly { readonly pattern: RegExp; readonly message: string }[] = [
+  {
+    pattern: /góc bị xoắn|hướng góc/i,
+    message:
+      'Có một viên góc bị xoắn sai hướng nên không thể giải — bạn hãy chạm vào ô có dấu ? ở góc đó để chỉnh lại màu hoặc chụp lại mặt nhé.',
+  },
+  {
+    pattern: /cạnh bị lật|hướng cạnh/i,
+    message:
+      'Có một viên cạnh bị lật ngược màu nên không thể giải — bạn hãy chạm vào ô có dấu ? ở cạnh đó để đổi lại hoặc chụp lại mặt nhé.',
+  },
+  {
+    pattern: /chẵn lẻ|hoán vị góc và cạnh/i,
+    message:
+      'Vị trí hai viên góc hoặc hai viên cạnh bị lệch tính chẵn lẻ (bất khả thi trên Rubik thật) — bạn hãy chạm vào ô có dấu ? để kiểm tra lại hoặc chụp lại mặt bị nhầm nhé.',
+  },
+  {
+    pattern: /viên góc mang màu không thể|viên góc thiếu màu/i,
+    message:
+      'Có viên góc mang bộ 3 màu không thể tồn tại trên khối Rubik thật — bạn hãy chạm vào ô có dấu ? ở góc để sửa màu hoặc chụp lại mặt đó nhé.',
+  },
+  {
+    pattern: /viên cạnh mang cặp màu không thể/i,
+    message:
+      'Có viên cạnh mang cặp màu đối diện không thể có trên Rubik thật — bạn hãy chạm vào ô có dấu ? ở cạnh để sửa màu hoặc chụp lại mặt đó nhé.',
+  },
+  {
+    pattern: /viên bị trùng hoặc thiếu/i,
+    message:
+      'Có hai viên góc hoặc cạnh bị trùng màu nhau — bạn hãy chạm vào ô có dấu ? để sửa lại màu bị nhầm hoặc chụp lại mặt nhé.',
+  },
+  {
+    pattern: /9 viên|chưa đủ màu/i,
+    message:
+      'Mỗi màu cần có đúng 9 ô (hiện đang thừa hoặc thiếu màu) — bạn hãy chạm vào các ô sai (hoặc ô có dấu ?) để chỉnh lại cho đủ 9 ô mỗi màu nhé.',
+  },
+  {
+    pattern: /tâm|sơ đồ màu/i,
+    message:
+      'Màu của 6 viên tâm chưa đúng (6 tâm phải khác màu nhau và đúng cặp đối diện) — bạn hãy kiểm tra lại 6 ô tâm hoặc chụp lại mặt bị nhầm nhé.',
+  },
+  {
+    pattern: /54 viên màu|6 màu WCA/i,
+    message:
+      'Khối chưa đủ 54 ô màu hợp lệ — bạn hãy chạm vào ô còn trống hoặc ô có dấu ? để tô đủ màu rồi thử lại nhé.',
+  },
+]
+
+export function describeConfirmSolveError(error: unknown): string {
+  if (error instanceof SolveError) {
+    const matched = SOLVE_ERROR_GUIDANCE.find((rule) => rule.pattern.test(error.message))
+    if (matched) return matched.message
+    return `${error.message} Bạn hãy chạm vào ô có dấu ? để sửa lại màu hoặc chụp lại mặt bị nhầm nhé.`
+  }
+  return 'Khối vừa quét chưa hợp lệ — bạn hãy chạm vào ô có dấu ? để sửa lại màu hoặc chụp lại mặt bị nhầm rồi thử lại nhé.'
+}
 
 function supportsLiveCamera(): boolean {
   return (
@@ -430,10 +487,8 @@ export default function CameraScannerModal({
   const handleConfirmApply = () => {
     try {
       validateAndCanonicalize(confirmState, deriveScheme(confirmState))
-    } catch {
-      setConfirmError(
-        'Khối vừa quét chưa hợp lệ — hãy sửa ô có dấu ? hoặc chụp lại mặt bị nhầm rồi thử lại.',
-      )
+    } catch (error) {
+      setConfirmError(describeConfirmSolveError(error))
       return
     }
     stopCameraStream()

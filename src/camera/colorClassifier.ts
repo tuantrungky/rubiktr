@@ -1,5 +1,6 @@
 import { WCA_COLORS } from '../cube3d/constants'
 import { CENTER_INDEX, FACE_ORDER, type FaceLetter, type PaletteColor } from '../utils/faceletModel'
+import { solveHungarian } from './hungarian'
 import { assembleFacesToCanonical } from './orientationGuide'
 
 export type LabColor = readonly [number, number, number]
@@ -280,16 +281,17 @@ export function classifyCubeFromLab(
 
   const assigned: PaletteColor[] = new Array<PaletteColor>(54)
   const uncertainIndices = new Set<number>()
-  const counts: Record<PaletteColor, number> = { U: 0, R: 0, F: 0, D: 0, L: 0, B: 0 }
+  const nonCenterIndices: number[] = []
+  const top1ColorByIndex = new Map<number, PaletteColor>()
 
   for (let i = 0; i < 54; i += 1) {
     const fixedCenter = centerIndexToColor.get(i)
     if (fixedCenter) {
       assigned[i] = fixedCenter
-      counts[fixedCenter] += 1
       continue
     }
 
+    nonCenterIndices.push(i)
     const distances = FACE_ORDER.map((color) => ({
       color,
       dist: deltaE(samples54[i], anchors[color]),
@@ -297,42 +299,39 @@ export function classifyCubeFromLab(
 
     const best = distances[0]
     const second = distances[1]
-    assigned[i] = best.color
-    counts[best.color] += 1
+    top1ColorByIndex.set(i, best.color)
 
     const margin = (second.dist - best.dist) / Math.max(1e-6, second.dist + best.dist)
-    if (margin < 0.18) {
+    if (!Number.isFinite(margin) || margin < 0.18) {
       uncertainIndices.add(i)
     }
   }
 
-  // Cân bằng ràng buộc: mỗi màu có đúng 9 viên.
-  for (let step = 0; step < 54; step += 1) {
-    const overColors = new Set(FACE_ORDER.filter((c) => counts[c] > 9))
-    const underColors = FACE_ORDER.filter((c) => counts[c] < 9)
-    if (overColors.size === 0 || underColors.length === 0) break
-
-    let bestMove: { index: number; from: PaletteColor; to: PaletteColor; penalty: number } | null =
-      null
-
-    for (let i = 0; i < 54; i += 1) {
-      if (centerIndexToColor.has(i)) continue
-      const from = assigned[i]
-      if (!overColors.has(from)) continue
-      const currentDist = deltaE(samples54[i], anchors[from])
-      for (const to of underColors) {
-        const penalty = deltaE(samples54[i], anchors[to]) - currentDist
-        if (!bestMove || penalty < bestMove.penalty) {
-          bestMove = { index: i, from, to, penalty }
-        }
+  // Cân bằng ràng buộc tối ưu toàn cục (48 ô × 6 màu × 8 slot = 48×48) bằng Hungarian:
+  // mỗi màu giữ nguyên 1 viên tâm và nhận thêm đúng 8 viên còn lại (tổng đúng 9 viên/màu).
+  const slotsPerColor = 8
+  const n = nonCenterIndices.length
+  const costMatrix = new Float64Array(n * n)
+  for (let r = 0; r < n; r += 1) {
+    const stickerIdx = nonCenterIndices[r]
+    const rowOffset = r * n
+    for (let colorIdx = 0; colorIdx < FACE_ORDER.length; colorIdx += 1) {
+      const cost = deltaE(samples54[stickerIdx], anchors[FACE_ORDER[colorIdx]])
+      const colStart = colorIdx * slotsPerColor
+      for (let slot = 0; slot < slotsPerColor; slot += 1) {
+        costMatrix[rowOffset + colStart + slot] = cost
       }
     }
+  }
 
-    if (!bestMove) break
-    assigned[bestMove.index] = bestMove.to
-    counts[bestMove.from] -= 1
-    counts[bestMove.to] += 1
-    uncertainIndices.add(bestMove.index)
+  const { assignment } = solveHungarian(costMatrix, n)
+  for (let r = 0; r < n; r += 1) {
+    const stickerIdx = nonCenterIndices[r]
+    const assignedColor = FACE_ORDER[Math.floor(assignment[r] / slotsPerColor)]
+    assigned[stickerIdx] = assignedColor
+    if (assignedColor !== top1ColorByIndex.get(stickerIdx)) {
+      uncertainIndices.add(stickerIdx)
+    }
   }
 
   return {

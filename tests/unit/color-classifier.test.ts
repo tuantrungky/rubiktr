@@ -177,6 +177,69 @@ describe('classifyCubeFromLab', () => {
     expect(result.centerWarning).toContain('tâm')
     expect(result.minCenterDeltaE).toBeLessThan(12)
   })
+
+  it('vượt qua bẫy greedy dây chuyền Đỏ/Cam/Vàng dưới ánh sáng ấm, giữ đúng 9 ô/màu, 6 tâm bất biến và gắn cờ ?', () => {
+    const lab = buildFacesLabFromState(SOLVED_STATE_STRING)
+    // Trong không gian Lab, Cam (L) nằm giữa Vàng (U) và Đỏ (R).
+    // Dưới ánh sáng ấm:
+    // - L[0] (thật là Cam L) bị lệch nhẹ sang Vàng U -> top-1 = U, top-2 = L, rất xa R.
+    // - R[0] (thật là Đỏ R) bị lệch nhẹ sang Cam L -> top-1 = L, top-2 = R, rất xa U.
+    // Top-1 đếm được: U=10 (+1), L=9 (0), R=8 (-1).
+    // Greedy chỉ đổi trực tiếp từ màu thừa (U) sang màu thiếu (R) nên gán sai nặng;
+    // Hungarian dịch dây chuyền L[0] -> L và R[0] -> R, khôi phục đúng khối.
+    const redLab = rgbToLab(...hexToRgb(WCA_COLORS.R))
+    const yellowLab = rgbToLab(...hexToRgb(WCA_COLORS.U))
+    const orangeLab = rgbToLab(...hexToRgb(WCA_COLORS.L))
+
+    const warmOrangeNearYellow: LabColor = [
+      orangeLab[0] * 0.47 + yellowLab[0] * 0.53,
+      orangeLab[1] * 0.47 + yellowLab[1] * 0.53,
+      orangeLab[2] * 0.47 + yellowLab[2] * 0.53,
+    ]
+    const warmRedNearOrange: LabColor = [
+      redLab[0] * 0.47 + orangeLab[0] * 0.53,
+      redLab[1] * 0.47 + orangeLab[1] * 0.53,
+      redLab[2] * 0.47 + orangeLab[2] * 0.53,
+    ]
+
+    lab.L[0] = warmOrangeNearYellow
+    lab.R[0] = warmRedNearOrange
+
+    const result = classifyCubeFromLab(lab)
+
+    // Đúng 9 viên mỗi màu
+    const counts: Record<string, number> = {}
+    for (const ch of result.stateString) counts[ch] = (counts[ch] ?? 0) + 1
+    expect(counts).toEqual({ U: 9, R: 9, F: 9, D: 9, L: 9, B: 9 })
+
+    // 6 viên tâm bất biến
+    expect(result.stateString[4]).toBe('U')
+    expect(result.stateString[13]).toBe('R')
+    expect(result.stateString[22]).toBe('F')
+    expect(result.stateString[31]).toBe('D')
+    expect(result.stateString[40]).toBe('L')
+    expect(result.stateString[49]).toBe('B')
+
+    // Hungarian khôi phục đúng cả chuỗi R[0]=R (index 9) và L[0]=L (index 36)
+    expect(result.stateString).toBe(SOLVED_STATE_STRING)
+
+    // Cả 2 ô bị thuật toán kéo lại từ top-1 sai phải mang cờ ?
+    expect(result.uncertainIndices.has(9)).toBe(true)
+    expect(result.uncertainIndices.has(36)).toBe(true)
+  })
+
+  it('vẫn phân bổ đúng 9 ô/màu, giữ tâm bất biến và gắn cờ ? khi có ô Lab bị NaN/Infinity', () => {
+    const lab = buildFacesLabFromState(SOLVED_STATE_STRING)
+    lab.F[0] = [Number.NaN, Number.POSITIVE_INFINITY, 0]
+
+    const result = classifyCubeFromLab(lab)
+    const counts: Record<string, number> = {}
+    for (const ch of result.stateString) counts[ch] = (counts[ch] ?? 0) + 1
+    expect(counts).toEqual({ U: 9, R: 9, F: 9, D: 9, L: 9, B: 9 })
+    expect(result.stateString[22]).toBe('F')
+    // F[0] ứng với canonical index 18
+    expect(result.uncertainIndices.has(18)).toBe(true)
+  })
 })
 
 describe('orientationGuide 3D simulation', () => {

@@ -195,3 +195,112 @@ test('Mocked getUserMedia 6-face capture -> confirm CubeNet2D -> retake -> Apply
   expect(storage.some((entry) => entry.v.includes('data:image'))).toBe(false)
   expect(errors).toEqual([])
 })
+
+test('Confirm screen shows specific Vietnamese physical error (flipped edge) with ?/retake guidance', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`console: ${m.text()}`)
+  })
+
+  await page.addInitScript(() => {
+    const WCA: Record<string, string> = {
+      U: '#FACC15',
+      D: '#F8FAFC',
+      F: '#16A34A',
+      B: '#2563EB',
+      R: '#DC2626',
+      L: '#F97316',
+    }
+    // Khối đã giải nhưng lật ngược viên cạnh UF (trao F[1] và U[7]) -> lỗi cạnh bị lật.
+    const FACES: Record<string, string> = {
+      F: 'FUFFFFFFF',
+      R: 'RRRRRRRRR',
+      B: 'BBBBBBBBB',
+      L: 'LLLLLLLLL',
+      U: 'UUUUUUUFU',
+      D: 'DDDDDDDDD',
+    }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 240
+    canvas.height = 240
+    const ctx = canvas.getContext('2d')!
+
+    const drawFace = (faceKey: string) => {
+      const cells = FACES[faceKey] ?? 'UUUUUUUUU'
+      ctx.fillStyle = '#111827'
+      ctx.fillRect(0, 0, 240, 240)
+      const inset = Math.round(240 * 0.08)
+      const size = 240 - inset * 2
+      const cell = size / 3
+      for (let r = 0; r < 3; r += 1) {
+        for (let c = 0; c < 3; c += 1) {
+          ctx.fillStyle = WCA[cells[r * 3 + c]]
+          ctx.fillRect(inset + c * cell + 3, inset + r * cell + 3, cell - 6, cell - 6)
+        }
+      }
+    }
+
+    let currentFace = 'F'
+    drawFace(currentFace)
+    ;(window as unknown as { __setMockCameraFace: (f: string) => void }).__setMockCameraFace = (
+      f: string,
+    ) => {
+      currentFace = f
+      drawFace(f)
+    }
+
+    const timer = window.setInterval(() => {
+      drawFace(currentFace)
+    }, 50)
+
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: async () => {
+          const stream = canvas.captureStream(15)
+          const origStop = stream.getTracks()[0]?.stop?.bind(stream.getTracks()[0])
+          if (stream.getTracks()[0]) {
+            stream.getTracks()[0].stop = () => {
+              window.clearInterval(timer)
+              origStop?.()
+            }
+          }
+          return stream
+        },
+      },
+    })
+  })
+  await seedGuideDismissed(page)
+
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  await page.locator('.app-nav').getByRole('button', { name: 'Tự do', exact: true }).click()
+  await page.getByRole('button', { name: '📷 Quét camera' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Quét Rubik bằng camera' })
+  await expect(dialog).toBeVisible()
+
+  for (const face of ['F', 'R', 'B', 'L', 'U', 'D'] as const) {
+    await page.evaluate((f) => {
+      ;(window as unknown as { __setMockCameraFace: (x: string) => void }).__setMockCameraFace(f)
+    }, face)
+    await page.waitForTimeout(180)
+    const shutter = dialog.getByRole('button', { name: `📸 Chụp mặt ${face}` })
+    await expect(shutter).toBeEnabled()
+    await shutter.click()
+  }
+
+  await expect(dialog.getByRole('heading', { name: 'Kiểm tra & xác nhận màu' })).toBeVisible()
+  await dialog.getByRole('button', { name: '✨ Áp dụng & Giải' }).click()
+
+  const alert = dialog.locator('.facelet-message[role="alert"]')
+  await expect(alert).toBeVisible()
+  await expect(alert).toContainText('cạnh bị lật')
+  await expect(alert).toContainText('dấu ?')
+  await expect(dialog).toBeVisible()
+  expect(errors).toEqual([])
+})
