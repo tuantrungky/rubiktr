@@ -34,6 +34,7 @@ import {
   getPixelRatio,
   type Speed,
 } from './constants'
+import { isCenterCubiePosition, resolveDragTurn, type FaceMoveToken } from './dragTurn'
 
 export interface CubeSceneControllerOptions {
   /** Container DOM element for the canvas */
@@ -52,6 +53,10 @@ export interface CubeSceneControllerOptions {
   rotateLocked?: boolean
   /** Tập vị trí cubie `"x,y,z"` giữ sáng khi bật chế độ X-ray (null = tắt X-ray) */
   xrayTargets?: ReadonlySet<string> | null
+  /** Bật kéo trực tiếp trên sticker 3D để xoay lớp (mặc định: true) */
+  dragTurnEnabled?: boolean
+  /** Callback nhận token khi người dùng kéo trên sticker vượt ngưỡng 14px */
+  onDragMove?: (token: FaceMoveToken) => void
 }
 
 export interface CubeSceneController {
@@ -74,6 +79,10 @@ export interface CubeSceneController {
   /** Khóa/mở khóa xoay & zoom camera bằng cử chỉ tay. */
   setRotateLocked: (locked: boolean) => void
   isRotateLocked: () => boolean
+  /** Bật/tắt chế độ kéo sticker xoay lớp. */
+  setDragTurnEnabled: (enabled: boolean) => void
+  /** Cập nhật callback nhận nước xoay khi kéo sticker. */
+  setOnDragMove: (handler: ((token: FaceMoveToken) => void) | null) => void
   zoomIn: (factor?: number) => void
   zoomOut: (factor?: number) => void
   getCameraDistance: () => number
@@ -189,6 +198,8 @@ export function createCubeSceneController(
     colorBlindMode: initialColorBlindMode = false,
     rotateLocked: initialRotateLocked = false,
     xrayTargets: initialXrayTargets = null,
+    dragTurnEnabled: initialDragTurnEnabled = true,
+    onDragMove: initialOnDragMove,
   } = options
 
   let speed: Speed = initialSpeed
@@ -196,6 +207,8 @@ export function createCubeSceneController(
   let showFaceLabels = initialShowFaceLabels
   let colorBlindMode = initialColorBlindMode
   let rotateLocked = initialRotateLocked
+  let dragTurnEnabled = initialDragTurnEnabled
+  let onDragMoveHandler: ((token: FaceMoveToken) => void) | null = initialOnDragMove ?? null
   let disposed = false
 
   /* ------------------------------------------------------------------------ */
@@ -824,7 +837,7 @@ export function createCubeSceneController(
 
   const setRotateLocked = (locked: boolean): void => {
     rotateLocked = locked
-    controls.enableRotate = !locked
+    controls.enableRotate = !locked && !rotateSuspendedForDrag
     controls.enableZoom = !locked
   }
 
@@ -852,13 +865,190 @@ export function createCubeSceneController(
   }
 
   const resetView = (): void => {
+    const prevDamping = controls.enableDamping
+    controls.enableDamping = false
+    controls.update()
     camera.position.set(...DEFAULT_CAMERA_POS)
     controls.target.set(0, 0, 0)
     controls.update()
+    controls.enableDamping = prevDamping
   }
 
   applyStateString(initialState)
   if (activeXrayTargets !== null) applyXrayState()
+
+  /* ------------------------------------------------------------------------ */
+  /* Drag-to-turn raycaster & pointer lifecycle                                */
+  /* ------------------------------------------------------------------------ */
+
+  const DRAG_TURN_THRESHOLD_PX = 14
+  const raycaster = new THREE.Raycaster()
+  const rayNdc = new THREE.Vector2()
+  const hitCubiePos = new THREE.Vector3()
+  const hitStickerQuat = new THREE.Quaternion()
+  const hitNormal = new THREE.Vector3()
+  const activeTouchPointers = new Set<number>()
+
+  interface DragSession {
+    pointerId: number
+    startX: number
+    startY: number
+    cubiePosition: { x: number; y: number; z: number }
+    faceNormal: { x: number; y: number; z: number }
+    hitPoint: { x: number; y: number; z: number }
+    triggered: boolean
+  }
+
+  let dragSession: DragSession | null = null
+  let rotateSuspendedForDrag = false
+
+  const restoreRotateAfterDrag = (): void => {
+    if (!rotateSuspendedForDrag) return
+    rotateSuspendedForDrag = false
+    controls.enableRotate = !rotateLocked
+  }
+
+  const cancelDragSession = (): void => {
+    dragSession = null
+    restoreRotateAfterDrag()
+  }
+
+  const suspendRotateForDrag = (): void => {
+    if (rotateSuspendedForDrag) return
+    rotateSuspendedForDrag = true
+    controls.enableRotate = false
+  }
+
+  const onPointerDownCapture = (event: PointerEvent): void => {
+    if (disposed) return
+    if (event.target !== renderer.domElement) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+
+    if (event.pointerType === 'touch') {
+      activeTouchPointers.add(event.pointerId)
+      if (activeTouchPointers.size > 1) {
+        // Multi-touch (pinch-zoom): hủy drag sticker ngay và trả quyền xoay/zoom cho OrbitControls.
+        cancelDragSession()
+        return
+      }
+    }
+
+    if (!dragTurnEnabled || !onDragMoveHandler || busy) return
+    if (dragSession !== null) return
+
+    const rect = renderer.domElement.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return
+
+    rayNdc.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    )
+    camera.updateMatrixWorld(true)
+    cubeRoot.updateMatrixWorld(true)
+    raycaster.setFromCamera(rayNdc, camera)
+
+    const hits = raycaster.intersectObjects(stickerMeshes, false)
+    if (hits.length === 0) return
+
+    const hit = hits[0]
+    const sticker = hit.object as THREE.Mesh
+    const cubie = sticker.parent
+    if (!cubie) return
+
+    cubie.getWorldPosition(hitCubiePos)
+    if (isCenterCubiePosition(hitCubiePos)) {
+      // Viên tâm không thể xoay lớp ngoài theo drag-turn -> nhường cho OrbitControls xoay góc nhìn.
+      return
+    }
+    sticker.getWorldQuaternion(hitStickerQuat)
+    hitNormal.set(0, 0, 1).applyQuaternion(hitStickerQuat)
+
+    suspendRotateForDrag()
+    dragSession = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      cubiePosition: {
+        x: Math.round(hitCubiePos.x),
+        y: Math.round(hitCubiePos.y),
+        z: Math.round(hitCubiePos.z),
+      },
+      faceNormal: {
+        x: Math.round(hitNormal.x),
+        y: Math.round(hitNormal.y),
+        z: Math.round(hitNormal.z),
+      },
+      hitPoint: {
+        x: hit.point.x,
+        y: hit.point.y,
+        z: hit.point.z,
+      },
+      triggered: false,
+    }
+  }
+
+  const onWindowPointerMove = (event: PointerEvent): void => {
+    if (disposed || !dragSession) return
+    if (event.pointerId !== dragSession.pointerId) return
+    if (event.pointerType === 'touch' && activeTouchPointers.size > 1) {
+      cancelDragSession()
+      return
+    }
+    if (dragSession.triggered) return
+
+    const dx = event.clientX - dragSession.startX
+    const dy = event.clientY - dragSession.startY
+    if (Math.hypot(dx, dy) <= DRAG_TURN_THRESHOLD_PX) return
+
+    dragSession.triggered = true
+    if (!dragTurnEnabled || !onDragMoveHandler || busy) return
+
+    const rect = renderer.domElement.getBoundingClientRect()
+    const aspect = rect.width > 0 && rect.height > 0 ? rect.width / rect.height : camera.aspect
+    const token = resolveDragTurn({
+      cubiePosition: dragSession.cubiePosition,
+      faceNormal: dragSession.faceNormal,
+      screenDrag: { x: dx, y: dy },
+      camera,
+      hitPoint: dragSession.hitPoint,
+      aspect,
+    })
+    if (token) {
+      onDragMoveHandler(token)
+    }
+  }
+
+  const onWindowPointerEnd = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') {
+      activeTouchPointers.delete(event.pointerId)
+    }
+    if (dragSession && event.pointerId === dragSession.pointerId) {
+      cancelDragSession()
+    }
+  }
+
+  const onWindowBlur = (): void => {
+    activeTouchPointers.clear()
+    cancelDragSession()
+  }
+
+  container.addEventListener('pointerdown', onPointerDownCapture, { capture: true })
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointermove', onWindowPointerMove)
+    window.addEventListener('pointerup', onWindowPointerEnd)
+    window.addEventListener('pointercancel', onWindowPointerEnd)
+    window.addEventListener('blur', onWindowBlur)
+  }
+
+  const setDragTurnEnabled = (enabled: boolean): void => {
+    dragTurnEnabled = enabled
+    if (!enabled) cancelDragSession()
+  }
+
+  const setOnDragMove = (handler: ((token: FaceMoveToken) => void) | null): void => {
+    onDragMoveHandler = handler
+    if (!handler) cancelDragSession()
+  }
 
   /* ------------------------------------------------------------------------ */
   /* Render loop / resize / dispose                                            */
@@ -876,6 +1066,21 @@ export function createCubeSceneController(
   const resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(container)
 
+  let lastCameraPosAttr = ''
+  const syncCameraPosAttr = (): void => {
+    const next = `${camera.position.x.toFixed(3)},${camera.position.y.toFixed(3)},${camera.position.z.toFixed(3)}`
+    if (next === lastCameraPosAttr) return
+    lastCameraPosAttr = next
+    container.setAttribute('data-camera-pos', next)
+  }
+  syncCameraPosAttr()
+  const onControlsChange = (): void => {
+    syncCameraPosAttr()
+  }
+  if (typeof (controls as { addEventListener?: unknown }).addEventListener === 'function') {
+    controls.addEventListener('change', onControlsChange)
+  }
+
   let renderFrameId = 0
   const renderFrame = (): void => {
     if (disposed) return
@@ -889,10 +1094,22 @@ export function createCubeSceneController(
     if (disposed) return
     disposed = true
     generation += 1
+    cancelDragSession()
+    activeTouchPointers.clear()
+    container.removeEventListener('pointerdown', onPointerDownCapture, { capture: true })
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointermove', onWindowPointerMove)
+      window.removeEventListener('pointerup', onWindowPointerEnd)
+      window.removeEventListener('pointercancel', onWindowPointerEnd)
+      window.removeEventListener('blur', onWindowBlur)
+    }
     cancelActiveTween()
     if (renderFrameId !== 0) cancelAnimationFrame(renderFrameId)
     clearHighlight()
     resizeObserver.disconnect()
+    if (typeof (controls as { removeEventListener?: unknown }).removeEventListener === 'function') {
+      controls.removeEventListener('change', onControlsChange)
+    }
     controls.dispose()
     renderer.dispose()
     for (const geometry of ownedGeometries) geometry.dispose()
@@ -916,6 +1133,8 @@ export function createCubeSceneController(
     setXrayTargets,
     setRotateLocked,
     isRotateLocked,
+    setDragTurnEnabled,
+    setOnDragMove,
     zoomIn,
     zoomOut,
     getCameraDistance,

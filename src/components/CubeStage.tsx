@@ -14,6 +14,8 @@ export interface CubeStageProps {
   onZoomOut?: () => void
   rotateLocked?: boolean
   onToggleRotateLocked?: () => void
+  dragTurnEnabled?: boolean
+  onToggleDragTurn?: () => void
   showFaceLabels?: boolean
   onToggleFaceLabels?: () => void
   colorBlindMode?: boolean
@@ -45,6 +47,8 @@ export default function CubeStage({
   onZoomOut,
   rotateLocked = false,
   onToggleRotateLocked,
+  dragTurnEnabled,
+  onToggleDragTurn,
   showFaceLabels = false,
   onToggleFaceLabels,
   colorBlindMode = false,
@@ -70,6 +74,8 @@ export default function CubeStage({
   ]
     .filter(Boolean)
     .join(' ')
+
+  const dragTurn = dragTurnEnabled ?? true
 
   return (
     <div ref={stageRef} className={classes}>
@@ -113,6 +119,19 @@ export default function CubeStage({
             >
               {isFullscreen ? '✕' : '⤢'}
             </button>
+            {onToggleDragTurn ? (
+              <button
+                type="button"
+                className={`cube-stage-hud-btn cube-stage-hud-drag-toggle${dragTurn ? ' is-active' : ''}`}
+                aria-pressed={dragTurn}
+                aria-label={dragTurn ? 'Tắt kéo xoay lớp, kéo nền xoay góc nhìn' : 'Bật kéo xoay lớp, kéo sticker xoay lớp'}
+                title={dragTurn ? 'Tắt kéo xoay lớp (kéo nền xoay góc)' : 'Bật kéo xoay lớp (kéo sticker xoay lớp)'}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onToggleDragTurn}
+              >
+                {dragTurn ? '👆' : '🖱'}
+              </button>
+            ) : null}
             {onToggleRotateLocked ? (
               <button
                 type="button"

@@ -283,6 +283,15 @@
   box-shadow: var(--shadow-sm);
 }
 
+@media (max-width: 540px) {
+  .cube-stage-lock-badge {
+    top: 50px;
+    right: 4px;
+    left: auto;
+    transform: none;
+  }
+}
+
 @media (max-width: 359px) {
   .cube-stage-lock-badge {
     display: none;

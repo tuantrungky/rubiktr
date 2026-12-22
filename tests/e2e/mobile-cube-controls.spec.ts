@@ -160,7 +160,7 @@ test('Mobile 2x6 strip geometry, no-scroll tap, >=44px, consistency, 0 horizonta
   expect(errors).toEqual([])
 })
 
-test('Tap vs drag: tap strip turns cube, drag canvas & drag from strip do not turn cube', async ({
+test('Tap vs drag: tap strip turns cube, drag canvas turns layer, drag from strip does not', async ({
   page,
 }) => {
   await seedState(page, { guide_dismissed: true })
@@ -180,7 +180,7 @@ test('Tap vs drag: tap strip turns cube, drag canvas & drag from strip do not tu
   await expect(page.locator('.cube-viewport')).not.toHaveAttribute('data-cube-state', initialState!)
   const afterTapState = await page.locator('.cube-viewport').getAttribute('data-cube-state')
 
-  // (ii) Kéo trên canvas -> không đổi cube state
+  // (ii) Kéo trên canvas -> xoay lớp (P1f mặc định A)
   const cBox = await page.locator('.cube-viewport canvas').boundingBox()
   expect(cBox).not.toBeNull()
   await page.mouse.move(cBox!.x + cBox!.width / 2, cBox!.y + cBox!.height / 2)
@@ -189,8 +189,10 @@ test('Tap vs drag: tap strip turns cube, drag canvas & drag from strip do not tu
     steps: 6,
   })
   await page.mouse.up()
-  await page.waitForTimeout(200)
-  await expect(page.locator('.cube-viewport')).toHaveAttribute('data-cube-state', afterTapState!)
+  await expect(page.locator('.cube-viewport')).not.toHaveAttribute('data-cube-state', afterTapState!, {
+    timeout: 2000,
+  })
+  const afterDragState = await page.locator('.cube-viewport').getAttribute('data-cube-state')
 
   // (iii) Kéo 40px bắt đầu từ nút R -> không xoay
   await page.mouse.move(rBox!.x + rBox!.width / 2, rBox!.y + rBox!.height / 2)
@@ -198,7 +200,7 @@ test('Tap vs drag: tap strip turns cube, drag canvas & drag from strip do not tu
   await page.mouse.move(rBox!.x + rBox!.width / 2 + 40, rBox!.y + rBox!.height / 2, { steps: 5 })
   await page.mouse.up()
   await page.waitForTimeout(200)
-  await expect(page.locator('.cube-viewport')).toHaveAttribute('data-cube-state', afterTapState!)
+  await expect(page.locator('.cube-viewport')).toHaveAttribute('data-cube-state', afterDragState!)
 
   // (iv) Kéo từ strip lên canvas -> không xoay
   await page.mouse.move(rBox!.x + rBox!.width / 2, rBox!.y + rBox!.height / 2)
@@ -206,7 +208,55 @@ test('Tap vs drag: tap strip turns cube, drag canvas & drag from strip do not tu
   await page.mouse.move(cBox!.x + cBox!.width / 2, cBox!.y + cBox!.height / 2, { steps: 6 })
   await page.mouse.up()
   await page.waitForTimeout(200)
-  await expect(page.locator('.cube-viewport')).toHaveAttribute('data-cube-state', afterTapState!)
+  await expect(page.locator('.cube-viewport')).toHaveAttribute('data-cube-state', afterDragState!)
+})
+
+test('HUD drag toggle: default on; off stops canvas drag; on restores', async ({ page }) => {
+  await seedState(page, { guide_dismissed: true })
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto('/')
+  await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+
+  const viewport = page.locator('.cube-viewport')
+  const hud = page.locator('.cube-stage-hud-drag-toggle')
+  const headerToggle = page.locator('.drag-turn-toggle')
+  await expect(hud).toBeVisible()
+  await expect(hud).toHaveAttribute('aria-pressed', 'true')
+  await expect(headerToggle).toHaveAttribute('aria-pressed', 'true')
+
+  const dragCanvas = async (dx: number, dy: number) => {
+    const cBox = await page.locator('.cube-viewport canvas').boundingBox()
+    expect(cBox).not.toBeNull()
+    await page.mouse.move(cBox!.x + cBox!.width / 2, cBox!.y + cBox!.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(cBox!.x + cBox!.width / 2 + dx, cBox!.y + cBox!.height / 2 + dy, {
+      steps: 6,
+    })
+    await page.mouse.up()
+  }
+  const state = () => viewport.getAttribute('data-cube-state')
+
+  // Mặc định bật: kéo trên canvas xoay lớp.
+  const initial = await state()
+  expect(initial).toBeTruthy()
+  await dragCanvas(60, -20)
+  await expect(viewport).not.toHaveAttribute('data-cube-state', initial!, { timeout: 2000 })
+
+  // Tắt bằng HUD: header & HUD cùng false, kéo trên canvas chỉ xoay góc nhìn (không đổi state).
+  await hud.tap()
+  await expect(hud).toHaveAttribute('aria-pressed', 'false')
+  await expect(headerToggle).toHaveAttribute('aria-pressed', 'false')
+  const afterOff = await state()
+  await dragCanvas(30, 0)
+  await page.waitForTimeout(200)
+  await expect(viewport).toHaveAttribute('data-cube-state', afterOff!)
+
+  // Bật lại bằng HUD: ngay lập tức khôi phục kéo xoay lớp (không cần reset góc nhìn).
+  await hud.tap()
+  await expect(hud).toHaveAttribute('aria-pressed', 'true')
+  await expect(headerToggle).toHaveAttribute('aria-pressed', 'true')
+  await dragCanvas(60, -20)
+  await expect(viewport).not.toHaveAttribute('data-cube-state', afterOff!, { timeout: 2000 })
 })
 
 test('Learn, Timer, FreeSolve behaviors + sticky elementFromPoint + safe-area + axe', async ({

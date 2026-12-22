@@ -68,4 +68,4 @@ Script Playwright độc lập 53 check trên preview build (`:4173`, chromium h
 4. Tô 6 tâm độc nhất trên bảng đã xóa → OK; tô tiếp 48 ô theo sơ đồ hoán đổi U/D → state đúng từng ký tự; `isSolvedState` (import module thật trong browser) = `true` với sơ đồ tùy chỉnh, `false` với bảng trống/trộn; “Áp dụng & Giải” → thông báo “Khối đã giải xong”, không lỗi “chưa hợp lệ”.
 5. Nút 📷 Quét camera: `border-color` = `--primary-color` ở cả 3 theme; chiều cao ≥44px desktop 1280, ≥48px ở 360×800 và 390×844; không tràn ngang; focus ring `3px solid var(--focus-ring)`; axe = 0 violation ở cả 3 theme.
 
-Gate đầy đủ 2026-12-22: typecheck ✓, lint ✓, unit 203/203 ✓, integration 13/13 ✓, check:storage ✓, build ✓, E2E 43/43 ✓ (baseline 2026-12-21: 40/40 — thêm 3 test tâm/camera mới), verify:p1p2 PASS ✓.
+Gate đầy đủ 2026-12-22: typecheck ✓, lint ✓, unit 240/240 ✓, integration 13/13 ✓, check:storage ✓, build ✓, E2E 54/54 ✓ (baseline 2026-12-21: 40/40 — thêm 3 test tâm/camera mới), verify:p1p2 PASS ✓.

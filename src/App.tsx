@@ -220,6 +220,7 @@ export default function App() {
   const [stateLoaded, setStateLoaded] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(false)
   const [colorBlindMode, setColorBlindMode] = useState(false)
+  const [dragTurnEnabled, setDragTurnEnabled] = useState(true)
   const [showFaceLabels, setShowFaceLabels] = useState(false)
   const [faceLabelsTouched, setFaceLabelsTouched] = useState(false)
   const [rotateLocked, setRotateLocked] = useState(false)
@@ -310,6 +311,9 @@ export default function App() {
         break
       case 'colorblind_mode':
         if (typeof value === 'boolean') setColorBlindMode(value)
+        break
+      case 'drag_turn_enabled':
+        if (typeof value === 'boolean') setDragTurnEnabled(value)
         break
       case 'animation_speed': {
         const nextSpeed = parseSpeed(value)
@@ -407,6 +411,9 @@ export default function App() {
 
     if (typeof values.sound_enabled === 'boolean') setSoundEnabled(values.sound_enabled)
     if (typeof values.colorblind_mode === 'boolean') setColorBlindMode(values.colorblind_mode)
+    if (typeof values.drag_turn_enabled === 'boolean') {
+      setDragTurnEnabled(values.drag_turn_enabled)
+    }
     const savedSpeed = parseSpeed(values.animation_speed)
     if (savedSpeed !== null) setSpeed(savedSpeed)
     if (typeof values.show_face_labels === 'boolean') {
@@ -1226,6 +1233,12 @@ export default function App() {
     updateAppState('colorblind_mode', next)
   }, [colorBlindMode, updateAppState])
 
+  const handleDragTurnToggle = useCallback(() => {
+    const next = !dragTurnEnabled
+    setDragTurnEnabled(next)
+    updateAppState('drag_turn_enabled', next)
+  }, [dragTurnEnabled, updateAppState])
+
   const handleSpeedChange = useCallback(
     (next: Speed) => {
       setSpeed(next)
@@ -1392,6 +1405,13 @@ export default function App() {
       colorBlindMode={colorBlindMode}
       xrayTargets={xrayTargets}
       rotateLocked={rotateLocked}
+      dragTurnEnabled={
+        dragTurnEnabled &&
+        !busy &&
+        !isPlaying &&
+        !(route === 'timer' && pendingResult !== null)
+      }
+      onDragMove={enqueueFaceMove}
       controllerRef={controllerRef}
       label={
         route === 'learn'
@@ -1508,8 +1528,8 @@ export default function App() {
               type="button"
               className="button header-settings-trigger"
               aria-expanded={mobileHeaderSettingsOpen}
-              aria-label="Âm thanh, ký hiệu màu và giao diện"
-              title="Âm thanh, ký hiệu màu và giao diện"
+              aria-label="Âm thanh, ký hiệu màu và giao diện, kéo xoay mặt"
+              title="Âm thanh, ký hiệu màu và giao diện, kéo xoay mặt"
               onClick={() => setMobileHeaderSettingsOpen((prev) => !prev)}
             >
               ⚙
@@ -1533,6 +1553,15 @@ export default function App() {
               onClick={handleColorBlindToggle}
             >
               🔤 Ký hiệu màu
+            </button>
+            <button
+              type="button"
+              className={`sound-toggle drag-turn-toggle${dragTurnEnabled ? ' active' : ''}`}
+              aria-pressed={dragTurnEnabled}
+              title="Bật/tắt kéo trực tiếp trên ô màu để xoay lớp khối 3D"
+              onClick={handleDragTurnToggle}
+            >
+              👆 Kéo xoay mặt
             </button>
             {themePicker}
           </div>
@@ -1588,6 +1617,8 @@ export default function App() {
                   showFaceLabels={effectiveFaceLabels}
                   onToggleFaceLabels={handleFaceLabelsToggle}
                   colorBlindMode={colorBlindMode}
+                  dragTurnEnabled={dragTurnEnabled}
+                  onToggleDragTurn={handleDragTurnToggle}
                 />
                 {isSolvedCube && wasScrambled && (
                   <p className="solved-banner" role="status">
@@ -1747,6 +1778,8 @@ export default function App() {
                       showFaceLabels={effectiveFaceLabels}
                       onToggleFaceLabels={handleFaceLabelsToggle}
                       colorBlindMode={colorBlindMode}
+                      dragTurnEnabled={dragTurnEnabled}
+                      onToggleDragTurn={handleDragTurnToggle}
                       xrayEnabled={route === 'learn' && xrayEnabled}
                       onToggleXray={route === 'learn' ? handleToggleXray : undefined}
                       hintLevel={hintLevel}
@@ -2069,6 +2102,8 @@ export default function App() {
                 showFaceLabels={effectiveFaceLabels}
                 onToggleFaceLabels={handleFaceLabelsToggle}
                 colorBlindMode={colorBlindMode}
+                dragTurnEnabled={dragTurnEnabled}
+                onToggleDragTurn={handleDragTurnToggle}
               />
               {isSolvedCube && wasScrambled && (
                 <p className="solved-banner" role="status">
@@ -2209,6 +2244,8 @@ export default function App() {
             showFaceLabels={effectiveFaceLabels}
             onToggleFaceLabels={handleFaceLabelsToggle}
             colorBlindMode={colorBlindMode}
+            dragTurnEnabled={dragTurnEnabled}
+            onToggleDragTurn={handleDragTurnToggle}
             soundEnabled={soundEnabled}
             onOpenLesson={(lessonId) => {
               const target = LESSONS_BY_ID.get(lessonId)

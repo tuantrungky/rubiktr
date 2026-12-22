@@ -20,11 +20,11 @@ _2026-12-22. Branch: `main`, HEAD `c036a56` (P0), remote `git@github.com:tuantru
 |---|---|
 | `npm run typecheck` | PASS, 0 lỗi |
 | `npm run lint` | PASS |
-| `npm run test:unit` | **203/203** (25 file) |
+| `npm run test:unit` | **240/240** (31 file) |
 | `npm run test:integration` | **13/13** (2 file) |
 | `npm run check:storage` | PASS |
 | `npm run build` | OK (`✓ built in 138ms`) |
-| `npm run test:e2e` | **43/43** (1.4 phút, chromium) |
+| `npm run test:e2e` | **54/54** (1.9 phút, chromium) |
 | `npm run verify:p1p2` | **75 PASS, 0 FAIL** |
 | `bash verify.sh` | **EXIT 0** |
 

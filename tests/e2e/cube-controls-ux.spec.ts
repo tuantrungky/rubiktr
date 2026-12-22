@@ -28,14 +28,39 @@ async function assertHudNonOverlap(page: Page, context: string) {
         height: r.height,
       }
     })
+    const pills = [...document.querySelectorAll('.cube-stage-hud-pill')].map((el) => {
+      const r = el.getBoundingClientRect()
+      return {
+        label: el.getAttribute('aria-label') ?? '',
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+        width: r.width,
+        height: r.height,
+      }
+    })
+    const badgeEl = document.querySelector('.cube-stage-lock-badge')
+    const badgeRect = badgeEl ? badgeEl.getBoundingClientRect() : null
+    const badge =
+      badgeRect && badgeRect.width > 0 && badgeRect.height > 0
+        ? {
+            label: 'cube-stage-lock-badge',
+            left: badgeRect.left,
+            top: badgeRect.top,
+            right: badgeRect.right,
+            bottom: badgeRect.bottom,
+          }
+        : null
     const strip = document.querySelector('.face-strip')?.getBoundingClientRect()
     const viewport = document.querySelector('.cube-viewport')?.getBoundingClientRect()
 
+    const hudItems = [...buttons, ...pills, ...(badge ? [badge] : [])]
     const overlaps: string[] = []
-    for (let i = 0; i < buttons.length; i += 1) {
-      for (let j = i + 1; j < buttons.length; j += 1) {
-        const a = buttons[i]
-        const b = buttons[j]
+    for (let i = 0; i < hudItems.length; i += 1) {
+      for (let j = i + 1; j < hudItems.length; j += 1) {
+        const a = hudItems[i]
+        const b = hudItems[j]
         const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left)
         const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
         if (overlapX > 0.5 && overlapY > 0.5) {
@@ -43,7 +68,7 @@ async function assertHudNonOverlap(page: Page, context: string) {
         }
       }
       if (strip) {
-        const a = buttons[i]
+        const a = hudItems[i]
         const overlapX = Math.min(a.right, strip.right) - Math.max(a.left, strip.left)
         const overlapY = Math.min(a.bottom, strip.bottom) - Math.max(a.top, strip.top)
         if (overlapX > 0.5 && overlapY > 0.5) {
@@ -52,9 +77,10 @@ async function assertHudNonOverlap(page: Page, context: string) {
       }
     }
 
-    const small = buttons.filter((b) => b.width < 43.5 || b.height < 43.5)
+    const touchTargets = [...buttons, ...pills]
+    const small = touchTargets.filter((b) => b.width < 43.5 || b.height < 43.5)
     const outsideViewport = viewport
-      ? buttons.filter(
+      ? hudItems.filter(
           (b) =>
             b.left < viewport.left - 1 ||
             b.right > viewport.right + 1 ||
@@ -73,7 +99,7 @@ async function assertHudNonOverlap(page: Page, context: string) {
     }
   })
 
-  expect(layout.count, `${context}: expected 6 HUD buttons`).toBe(6)
+  expect(layout.count, `${context}: expected 7 HUD buttons`).toBe(7)
   expect(layout.small, `${context}: HUD buttons >= 44x44`).toEqual([])
   expect(layout.overlaps, `${context}: HUD overlaps`).toEqual([])
   expect(layout.outsideViewport, `${context}: HUD inside viewport`).toEqual([])
@@ -89,6 +115,7 @@ test('HUD controls: non-overlap, >=44px, and Axe=0 on desktop and mobile viewpor
 
   for (const vp of [
     { name: 'desktop-1280x900', width: 1280, height: 900 },
+    { name: 'mobile-360x800', width: 360, height: 800 },
     { name: 'mobile-375x640', width: 375, height: 640 },
     { name: 'mobile-390x664', width: 390, height: 664 },
   ]) {
@@ -99,6 +126,17 @@ test('HUD controls: non-overlap, >=44px, and Axe=0 on desktop and mobile viewpor
       await expect(page.locator('.cube-viewport canvas')).toBeVisible()
       await assertHudNonOverlap(page, `${vp.name} ${route}`)
     }
+  }
+
+  // Verify rotateLocked=true lock badge does not overlap top-right HUD at 360x800 (including Học with bottom-left pills)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Khóa xoay góc nhìn' }).click()
+  for (const route of ['Trang chủ', 'Học', 'Tự do'] as const) {
+    await page.locator('.app-nav').getByRole('button', { name: route, exact: true }).click()
+    await expect(page.locator('.cube-viewport canvas')).toBeVisible()
+    await expect(page.locator('.cube-stage-lock-badge')).toBeVisible()
+    await assertHudNonOverlap(page, `mobile-360x800 rotateLocked=true ${route}`)
   }
 
   // Axe check with HUD controls on Home & Tự do

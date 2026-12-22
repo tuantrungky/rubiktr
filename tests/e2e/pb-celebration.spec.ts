@@ -39,7 +39,7 @@ async function seedInitialBest30s(page: Page): Promise<void> {
 }
 
 async function runQuickSolve(page: Page): Promise<void> {
-  const timer = page.getByRole('button', { name: /Đồng hồ bấm giờ/ })
+  const timer = page.locator('.timer-button')
   await timer.scrollIntoViewIfNeeded()
   await timer.focus()
 
@@ -77,6 +77,9 @@ test('PB celebration shows banner, >=44px close button, no overflow at 360x800, 
   await expect(banner).toBeVisible()
   await expect(banner).toContainText('Kỷ lục mới của bạn!')
   await expect(banner).toContainText('nhanh hơn')
+  const confetti = page.locator('.pb-confetti-canvas')
+  await expect(confetti).toBeVisible()
+  await confetti.waitFor({ state: 'detached', timeout: 3000 })
 
   const closeBtn = banner.getByRole('button', { name: 'Đóng thông báo kỷ lục mới' })
   await expect(closeBtn).toBeVisible()
@@ -95,7 +98,7 @@ test('PB celebration shows banner, >=44px close button, no overflow at 360x800, 
   expect(axe.violations).toEqual([])
 
   // Bắt đầu lượt mới xoá banner kỷ lục
-  const timer = page.getByRole('button', { name: /Đồng hồ bấm giờ/ })
+  const timer = page.locator('.timer-button')
   await timer.focus()
   await page.keyboard.down('Space')
   await page.waitForTimeout(400)

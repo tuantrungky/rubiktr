@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import {
   createCubeSceneController,
   type CubeSceneController,
 } from '../cube3d/CubeSceneController'
 import type { Speed } from '../cube3d/constants'
+import type { FaceMoveToken } from '../cube3d/dragTurn'
 
 export interface CubeViewportProps {
   /** Trạng thái 54 sticker lúc mount; thay đổi sau đó do controller animate, effect dưới đồng bộ phòng hờ */
@@ -18,6 +19,10 @@ export interface CubeViewportProps {
   xrayTargets?: ReadonlySet<string> | null
   /** Khóa xoay/zoom bằng cử chỉ tay (không ảnh hưởng double-tap khi đang mở khóa). */
   rotateLocked?: boolean
+  /** Bật kéo trực tiếp trên sticker 3D để xoay lớp (mặc định: true). */
+  dragTurnEnabled?: boolean
+  /** Callback nhận nước xoay khi người dùng kéo trên sticker vượt 14px. */
+  onDragMove?: (token: FaceMoveToken) => void
   controllerRef: { current: CubeSceneController | null }
   label?: string
 }
@@ -31,6 +36,8 @@ export default function CubeViewport({
   colorBlindMode = false,
   xrayTargets = null,
   rotateLocked = false,
+  dragTurnEnabled = true,
+  onDragMove,
   controllerRef,
   label = 'Khối Rubik 3D',
 }: CubeViewportProps) {
@@ -55,6 +62,8 @@ export default function CubeViewport({
         colorBlindMode,
         xrayTargets,
         rotateLocked,
+        dragTurnEnabled,
+        onDragMove,
       })
       controllerRef.current = controller
     } catch (cause) {
@@ -168,9 +177,17 @@ export default function CubeViewport({
     controllerRef.current?.setXrayTargets(xrayTargets ?? null)
   }, [controllerRef, xrayTargets])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     controllerRef.current?.setRotateLocked(rotateLocked)
   }, [controllerRef, rotateLocked])
+
+  useLayoutEffect(() => {
+    controllerRef.current?.setDragTurnEnabled(dragTurnEnabled)
+  }, [controllerRef, dragTurnEnabled])
+
+  useLayoutEffect(() => {
+    controllerRef.current?.setOnDragMove(onDragMove ?? null)
+  }, [controllerRef, onDragMove])
 
   // Phím mũi tên xoay góc nhìn quanh khối; Shift+mũi tên lên/xuống và +/- phóng to/thu nhỏ.
   const handleViewportKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {

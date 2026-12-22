@@ -33,6 +33,8 @@ export interface FreeSolvePageProps {
   showFaceLabels?: boolean
   onToggleFaceLabels?: () => void
   colorBlindMode?: boolean
+  dragTurnEnabled?: boolean
+  onToggleDragTurn?: () => void
   soundEnabled?: boolean
   onOpenLesson?: (lessonId: string) => void
 }
@@ -51,6 +53,8 @@ export default function FreeSolvePage({
   showFaceLabels: showFaceLabelsProp,
   onToggleFaceLabels,
   colorBlindMode = false,
+  dragTurnEnabled = true,
+  onToggleDragTurn,
   soundEnabled = false,
   onOpenLesson,
 }: FreeSolvePageProps) {
@@ -660,6 +664,10 @@ export default function FreeSolvePage({
                 showFaceLabels={showFaceLabels}
                 colorBlindMode={colorBlindMode}
                 rotateLocked={rotateLocked}
+                dragTurnEnabled={
+                  dragTurnEnabled && inputMode === 'rotate' && !busy && !solving && !isPlaying
+                }
+                onDragMove={enqueueFaceMove}
                 controllerRef={controllerRef}
                 label="Khối Rubik 3D tự do"
               />
@@ -677,6 +685,8 @@ export default function FreeSolvePage({
             showFaceLabels={showFaceLabels}
             onToggleFaceLabels={handleToggleFaceLabels}
             colorBlindMode={colorBlindMode}
+            dragTurnEnabled={dragTurnEnabled}
+            onToggleDragTurn={onToggleDragTurn}
           />
         ) : (
           <CubeNet2D

@@ -119,7 +119,7 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 - **P0a** CI `.github/workflows/ci.yml` (Node 22, `npm ci` → typecheck → lint → unit → integration → check:storage → build → verify:p1p2 → build:pages; không e2e/deploy).
 - **P0b** 29 video thuật toán re-encode 854×480 CRF 30: **93.55 MB → 10.28 MB**, `dist` 90 MB → **12 MB**.
 - **P0c** `public/icon-maskable-512.png` + manifest `id`, icon maskable riêng (nền/theme tĩnh `#ffffff` = theme light mặc định; `meta theme-color` đổi theo theme lúc chạy).
-- Verify gate xanh (đo thực tế 2026-12-22): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit **203/203** ✓, integration **13/13** ✓, E2E **43/43** ✓, verify:p1p2 **75 PASS / 0 FAIL** ✓, `bash verify.sh` EXIT 0.
+- Verify gate xanh (đo thực tế 2026-12-22): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit **240/240** ✓, integration **13/13** ✓, E2E **54/54** ✓, verify:p1p2 **75 PASS / 0 FAIL** ✓, `bash verify.sh` EXIT 0.
 - Kế hoạch tiếp theo: [docs/ROADMAP-2026-12-22.md](docs/ROADMAP-2026-12-22.md) (P1a–P1f, P2) + [docs/PLAN-P1-2026-12-22-repo-features.md](docs/PLAN-P1-2026-12-22-repo-features.md).
 
 ## Đã cập nhật 2026-12-21 (branch `feat/ux-camera-2026-12-21`, 5 commit 2573da0..0df712a)
@@ -135,6 +135,6 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 - ✅ Hoàn tất các phase phát triển: engine 3D → giáo trình 16 bài → timer/lịch sử → UX/UI WCAG.
 - ✅ Chuyển đổi client-side (2026-12-18): thay server API bằng `localStorage`.
 - ✅ PWA + deploy GitHub Pages base `/rubiktr/`; P0 (CI, video nhẹ, maskable icon) xong; offline SW thật = P1b.
-- ✅ Verify gate xanh (đo thực tế 2026-12-22): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit 203/203 ✓, integration 13/13 ✓, E2E 43/43 ✓, verify:p1p2 75 PASS/0 FAIL ✓.
+- ✅ Verify gate xanh (đo thực tế 2026-12-22): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit 240/240 ✓, integration 13/13 ✓, E2E 54/54 ✓, verify:p1p2 75 PASS/0 FAIL ✓.
 
 Xem thêm [STATUS.md](STATUS.md) (trạng thái chi tiết), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc), [docs/ROADMAP-2026-12-22.md](docs/ROADMAP-2026-12-22.md) (P0–P3) và [docs/PLAN-2026-12-21-ux-camera.md](docs/PLAN-2026-12-21-ux-camera.md) (kế hoạch P1–P5).
