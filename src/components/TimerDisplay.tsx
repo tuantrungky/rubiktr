@@ -178,6 +178,9 @@ export default function TimerDisplay({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.code === 'Escape') {
         if (isTypingTarget(event.target)) return
+        // Dialog modal đang mở (vd hộp thoại rời trang) tự đóng qua sự kiện
+        // cancel khi nhấn Escape; không chặn ở đây để dialog nhận được phím.
+        if (document.querySelector('dialog[open]')) return
         event.preventDefault()
         resetHold()
         return

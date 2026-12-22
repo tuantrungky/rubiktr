@@ -84,7 +84,7 @@ export function FaceletEditor({
   const solve = () => {
     if (disabled) return
     if (stickers.some((sticker) => sticker === null)) {
-      setMessage('Bé hãy tô đủ 54 viên màu trước khi giải nhé.')
+      setMessage('Bạn hãy tô đủ 54 viên màu trước khi giải nhé.')
       return
     }
     const centerError = validateCenterScheme(currentState)

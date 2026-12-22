@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Speed } from '../cube3d/constants'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 export interface StepperProps {
   moves: readonly string[]
@@ -38,14 +39,19 @@ export default function Stepper({
   onToggleExplanation,
 }: StepperProps) {
   const activeChipRef = useRef<HTMLButtonElement | null>(null)
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const total = moves.length
 
   useEffect(() => {
     const el = activeChipRef.current
     if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+      el.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      })
     }
-  }, [currentIndex])
+  }, [currentIndex, prefersReducedMotion])
 
   return (
     <div className="stepper">

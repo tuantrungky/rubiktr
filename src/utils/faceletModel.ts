@@ -125,7 +125,7 @@ export function validateCenters(stickers: readonly (PaletteColor | null)[]): str
   }
   for (const [a, b] of OPPOSITE_FACE_PAIRS) {
     if (centers[a] === centers[b]) {
-      return 'Màu tâm hai mặt đối diện không được trùng nhau (U/D, F/B, L/R). Bé hãy kiểm tra lại nhé.'
+      return 'Màu tâm hai mặt đối diện không được trùng nhau (U/D, F/B, L/R). Bạn hãy kiểm tra lại nhé.'
     }
   }
   const unique = new Set(FACE_ORDER.map((face) => centers[face]))

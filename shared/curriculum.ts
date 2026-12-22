@@ -508,7 +508,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Làm quen Rubik & Ký hiệu xoay',
     subtitle: 'Tâm, cạnh, góc và cách đọc công thức',
     description:
-      'Bé làm quen với khối Rubik 3x3, phân biệt tâm–cạnh–góc, nhớ màu đối diện và đọc được các ký hiệu xoay cơ bản.',
+      'Bạn làm quen với khối Rubik 3x3, phân biệt tâm–cạnh–góc, nhớ màu đối diện và đọc được các ký hiệu xoay cơ bản.',
     objectives: [
       'Phân biệt viên tâm (1 màu), viên cạnh (2 màu), viên góc (3 màu).',
       'Nhớ các cặp màu đối diện: Trắng–Vàng, Đỏ–Cam, Xanh lá–Xanh dương.',
@@ -633,7 +633,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Tạo Chữ thập trắng',
     subtitle: 'Bông hoa cúc rồi hạ cánh xuống mặt trắng',
     description:
-      'Bé tạo 4 cánh trắng quanh tâm vàng (Bông hoa cúc), sau đó xoay 180° để hạ xuống mặt trắng thành chữ thập đúng màu.',
+      'Bạn tạo 4 cánh trắng quanh tâm vàng (Bông hoa cúc), sau đó xoay 180° để hạ xuống mặt trắng thành chữ thập đúng màu.',
     objectives: [
       'Tạo được Bông hoa cúc với 4 cạnh trắng quanh tâm vàng.',
       'Căn màu hông của từng cạnh khớp tâm bên cạnh trước khi hạ xuống.',
@@ -684,7 +684,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       },
     ],
     tips: [
-      'Bông hoa cúc giúp bé nhìn thấy 4 cạnh trắng rõ ràng trước khi hạ xuống.',
+      'Bông hoa cúc giúp bạn nhìn thấy 4 cạnh trắng rõ ràng trước khi hạ xuống.',
       'Luôn căn màu hông trước khi xoay 180°, nếu không chữ thập sẽ sai màu.',
       'Nếu một cạnh đã ở mặt D nhưng sai màu, đưa nó lên lại bằng một bước 180°.',
     ],
@@ -703,7 +703,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       },
       {
         id: 'basic-2-quiz-2',
-        question: 'Trước khi hạ một cánh trắng xuống mặt D, bé cần làm gì?',
+        question: 'Trước khi hạ một cánh trắng xuống mặt D, bạn cần làm gì?',
         options: [
           'Xoay cả khối cho đẹp',
           'Căn màu hông của cạnh khớp với tâm bên cạnh',
@@ -724,7 +724,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Hoàn thiện 4 góc tầng 1',
     subtitle: 'Chiêu tay phải đưa góc trắng về nhà',
     description:
-      'Bé dùng Tay phải R U R\' U\' (và Tay trái L\' U\' L U) để đưa 4 góc trắng từ tầng trên xuống đúng ô ở tầng 1.',
+      'Bạn dùng Tay phải R U R\' U\' (và Tay trái L\' U\' L U) để đưa 4 góc trắng từ tầng trên xuống đúng ô ở tầng 1.',
     objectives: [
       'Nhận biết góc trắng cần đưa xuống và vị trí đích của nó.',
       'Thực hiện Tay phải 1, 3 hoặc 5 lần để góc vào đúng chỗ.',
@@ -810,7 +810,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Giải 4 cạnh tầng 2',
     subtitle: 'Căn chữ T ngược rồi rẽ phải hoặc trái',
     description:
-      'Bé tìm cạnh không chứa màu vàng ở tầng trên, căn thành chữ T ngược rồi dùng công thức rẽ phải hoặc rẽ trái để đưa cạnh vào tầng 2.',
+      'Bạn tìm cạnh không chứa màu vàng ở tầng trên, căn thành chữ T ngược rồi dùng công thức rẽ phải hoặc rẽ trái để đưa cạnh vào tầng 2.',
     objectives: [
       'Tìm đúng cạnh tầng 2 (cạnh không có màu vàng).',
       'Căn màu cạnh khớp tâm để tạo chữ T ngược.',
@@ -860,7 +860,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     ],
     tips: [
       'Nếu tầng 2 còn cạnh sai, dùng một công thức rẽ để đưa nó lên tầng trên rồi làm lại.',
-      'Không cần xoay cả khối; Tay trái giúp bé xử lý bên trái gọn hơn.',
+      'Không cần xoay cả khối; Tay trái giúp bạn xử lý bên trái gọn hơn.',
       'Sau mỗi cạnh, kiểm tra hàng giữa của 4 mặt hông đã đồng màu chưa.',
     ],
     quiz: [
@@ -878,7 +878,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
       },
       {
         id: 'basic-4-quiz-2',
-        question: 'Chữ T ngược giúp bé xác định điều gì?',
+        question: 'Chữ T ngược giúp bạn xác định điều gì?',
         options: [
           'Cạnh đã vào đúng tầng 2',
           'Màu hông của cạnh đã khớp tâm',
@@ -899,7 +899,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Tạo Chữ thập vàng mặt trên',
     subtitle: 'Chấm tròn → Chữ L → Thanh ngang → Chữ thập',
     description:
-      'Bé nhận diện 3 hình ở mặt vàng và dùng công thức F R U R\' U\' F\' để lần lượt biến Chấm thành Chữ L, Chữ L thành Thanh ngang, Thanh ngang thành Chữ thập.',
+      'Bạn nhận diện 3 hình ở mặt vàng và dùng công thức F R U R\' U\' F\' để lần lượt biến Chấm thành Chữ L, Chữ L thành Thanh ngang, Thanh ngang thành Chữ thập.',
     objectives: [
       'Nhận diện Chấm tròn, Chữ L và Thanh ngang ở mặt U.',
       'Đặt đúng hướng hình trước khi chạy công thức.',
@@ -986,7 +986,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Xếp cạnh & vị trí góc vàng',
     subtitle: 'Sune xếp cạnh, Niklas đổi chỗ góc',
     description:
-      'Bé dùng Sune để xếp 4 cạnh vàng khớp màu hông, sau đó dùng Niklas đưa 4 góc vàng về đúng "nhà" (chưa cần đúng hướng).',
+      'Bạn dùng Sune để xếp 4 cạnh vàng khớp màu hông, sau đó dùng Niklas đưa 4 góc vàng về đúng "nhà" (chưa cần đúng hướng).',
     objectives: [
       'Dùng Sune xoay các cạnh vàng cho màu hông khớp tâm.',
       'Dùng Niklas đổi vị trí 3 góc tầng cuối.',
@@ -1035,7 +1035,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     ],
     tips: [
       'Đừng lo nếu góc vàng chưa hướng lên — bài 7 sẽ lật chúng.',
-      'Niklas không làm hỏng hai tầng dưới nếu bé giữ đúng hướng khối.',
+      'Niklas không làm hỏng hai tầng dưới nếu bạn giữ đúng hướng khối.',
       'Nếu không có góc nào đúng, chạy Niklas một lần rồi tìm lại.',
     ],
     quiz: [
@@ -1074,7 +1074,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Hoàn thiện khối Rubik!',
     subtitle: 'Lật góc cuối bằng R\' D\' R D',
     description:
-      'Bé giữ mặt vàng ở trên, đưa từng góc sai hướng về vị trí trước–phải và lặp R\' D\' R D cho đến khi mặt vàng hướng lên. Chỉ xoay U để đổi góc, tuyệt đối không xoay cả khối.',
+      'Bạn giữ mặt vàng ở trên, đưa từng góc sai hướng về vị trí trước–phải và lặp R\' D\' R D cho đến khi mặt vàng hướng lên. Chỉ xoay U để đổi góc, tuyệt đối không xoay cả khối.',
     objectives: [
       'Lật đúng hướng từng góc vàng bằng R\' D\' R D.',
       'Chỉ xoay U để đưa góc kế tiếp vào vị trí, không xoay cả khối.',
@@ -1129,7 +1129,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     quiz: [
       {
         id: 'basic-7-quiz-1',
-        question: 'Sau khi lật xong một góc, bé được phép xoay mặt nào để đổi góc?',
+        question: 'Sau khi lật xong một góc, bạn được phép xoay mặt nào để đổi góc?',
         options: ['Mặt R', 'Mặt U', 'Cả khối', 'Mặt D'],
         correctIndex: 1,
         explanation: "Đáp án đúng: Mặt U. Chỉ xoay U để đưa góc kế tiếp vào trước–phải. Loại 'Mặt R' và 'Mặt D' vì xoay R hoặc D sẽ phá góc vừa lật. Loại 'Cả khối' vì xoay cả khối làm lệch các góc đã lật.",
@@ -1152,7 +1152,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Luyện ngón tay (Finger Tricks)',
     subtitle: 'Xoay bằng ngón, không xoay cả cổ tay',
     description:
-      'Bé học cách dùng từng ngón tay đẩy từng mặt, luyện Tay phải và Tay trái đều nhịp để xoay nhanh mà không mỏi tay.',
+      'Bạn học cách dùng từng ngón tay đẩy từng mặt, luyện Tay phải và Tay trái đều nhịp để xoay nhanh mà không mỏi tay.',
     objectives: [
       'Biết ngón nào đẩy U, U\', R, R\', D, D\', F.',
       'Luyện R U R\' U\' đều nhịp ít nhất 20 lần liên tiếp.',
@@ -1218,7 +1218,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Nhập môn F2L trực giác',
     subtitle: 'Ghép cặp góc–cạnh trước khi đưa xuống',
     description:
-      'Bé làm quen với ý tưởng ghép sẵn một cặp góc + cạnh rồi đưa cả cặp vào đúng khe, thay vì giải tầng 1 rồi tầng 2 riêng lẻ.',
+      'Bạn làm quen với ý tưởng ghép sẵn một cặp góc + cạnh rồi đưa cả cặp vào đúng khe, thay vì giải tầng 1 rồi tầng 2 riêng lẻ.',
     objectives: [
       'Hiểu F2L là ghép cặp góc–cạnh ngay trên tầng trên.',
       'Nhận biết 4 thế ghép cơ bản.',
@@ -1296,7 +1296,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Lookahead — Mắt nhìn trước tay',
     subtitle: 'Không dừng tay để tìm cặp tiếp theo',
     description:
-      'Bé tập nhìn trước cặp F2L tiếp theo trong lúc tay đang hoàn thành cặp hiện tại, giảm thời gian dừng giữa các bước.',
+      'Bạn tập nhìn trước cặp F2L tiếp theo trong lúc tay đang hoàn thành cặp hiện tại, giảm thời gian dừng giữa các bước.',
     objectives: [
       'Hiểu Lookahead là nhìn trước, không phải xoay nhanh hơn.',
       'Tập xoay chậm đều và không dừng tay.',
@@ -1316,7 +1316,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
         body: "Mục tiêu: luyện nhịp đều với metronome. Cách làm: 1) Chạy R U R' U' theo nhịp. 2) Giữ đúng một bước mỗi nhịp. 3) Thêm một cặp F2L khi đã quen. Kiểm tra: 10 nhịp liên tiếp không lệch.",
         hint: "Tiếng đếm và tiếng xoay khớp nhau.",
         algorithmId: 'algo-right-hand',
-        tip: 'Đếm nhịp thành tiếng giúp bé giữ đều hơn.',
+        tip: 'Đếm nhịp thành tiếng giúp bạn giữ đều hơn.',
       },
       {
         id: 'inter-3-step-3',
@@ -1366,7 +1366,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Xoay ít bước hơn (Efficiency)',
     subtitle: 'Dùng tay trái thay vì xoay cả khối',
     description:
-      'Bé học cách giảm số bước thừa và số lần xoay cả khối bằng cách dùng tay trái, quan sát mặt sau và chọn hướng xoay hợp lý.',
+      'Bạn học cách giảm số bước thừa và số lần xoay cả khối bằng cách dùng tay trái, quan sát mặt sau và chọn hướng xoay hợp lý.',
     objectives: [
       'Nhận biết khi nào nên dùng Tay trái thay vì xoay cả khối y.',
       'Giảm các bước U/U\' thừa trước khi ghép cặp.',
@@ -1437,7 +1437,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: '5 lỗi thường gặp & cách sửa',
     subtitle: 'Nhận biết và sửa lỗi nhanh',
     description:
-      'Bé học 5 lỗi phổ biến khi giải Rubik: xoay cả khối ở bước cuối, dùng ngón sai, không nhìn đủ 4 cạnh Cross, đổi góc nhìn quá nhiều ở F2L và bỏ qua 15 giây Inspection.',
+      'Bạn học 5 lỗi phổ biến khi giải Rubik: xoay cả khối ở bước cuối, dùng ngón sai, không nhìn đủ 4 cạnh Cross, đổi góc nhìn quá nhiều ở F2L và bỏ qua 15 giây Inspection.',
     objectives: [
       'Nhận ra lỗi xoay cả khối khi lật góc cuối.',
       'Biết cách dùng ngón phù hợp để tránh vấp khối.',
@@ -1501,7 +1501,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Tổng quan phương pháp CFOP',
     subtitle: 'Cross – F2L – OLL – PLL',
     description:
-      'Bé hiểu bức tranh tổng thể của CFOP: Cross, F2L, OLL, PLL, so sánh với phương pháp cơ bản và biết mục tiêu thời gian cho từng bước.',
+      'Bạn hiểu bức tranh tổng thể của CFOP: Cross, F2L, OLL, PLL, so sánh với phương pháp cơ bản và biết mục tiêu thời gian cho từng bước.',
     objectives: [
       'Giải thích được 4 chữ cái C–F–O–P.',
       'So sánh CFOP với phương pháp giải từng tầng.',
@@ -1532,7 +1532,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     ],
     tips: [
       'CFOP không bắt buộc phải học thuộc tất cả ngay.',
-      'Bé có thể dùng phương pháp cơ bản đến khi thoải mái rồi mới nâng cấp.',
+      'Bạn có thể dùng phương pháp cơ bản đến khi thoải mái rồi mới nâng cấp.',
       'Mục tiêu thời gian chỉ là kim chỉ nam, không phải áp lực.',
     ],
     quiz: [
@@ -1566,7 +1566,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: 'Giải Cross ở mặt đáy (≤ 8 bước)',
     subtitle: 'Không cần Bông hoa cúc, tận dụng Inspection',
     description:
-      'Bé học cách giải chữ thập trắng trực tiếp ở mặt D trong tối đa 8 bước, không cần làm Bông hoa cúc và không lật khối, tận dụng 15 giây Inspection.',
+      'Bạn học cách giải chữ thập trắng trực tiếp ở mặt D trong tối đa 8 bước, không cần làm Bông hoa cúc và không lật khối, tận dụng 15 giây Inspection.',
     objectives: [
       'Lập kế hoạch Cross trực tiếp ở mặt D trong Inspection.',
       'Giải Cross trong tối đa 8 bước cho các thế phổ biến.',
@@ -1627,7 +1627,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: '2-Look OLL & Nhận diện nhanh',
     subtitle: '10 công thức phủ mọi thế định hướng tầng cuối',
     description:
-      'Bé học 2-Look OLL: bước 1 tạo chữ thập vàng bằng 3 công thức, bước 2 định hướng 7 thế góc bằng Sune, Antisune, H, Pi, U, T, L.',
+      'Bạn học 2-Look OLL: bước 1 tạo chữ thập vàng bằng 3 công thức, bước 2 định hướng 7 thế góc bằng Sune, Antisune, H, Pi, U, T, L.',
     objectives: [
       'Nhận diện nhanh thế chữ thập vàng: Chấm, Chữ L, Thanh ngang.',
       'Nhận diện 7 thế góc của 2-Look OLL.',
@@ -1749,7 +1749,7 @@ export const LESSONS: readonly CurriculumLesson[] = [
     title: '2-Look PLL & Nhận diện đèn pha',
     subtitle: 'Xếp góc trước, xếp cạnh sau',
     description:
-      'Bé học 2-Look PLL: bước 1 đưa góc về đúng chỗ bằng T-Perm hoặc Y-Perm, bước 2 đưa cạnh về đúng chỗ bằng Ua, Ub, H hoặc Z-Perm.',
+      'Bạn học 2-Look PLL: bước 1 đưa góc về đúng chỗ bằng T-Perm hoặc Y-Perm, bước 2 đưa cạnh về đúng chỗ bằng Ua, Ub, H hoặc Z-Perm.',
     objectives: [
       'Nhận diện "đèn pha" — hai góc cùng màu trên một mặt bên.',
       'Chọn T-Perm hoặc Y-Perm để xếp góc tầng cuối.',

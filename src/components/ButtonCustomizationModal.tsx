@@ -193,7 +193,7 @@ export default function ButtonCustomizationModal({
           </p>
         )}
         <p className="learn-customize-note">
-          An toàn: luôn giữ lại ít nhất nút Lùi hoặc nút Tiến để bé không bị kẹt.
+          An toàn: luôn giữ lại ít nhất nút Lùi hoặc nút Tiến để bạn không bị kẹt.
         </p>
       </div>
 

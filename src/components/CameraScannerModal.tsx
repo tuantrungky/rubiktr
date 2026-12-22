@@ -6,9 +6,10 @@ import {
   useState,
   type ChangeEvent,
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { usePaintHistory } from '../hooks/usePaintHistory'
-import { deriveScheme, SolveError, validateAndCanonicalize } from '../solver/solve'
+import { deriveScheme, validateAndCanonicalize } from '../solver/solve'
 import { playChime } from '../sound'
 import { FACE_LABELS_VI, type FaceLetter } from '../utils/faceletModel'
 import {
@@ -51,12 +52,12 @@ function describeCameraError(cause: unknown): string {
     return 'Trình duyệt chưa được cấp quyền camera. Trên iPhone: mở Cài đặt → Safari → Camera → Cho phép (hoặc bấm biểu tượng aA trên thanh địa chỉ), hoặc chọn chụp/tải ảnh bên dưới.'
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return 'Không tìm thấy camera trên thiết bị. Bé có thể tải ảnh từng mặt hoặc chuyển sang Tô màu 2D.'
+    return 'Không tìm thấy camera trên thiết bị. Bạn có thể tải ảnh từng mặt hoặc chuyển sang Tô màu 2D.'
   }
   if (name === 'NotReadableError' || name === 'TrackStartError') {
     return 'Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng kia rồi thử lại, hoặc chọn ảnh bên dưới.'
   }
-  return 'Không mở được camera trực tiếp. Bé hãy thử mở lại, tải ảnh từng mặt, hoặc chuyển sang Tô màu 2D.'
+  return 'Không mở được camera trực tiếp. Bạn hãy thử mở lại, tải ảnh từng mặt, hoặc chuyển sang Tô màu 2D.'
 }
 
 async function drawFileToSquareCanvas(
@@ -125,6 +126,33 @@ export default function CameraScannerModal({
   const [confirmError, setConfirmError] = useState<string | null>(null)
 
   const confirmHistory = usePaintHistory('')
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const returnFocusRef = useRef<HTMLElement | null>(null)
+
+  // Trap Tab thủ công ở hai đầu danh sách focusable để focus không rời dialog
+  // khi Tab vòng qua nút cuối (kể cả khi trình duyệt trả focus về <body>).
+  const handleDialogKeyDown = (event: ReactKeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== 'Tab') return
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => el.tabIndex >= 0)
+    if (focusable.length === 0) {
+      event.preventDefault()
+      return
+    }
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    const active = document.activeElement
+    const atBoundary = event.shiftKey ? active === first : active === last
+    if (atBoundary || active === dialog || active === document.body) {
+      event.preventDefault()
+      ;(event.shiftKey ? last : first).focus()
+    }
+  }
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -163,19 +191,25 @@ export default function CameraScannerModal({
     setConfirmError(null)
   }, [open, stopCameraStream])
 
-  // Đóng modal bằng Escape.
+  // Mở/đóng bằng <dialog> gốc như ButtonCustomizationModal: showModal() tự
+  // trap Tab + inert nền, Esc đi qua onCancel; đóng xong trả focus về nút mở.
   useEffect(() => {
-    if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        stopCameraStream()
-        onClose()
-      }
+    const el = dialogRef.current
+    if (!el) return
+    if (open && !el.open) {
+      returnFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null
+      el.showModal()
+    } else if (!open && el.open) {
+      el.close()
+      const target = returnFocusRef.current
+      if (target?.isConnected) target.focus()
+      returnFocusRef.current = null
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose, open, stopCameraStream])
+    return () => {
+      if (el.open) el.close()
+    }
+  }, [open])
 
   // Khởi động / dừng camera theo phase & visibilitychange.
   useEffect(() => {
@@ -364,7 +398,7 @@ export default function CameraScannerModal({
       setCameraError(null)
       recordFaceSample(activeFace, sample)
     } catch {
-      setCameraError('Không đọc được ảnh vừa chọn — bé hãy thử ảnh khác hoặc Tô màu 2D.')
+      setCameraError('Không đọc được ảnh vừa chọn — bạn hãy thử ảnh khác hoặc Tô màu 2D.')
     }
   }
 
@@ -396,11 +430,9 @@ export default function CameraScannerModal({
   const handleConfirmApply = () => {
     try {
       validateAndCanonicalize(confirmState, deriveScheme(confirmState))
-    } catch (cause) {
+    } catch {
       setConfirmError(
-        cause instanceof SolveError
-          ? cause.message
-          : 'Khối vừa quét chưa hợp lệ — hãy sửa ô có dấu ? hoặc chụp lại mặt bị nhầm nhé!',
+        'Khối vừa quét chưa hợp lệ — hãy sửa ô có dấu ? hoặc chụp lại mặt bị nhầm rồi thử lại.',
       )
       return
     }
@@ -414,16 +446,18 @@ export default function CameraScannerModal({
     [facesLab],
   )
 
-  if (!open) return null
-
   return (
-    <div className="camera-scanner-backdrop">
-      <div
-        className="camera-scanner-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Quét Rubik bằng camera"
-      >
+    <dialog
+      ref={dialogRef}
+      className="camera-scanner-modal"
+      aria-label="Quét Rubik bằng camera"
+      onKeyDown={handleDialogKeyDown}
+      onCancel={(event) => {
+        event.preventDefault()
+        stopCameraStream()
+        onClose()
+      }}
+    >
         <header className="camera-scanner-header">
           <div>
             <h2>
@@ -458,6 +492,8 @@ export default function CameraScannerModal({
           accept="image/*"
           capture="environment"
           className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
           aria-label="Chọn hoặc chụp ảnh mặt Rubik"
           onChange={handleUploadFile}
         />
@@ -655,7 +691,6 @@ export default function CameraScannerModal({
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </dialog>
   )
 }

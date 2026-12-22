@@ -64,7 +64,7 @@ export default function KeyMapEditor({ keymap, onChange, disabled = false }: Key
       )
       if (duplicate) {
         setMessage(
-          `Phím ${letter.toUpperCase()} đã được dùng cho mặt ${FACE_KEY_NAMES[duplicate]}. Bé chọn phím khác nhé.`,
+          `Phím ${letter.toUpperCase()} đã được dùng cho mặt ${FACE_KEY_NAMES[duplicate]}. Bạn chọn phím khác nhé.`,
         )
         return
       }

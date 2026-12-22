@@ -298,7 +298,12 @@ test('Learn, Timer, FreeSolve behaviors + sticky elementFromPoint + safe-area + 
   await expect(page.locator('.cube-viewport')).toHaveAttribute('data-cube-state', pendingState!)
 
   // Bỏ lượt trước khi rời trang Bấm giờ (LG-P0-02 hỏi xác nhận nếu còn pendingResult)
+  // Batch 1 đổi "Bỏ lượt" thành 2 bước: bấm lần 1 hiện "Bỏ lượt?", lần 2 mới hủy.
   await page.locator('.result-card').getByRole('button', { name: 'Bỏ lượt', exact: true }).tap()
+  await expect(
+    page.locator('.result-card').getByRole('button', { name: 'Bỏ lượt?', exact: true }),
+  ).toBeVisible()
+  await page.locator('.result-card').getByRole('button', { name: 'Bỏ lượt?', exact: true }).tap()
   await expect(page.locator('.result-card')).toHaveCount(0)
 
   // 9) FreeSolve: strip hiện trước Giải khối; xoay tay khi có solutions -> hủy plan + toast
