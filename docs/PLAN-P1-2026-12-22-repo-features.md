@@ -3,6 +3,7 @@
 - **Repo**: `rubik-trainer` (`main`, HEAD `987bdff`, đã deploy GitHub Pages `/rubiktr/`)
 - **Nguồn đối chiếu**: `.hermes/logs/review-2026-12-22/competitors-brief.md` + kiểm tra trực tiếp codebase
 - **Đối tượng**: Trẻ <15 tuổi, tiếng Việt, xưng hô nhất quán **"bạn"**
+- **Quyết định Tuan (2026-12-22)**: P1b **không cache `.mp4`** (kể cả runtime); P1f phương án **A + nút tắt nhanh**; P1e ký hiệu **`U D F B R L`**. Xem `docs/ROADMAP-2026-12-22.md`.
 
 ---
 
@@ -80,7 +81,7 @@ Tổng ước lượng P1: **~30–38 giờ** chia thành 6 phase độc lập, 
 - **Hành vi người dùng**: Sau lần mở đầu tiên có mạng, bạn bật chế độ máy bay trên điện thoại/iPad vẫn mở được **Rubik Trainer**, xoay khối 3D, học 16 bài, bấm giờ và giải khối bình thường. Riêng video `.mp4` chưa từng xem sẽ hiện poster + lời nhắc nhẹ `"Cần mạng để xem video minh hoạ — bạn vẫn có thể xem khối 3D từng bước!"` thay vì màn hình lỗi trắng.
 - **File sẽ chạm**:
   - `scripts/generate-sw.mjs` *(mới, ~120 dòng)*: quét `dist/` sau `vite build`, gom precache list (HTML, JS, CSS, solver worker, manifest, icons, posters `.webp` — **loại trừ** `*.mp4` ~90 MB), tính hash SHA-256 làm `CACHE_VERSION`, sinh `dist/sw.js` từ template.
-  - `public/sw.js` *(~70 dòng sửa, chuyển thành bản dev/template có comment rõ)*: chiến lược Cache-First cho tài nguyên đã precache (cùng origin, `GET`), Network-First fallback `index.html` cho navigation, Runtime cache có giới hạn (tối đa ~6 video, **bỏ qua response `206 Partial Content`** để tránh lỗi Cache API trên Safari/Chrome), dọn cache cũ trong `activate`.
+  - `public/sw.js` *(~70 dòng sửa, chuyển thành bản dev/template có comment rõ)*: chiến lược Cache-First cho tài nguyên đã precache (cùng origin, `GET`), Network-First fallback `index.html` cho navigation, Không cache `.mp4` kể cả runtime (Tuan chốt): request `*.mp4` cho SW đi thẳng mạng, offline hiện poster + lời nhắc; dọn cache cũ trong `activate`.
   - `package.json` *(~2 dòng sửa script `build`)*: nối `&& node scripts/generate-sw.mjs` vào `build` (không thêm dependency; `build:pages` tự kế thừa).
   - `src/main.tsx` *(~15 dòng sửa)*: giữ guard `!navigator.webdriver` (không ảnh hưởng E2E), lắng nghe cập nhật SW an toàn (không tự `location.reload()` giữa lượt bấm giờ).
   - `src/components/AlgorithmDemoMedia.tsx` *(~15 dòng sửa)*: bắt sự kiện `onError` của `<video>` khi offline để hiện thông báo thân thiện thay vì khung đen chết.
