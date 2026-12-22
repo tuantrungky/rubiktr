@@ -1,8 +1,34 @@
 # STATUS — rubik-trainer
 
-_2026-12-21. Branch: `feat/ux-camera-2026-12-21`, HEAD `0df712a`, remote `git@github.com:tuantrungky/rubiktr.git`._
+_2026-12-22. Branch: `main`, HEAD `ba264b0` + P0 (commit docs/P0 ngay sau), remote `git@github.com:tuantrungky/rubiktr.git`. Site live: https://tuantrungky.github.io/rubiktr/ (`gh-pages` `8c7cfb9`)._
 
-## Trạng thái hiện tại (2026-12-21)
+## P0 hoàn thành (2026-12-22) — nền tảng & hạ tầng
+
+| Mã | Kết quả | Số đo thật |
+|---|---|---|
+| **P0a** CI | `.github/workflows/ci.yml` (mới): `on: push` + `pull_request`, `permissions: contents: read`, Node 22 `cache: npm`; `npm ci` → typecheck → lint → test:unit → test:integration → check:storage → **build** → **verify:p1p2** → build:pages (không e2e, không deploy) | YAML parse OK; `verify:p1p2` phải chạy **sau** `build` vì script `preview` phục vụ `dist/` |
+| **P0b** Video | Re-encode tại chỗ 29 file `src/assets/videos/*.mp4`: `854x480`, libx264 `-preset slow -crf 30 -profile:v main -level 3.1 -movflags +faststart -an` | **93.55 MB → 10.28 MB** (đủ 29 file, tên y hệt, duration lệch 0.000s, 29 frame trích > 20KB). `dist` 90MB → **12MB** (28 mp4 = 9.64 MB). `sexy-move.mp4` không được app tham chiếu — giữ lại, không xoá |
+| **P0c** Manifest | `public/icon-maskable-512.png` mới (nền `#ffffff` full-bleed, icon gốc thu 410×410 = 80% vùng an toàn, 4 góc trắng, tâm `#dc2626`); manifest thêm `"id": "./"`, icon maskable riêng; giữ `theme_color`/`background_color: #ffffff` (= theme mặc định light — manifest tĩnh không đổi theo theme; `meta[name=theme-color]` runtime vẫn đổi theo theme ở `App.tsx`) | `build` + `build:pages` đều có `dist/icon-maskable-512.png`; `dist/index.html` trỏ `/rubiktr/manifest.webmanifest` |
+| **P0d** Docs | Chính file này + README (số test, PWA/offline, mục 2026-12-22) | — |
+| **P0e** A11y nợ | Đo lại `--warning-strong` light `#b45309`: 5.02:1 trên `#fff`, 4.56:1 trên `#f3f4f6`, **4.06:1 trên `--surface-secondary #e5e7eb`** — chỗ dùng là chấm/dot đồ hoạ (`.face-strip-expected-dot`), ngưỡng WCAG 1.4.11 là ≥3:1 → **đạt, không cần sửa** | Không đổi token |
+
+**Sửa kèm khi verify (drift có sẵn ở `ba264b0`):** `scripts/verify-p1p2.mjs:99,107` còn tìm heading `'3 điều bé cần biết…'` trong khi copy đã đổi thành `'3 điều bạn cần biết…'` (đợt sửa "bé"→"bạn"), làm `verify:p1p2` FAIL dù UI đúng → cập nhật chuỗi mong đợi sang `bạn`. Không xoá/skip check nào.
+
+**Verify gate đo thực tế 2026-12-22** (`bash verify.sh`, log `.hermes/logs/p0/verify-p0.log`):
+
+| Bước | Kết quả |
+|---|---|
+| `npm run typecheck` | PASS, 0 lỗi |
+| `npm run lint` | PASS |
+| `npm run test:unit` | **203/203** (25 file) |
+| `npm run test:integration` | **13/13** (2 file) |
+| `npm run check:storage` | PASS |
+| `npm run build` | OK (`✓ built in 138ms`) |
+| `npm run test:e2e` | **43/43** (1.4 phút, chromium) |
+| `npm run verify:p1p2` | **75 PASS, 0 FAIL** |
+| `bash verify.sh` | **EXIT 0** |
+
+## Trạng thái hiện tại (2026-12-22)
 
 - **Kiến trúc: client-side thuần.** UI React 19 + Three.js; dữ liệu người dùng lưu trong `localStorage` qua `src/api.ts` (prefix `rubik-trainer-`). Không server runtime, không API, không Firebase/Vercel.
 - **Mốc chuyển đổi:** 2026-12-18 (`0f0953e` "client-side: replace server API with localStorage") + 2026-12-21 (`7893b9a` "green verify gate on localStorage branch"). `server/` chỉ còn là di sản cho test integration + static server E2E — UI không gọi gì trong đó.

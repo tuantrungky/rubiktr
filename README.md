@@ -23,7 +23,7 @@ Webapp học giải Rubik 3×3 bằng tiếng Việt, cho trẻ dưới 15 tuổ
 - **Tô màu tự do (mở rộng)**: Hoàn tác/Làm lại 30 bước (kể cả `Xoá trắng` — xóa ngay 54 ô kể cả 6 viên tâm, khôi phục bằng Hoàn tác, kèm lời nhắn mời tự tô tâm), 6 viên tâm **tô được nhưng mỗi màu chỉ dành cho một tâm** (tô màu đã dùng ở tâm khác bị từ chối — “Màu X đã dùng ở viên tâm khác — chọn màu khác”; tẩy một tâm giải phóng màu đó), bảng tô ở trạng thái solved khi vào chế độ tô (6 tâm điền sẵn sơ đồ chuẩn), sơ đồ màu tùy chỉnh hợp lệ cũng được công nhận là đã giải, giữ nguyên bản tô dở khi chuyển sang Xoay mặt/Ngẫu nhiên rồi quay lại, chẩn đoán trực tiếp “Còn X ô · Mặt tiếp: F 7/9”, mobile tab hiển thị `F · 7/9 ✓`; nút đặt lại ở trang Tự do và editor 2D là **Về Solved** (timer giữ **Đặt lại**).
 - **Quét khối bằng camera**: 6 mặt theo thứ tự F → R → B → L → U → D, hiệu chuẩn màu bằng 6 viên tâm (CIE Lab), ô không chắc hiện `?`, chụp lại từng mặt, tải ảnh từng mặt làm fallback, chuyển sang Tô màu 2D. Không thêm dependency, không lưu ảnh/frame.
 - **PWA iPhone**: gợi ý nhẹ “Chia sẻ ⎙ → Thêm vào MH chính”, tắt được bằng “Đã hiểu”.
-- **PWA**: manifest + service worker có sẵn, cài được lên màn hình chính (iOS: gợi ý Chia sẻ → Thêm vào MH chính); deploy GitHub Pages base `/rubiktr/`.
+- **PWA**: manifest (icon `maskable` riêng) + `sw.js`, cài được lên màn hình chính (iOS: gợi ý Chia sẻ → Thêm vào MH chính); **chưa offline thật** vì `sw.js` mới là stub — hạng mục P1b trong [docs/ROADMAP-2026-12-22.md](docs/ROADMAP-2026-12-22.md); deploy GitHub Pages base `/rubiktr/`.
 
 ## Công nghệ
 
@@ -110,8 +110,17 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 
 - Không backend, không API, không env vars, không secrets trong repo.
 - Dữ liệu chỉ sống trong `localStorage` của chính trình duyệt người dùng; không gửi đi đâu cả.
-- `localStorage` bị khóa trong `src/api.ts` bằng gate `check:storage` (CI chạy trong `npm run verify`).
+- `localStorage` bị khóa trong `src/api.ts` bằng gate `check:storage` (chạy trong `npm run verify` và GitHub Actions CI — `.github/workflows/ci.yml`).
 - Cert tự ký trong `server/certs/` (nếu có) là di sản LAN-only, không liên quan runtime app.
+
+## Đã cập nhật 2026-12-22 (UX/UI + theme Neon + P0)
+
+- UX/UI (branch `fix/ux-review-2026-12-22`, commit `cec770d`, `a8d7406`, merge `987bdff` → deploy `gh-pages` `8c7cfb9`): 4 batch sửa từ review, theme Neon mới (bg `#0B1226`, primary `#38D9FF` 11.1:1, border `#5C71B8` 3.62:1), palette 2D mobile 212px/2 hàng, modal polish, copy "bé" → "bạn".
+- **P0a** CI `.github/workflows/ci.yml` (Node 22, `npm ci` → typecheck → lint → unit → integration → check:storage → build → verify:p1p2 → build:pages; không e2e/deploy).
+- **P0b** 29 video thuật toán re-encode 854×480 CRF 30: **93.55 MB → 10.28 MB**, `dist` 90 MB → **12 MB**.
+- **P0c** `public/icon-maskable-512.png` + manifest `id`, icon maskable riêng (nền/theme tĩnh `#ffffff` = theme light mặc định; `meta theme-color` đổi theo theme lúc chạy).
+- Verify gate xanh (đo thực tế 2026-12-22): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit **203/203** ✓, integration **13/13** ✓, E2E **43/43** ✓, verify:p1p2 **75 PASS / 0 FAIL** ✓, `bash verify.sh` EXIT 0.
+- Kế hoạch tiếp theo: [docs/ROADMAP-2026-12-22.md](docs/ROADMAP-2026-12-22.md) (P1a–P1f, P2) + [docs/PLAN-P1-2026-12-22-repo-features.md](docs/PLAN-P1-2026-12-22-repo-features.md).
 
 ## Đã cập nhật 2026-12-21 (branch `feat/ux-camera-2026-12-21`, 5 commit 2573da0..0df712a)
 
@@ -121,11 +130,11 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 - P5: gợi ý cài lên màn hình chính trên iPhone Safari, chỉ số 44px, `touch-action`, safe area/Dynamic Island.
 - Verify gate xanh (đo thực tế 2026-12-21): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit 200/200 ✓, integration 13/13 ✓, E2E 40/40 ✓, verify:p1p2 PASS ✓.
 
-## Trạng thái (2026-12-21)
+## Trạng thái (2026-12-22)
 
 - ✅ Hoàn tất các phase phát triển: engine 3D → giáo trình 16 bài → timer/lịch sử → UX/UI WCAG.
 - ✅ Chuyển đổi client-side (2026-12-18): thay server API bằng `localStorage`.
-- ✅ PWA + deploy GitHub Pages base `/rubiktr/`.
-- ✅ Verify gate xanh (đo thực tế 2026-12-21): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit 200/200 ✓, integration 13/13 ✓, E2E 40/40 ✓, verify:p1p2 PASS ✓.
+- ✅ PWA + deploy GitHub Pages base `/rubiktr/`; P0 (CI, video nhẹ, maskable icon) xong; offline SW thật = P1b.
+- ✅ Verify gate xanh (đo thực tế 2026-12-22): typecheck ✓, lint ✓, check:storage ✓, build ✓, unit 203/203 ✓, integration 13/13 ✓, E2E 43/43 ✓, verify:p1p2 75 PASS/0 FAIL ✓.
 
-Xem thêm [STATUS.md](STATUS.md) (trạng thái chi tiết), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc) và [docs/PLAN-2026-12-21-ux-camera.md](docs/PLAN-2026-12-21-ux-camera.md) (kế hoạch P1–P5).
+Xem thêm [STATUS.md](STATUS.md) (trạng thái chi tiết), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (kiến trúc), [docs/ROADMAP-2026-12-22.md](docs/ROADMAP-2026-12-22.md) (P0–P3) và [docs/PLAN-2026-12-21-ux-camera.md](docs/PLAN-2026-12-21-ux-camera.md) (kế hoạch P1–P5).

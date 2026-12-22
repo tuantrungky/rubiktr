@@ -96,7 +96,7 @@ await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.waitForTimeout(700)
 
 // --- Bước 6: guide card ẩn qua reload ---
-check('guide card hiện lần đầu', await page.getByRole('heading', { name: '3 điều bé cần biết trước khi bắt đầu' }).isVisible())
+check('guide card hiện lần đầu', await page.getByRole('heading', { name: '3 điều bạn cần biết trước khi bắt đầu' }).isVisible())
 await page.getByRole('button', { name: 'Tôi hiểu rồi' }).click()
 await page.waitForTimeout(350)
 const stateAfterDismiss = await readState()
@@ -104,7 +104,7 @@ check('localStorage state guide_dismissed=true', stateAfterDismiss.guide_dismiss
 await page.reload()
 await page.getByRole('heading', { name: 'Rubik Trainer', level: 1 }).waitFor()
 await page.waitForTimeout(700)
-check('reload vẫn ẩn hướng dẫn', (await page.getByRole('heading', { name: '3 điều bé cần biết trước khi bắt đầu' }).count()) === 0)
+check('reload vẫn ẩn hướng dẫn', (await page.getByRole('heading', { name: '3 điều bạn cần biết trước khi bắt đầu' }).count()) === 0)
 
 // --- Bước 6: không còn chuỗi kỹ thuật trên UI ---
 const routeTexts = {}
