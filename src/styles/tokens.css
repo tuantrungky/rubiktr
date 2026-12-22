@@ -16,7 +16,7 @@
   --surface-secondary: #e5e7eb;
   --text-primary: #1f2937;
   --text-secondary: #4b5563;
-  --text-accent: #dc2626;
+  --text-accent: #b91c1c;
   --primary-color: #dc2626;
   --primary-hover: #b91c1c;
   --accent-color: #f97316;
@@ -24,11 +24,12 @@
   --success-strong: #047857;
   --success-text: #047857;
   --warning-color: #f59e0b;
-  --error-color: #dc2626;
+  --warning-strong: #b45309;
+  --error-color: #be123c;
   --error-bg: #fef2f2;
   --error-text: #991b1b;
   --border-color: #d1d5db;
-  --focus-ring: #dc2626;
+  --focus-ring: #1f2937;
   --on-primary: #ffffff;
   --on-success: #ffffff;
   --stripe-a: #e5e7eb;
@@ -46,6 +47,13 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --transition-base: 150ms ease-in-out;
+
+  /* Type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
 
   /* Learn page semantic colors (WCAG AA with #ffffff text) */
   --learn-nav-bg: #1d4ed8;
@@ -67,8 +75,12 @@
   --surface-secondary: #374151;
   --text-primary: #f9fafb;
   --text-secondary: #b8bfc9;
+  --text-accent: #f87171;
   --border-color: #4b5563;
   --success-text: #10b981;
+  --warning-strong: #fbbf24;
+  --error-color: #fb7185;
+  --focus-ring: #f8fafc;
   --stripe-a: #374151;
   --stripe-b: #1f2937;
   --cube-grad-center: #1f2937;
@@ -93,6 +105,7 @@
   --accent-color: #FF2E97;
   --success-strong: #059669;
   --success-text: #4ADE80;
+  --warning-strong: #fbbf24;
   --error-color: #FF5C7C;
   --error-bg: #2A0F1B;
   --error-text: #FF9EB0;
@@ -119,8 +132,12 @@
     --surface-secondary: #374151;
     --text-primary: #f9fafb;
     --text-secondary: #b8bfc9;
+    --text-accent: #f87171;
     --border-color: #4b5563;
     --success-text: #10b981;
+    --warning-strong: #fbbf24;
+    --error-color: #fb7185;
+    --focus-ring: #f8fafc;
     --stripe-a: #374151;
     --stripe-b: #1f2937;
     --shadow-nav: 0 -2px 10px rgb(0 0 0 / 0.4);
@@ -142,7 +159,7 @@
     --surface-secondary: #e5e7eb;
     --text-primary: #1f2937;
     --text-secondary: #4b5563;
-    --text-accent: #dc2626;
+    --text-accent: #b91c1c;
     --primary-color: #dc2626;
     --primary-hover: #b91c1c;
     --accent-color: #f97316;
@@ -150,11 +167,12 @@
     --success-strong: #047857;
     --success-text: #047857;
     --warning-color: #f59e0b;
-    --error-color: #dc2626;
+    --warning-strong: #b45309;
+    --error-color: #be123c;
     --error-bg: #fef2f2;
     --error-text: #991b1b;
     --border-color: #d1d5db;
-    --focus-ring: #dc2626;
+    --focus-ring: #1f2937;
     --on-primary: #ffffff;
     --on-success: #ffffff;
     --stripe-a: #e5e7eb;

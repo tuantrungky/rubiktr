@@ -205,7 +205,7 @@ export function createCubeSceneController(
   let controls: OrbitControls
   try {
     controls = new OrbitControls(camera, renderer.domElement)
-    controls.enableDamping = true
+    controls.enableDamping = !reducedMotion
     controls.dampingFactor = 0.08
     controls.enablePan = false
     controls.minDistance = MIN_CAMERA_DISTANCE
@@ -648,6 +648,7 @@ export function createCubeSceneController(
     // Đổi chế độ giữa lúc highlight: tắt ngay để không kẹt emissive trắng.
     clearHighlight()
     reducedMotion = value
+    controls.enableDamping = !value
   }
 
   const setFaceLabels = (value: boolean): void => {

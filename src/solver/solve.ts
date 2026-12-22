@@ -104,7 +104,7 @@ function validateSchemeColors(scheme: ColorScheme): void {
   for (const [a, b] of oppositePairs) {
     if (scheme[a] === scheme[b]) {
       throw new SolveError(
-        'Màu tâm hai mặt đối diện không được trùng nhau (U/D, F/B, L/R). Bé hãy kiểm tra lại 6 viên tâm nhé.',
+        'Màu tâm hai mặt đối diện không được trùng nhau (U/D, F/B, L/R). Bạn hãy kiểm tra lại 6 viên tâm nhé.',
       )
     }
   }

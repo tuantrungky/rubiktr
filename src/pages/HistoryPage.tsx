@@ -31,8 +31,8 @@ function formatDate(iso: string): string {
   })
 }
 
-function errorMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : 'Không lưu được thay đổi. Bé thử lại nhé!'
+function errorMessage(_cause: unknown): string {
+  return 'Không lưu được thay đổi. Bạn thử lại nhé!'
 }
 
 /** Trang lịch sử: xem, sửa +2/DNF và xóa lượt giải nhầm. */

@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Speed } from '../cube3d/constants'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { PlanKind, SolvePlan, StepExplanation } from '../solver/multiplan'
 import ExplanationPanel from './ExplanationPanel'
 import Stepper from './Stepper'
@@ -72,9 +73,12 @@ export default function SolutionsPanel({
   onOpenLesson,
 }: SolutionsPanelProps) {
   const [explanationOpen, setExplanationOpen] = useState(false)
-  const [sheetCollapsed, setSheetCollapsed] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
-  )
+  const isMobile = useMediaQuery('(max-width: 767px)')
+  const [sheetCollapsed, setSheetCollapsed] = useState(isMobile)
+
+  useEffect(() => {
+    setSheetCollapsed(isMobile)
+  }, [isMobile])
 
   if (!visible) return null
 

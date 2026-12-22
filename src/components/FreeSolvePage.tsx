@@ -6,7 +6,7 @@ import type { Speed } from '../cube3d/constants'
 import type { CubeSceneController } from '../cube3d/CubeSceneController'
 import { createMultiPlanClient, type MultiPlanClient } from '../solver/planClient'
 import type { PlanKind, SolvePlan } from '../solver/multiplan'
-import { deriveScheme, SolveError, validateAndCanonicalize } from '../solver/solve'
+import { deriveScheme, validateAndCanonicalize } from '../solver/solve'
 import { isSolvedState } from '../utils/faceletModel'
 import ControlBar from './ControlBar'
 import CubeNet2D from './CubeNet2D'
@@ -164,7 +164,7 @@ export default function FreeSolvePage({
 
   useEffect(() => {
     if (!manualCancelToast) return
-    const timer = window.setTimeout(() => setManualCancelToast(null), 3200)
+    const timer = window.setTimeout(() => setManualCancelToast(null), 6000)
     return () => window.clearTimeout(timer)
   }, [manualCancelToast])
 
@@ -276,12 +276,8 @@ export default function FreeSolvePage({
       const validated = validateAndCanonicalize(targetState, deriveScheme(targetState))
       canonicalState = validated.canonical
       scheme = validated.scheme
-    } catch (cause) {
-      setSolveError(
-        cause instanceof SolveError
-          ? cause.message
-          : 'Trạng thái khối chưa hợp lệ — bé kiểm tra lại màu các mặt nhé!',
-      )
+    } catch {
+      setSolveError('Trạng thái khối chưa hợp lệ — bạn kiểm tra lại màu các mặt rồi thử lại.')
       return
     }
 
@@ -783,7 +779,7 @@ export default function FreeSolvePage({
           <h2>Thử nghiệm &amp; so sánh 4 cách giải</h2>
           <p className="muted">
             Bấm <strong>🎲 Ngẫu nhiên</strong>, tự xoay mặt, hoặc chuyển sang{' '}
-            <strong>Tô màu 2D</strong> để nhập khối Rubik thật của bé. Sau đó bấm{' '}
+            <strong>Tô màu 2D</strong> để nhập khối Rubik thật của bạn. Sau đó bấm{' '}
             <strong>✨ Giải khối</strong> để xem 4 phương án từ <em>Theo bài học</em> đến{' '}
             <em>Không tưởng ≤21 bước</em>.
           </p>

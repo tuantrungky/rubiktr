@@ -176,7 +176,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     aliases: ['thành tích tốt nhất', 'PB'],
     short: 'Thời gian hợp lệ nhỏ nhất trong lịch sử lượt giải.',
     definition:
-      'Best là lượt giải nhanh nhất không bị DNF, đã tính +2 nếu có. Đây là kỷ lục cá nhân (PB) của bé.',
+      'Best là lượt giải nhanh nhất không bị DNF, đã tính +2 nếu có. Đây là kỷ lục cá nhân (PB) của bạn.',
     example: 'Các lượt 40s, 35s, 32s có Best = 32s.',
   },
   {

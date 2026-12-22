@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { createSolvedCube, CubeEngine, SOLVED_STATE_STRING } from '../shared/cubeEngine'
 import { createRandomScrambledCube, generateScramble } from '../shared/scramble'
 import {
@@ -112,10 +119,10 @@ function formatStat(value: number | null | undefined, isDnf = false): string {
 /** Nhắc nhẹ khi thời gian bất thường — không bao giờ chặn bé lưu lượt. */
 function resultWarning(timeMs: number): string | null {
   if (timeMs < 150) {
-    return 'Lượt này ngắn hơn 0,15 giây — có thể bé bấm nhầm. Bé vẫn có thể Lưu, hoặc chọn Bỏ lượt.'
+    return 'Lượt này ngắn hơn 0,15 giây — có thể bạn bấm nhầm. Bạn vẫn có thể Lưu, hoặc chọn Bỏ lượt.'
   }
   if (timeMs > 10 * 60 * 1000) {
-    return 'Lượt này dài hơn 10 phút — có thể đồng hồ bị bấm nhầm. Bé vẫn có thể Lưu, hoặc chọn Bỏ lượt.'
+    return 'Lượt này dài hơn 10 phút — có thể đồng hồ bị bấm nhầm. Bạn vẫn có thể Lưu, hoặc chọn Bỏ lượt.'
   }
   return null
 }
@@ -171,12 +178,15 @@ export default function App() {
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
   const [savingSolve, setSavingSolve] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
 
   /** Ref chặn double-click ngay cả trước khi React kịp render `savingSolve`. */
   const savingIdRef = useRef<string | null>(null)
   const stateQueueRef = useRef<Map<string, Promise<void>>>(new Map())
   const broadcastRef = useRef<BroadcastChannel | null>(null)
   const themeButtonsRef = useRef<Partial<Record<Theme, HTMLButtonElement | null>>>({})
+  const leaveDialogRef = useRef<HTMLDialogElement>(null)
+  const leaveReturnFocusRef = useRef<HTMLElement | null>(null)
 
   const pendingWarning = pendingResult ? resultWarning(pendingResult.timeMs) : null
   /** Khối 54 mặt đã về đúng trạng thái giải — chỉ để thông báo, không đụng data-cube-state. */
@@ -735,8 +745,8 @@ export default function App() {
         await refreshStats()
         if (route === 'timer') prepareTimerScramble()
         return true
-      } catch (cause) {
-        setSaveMessage(cause instanceof Error ? cause.message : 'Không lưu được lượt giải.')
+      } catch {
+        setSaveMessage('Không lưu được lượt giải. Bạn thử lưu lại nhé.')
         return false
       } finally {
         savingIdRef.current = null
@@ -751,6 +761,70 @@ export default function App() {
     setSaveMessage('Đã bỏ lượt — không lưu vào lịch sử.')
     if (route === 'timer') prepareTimerScramble()
   }, [prepareTimerScramble, route])
+
+  useEffect(() => {
+    if (!confirmDiscard) return
+    const timer = window.setTimeout(() => setConfirmDiscard(false), 3000)
+    return () => window.clearTimeout(timer)
+  }, [confirmDiscard])
+
+  useEffect(() => {
+    setConfirmDiscard(false)
+  }, [pendingResult])
+
+  // Hộp thoại rời trang dùng <dialog> gốc như ButtonCustomizationModal:
+  // showModal() tự trap Tab + inert nền, Esc đi qua onCancel (= Ở lại),
+  // đóng xong trả focus về nút điều hướng đã mở hộp thoại.
+  const leaveOpen = leaveConfirmRoute !== null && pendingResult !== null
+  useEffect(() => {
+    const el = leaveDialogRef.current
+    if (!el) return
+    if (leaveOpen && !el.open) {
+      leaveReturnFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null
+      el.showModal()
+    } else if (!leaveOpen && el.open) {
+      el.close()
+      const target = leaveReturnFocusRef.current
+      if (target?.isConnected) target.focus()
+      leaveReturnFocusRef.current = null
+    }
+    return () => {
+      if (el.open) el.close()
+    }
+  }, [leaveOpen])
+
+  const handleLeaveDialogKeyDown = (event: ReactKeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== 'Tab') return
+    const dialog = leaveDialogRef.current
+    if (!dialog) return
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => el.tabIndex >= 0)
+    if (focusable.length === 0) {
+      event.preventDefault()
+      return
+    }
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    const active = document.activeElement
+    const atBoundary = event.shiftKey ? active === first : active === last
+    if (atBoundary || active === dialog || active === document.body) {
+      event.preventDefault()
+      ;(event.shiftKey ? last : first).focus()
+    }
+  }
+
+  const handleDiscardClick = useCallback(() => {
+    if (confirmDiscard) {
+      setConfirmDiscard(false)
+      discardPendingResult()
+    } else {
+      setConfirmDiscard(true)
+    }
+  }, [confirmDiscard, discardPendingResult])
 
   const performNavigate = useCallback(
     (next: Route) => {
@@ -1173,14 +1247,14 @@ export default function App() {
             {stateLoaded && !guideDismissed && (
               <article className="guide-card" aria-labelledby="guide-title">
                 <div>
-                  <h3 id="guide-title">3 điều bé cần biết trước khi bắt đầu</h3>
+                  <h3 id="guide-title">3 điều bạn cần biết trước khi bắt đầu</h3>
                   <ol className="guide-list">
                     <li>Chọn Học để bắt đầu học từng bước.</li>
                     <li>Kéo khối bằng chuột hoặc ngón tay để nhìn các mặt.</li>
                     <li>Làm sai thì bấm Làm lại từ đầu để thử lại.</li>
                   </ol>
                 </div>
-                <button type="button" className="button primary" onClick={dismissGuide}>
+                <button type="button" className="button" onClick={dismissGuide}>
                   Tôi hiểu rồi
                 </button>
               </article>
@@ -1621,7 +1695,7 @@ export default function App() {
                 {timerScramble ? (
                   <code>{timerScramble}</code>
                 ) : (
-                  <span className="muted">Đang chuẩn bị scramble cho bé…</span>
+                  <span className="muted">Đang chuẩn bị scramble cho bạn…</span>
                 )}
               </div>
 
@@ -1668,11 +1742,11 @@ export default function App() {
                       </button>
                       <button
                         type="button"
-                        className="button"
+                        className="button danger"
                         disabled={savingSolve}
-                        onClick={discardPendingResult}
+                        onClick={handleDiscardClick}
                       >
-                        Bỏ lượt
+                        {confirmDiscard ? 'Bỏ lượt?' : 'Bỏ lượt'}
                       </button>
                       </div>
                       <p className="muted rule-note">
@@ -1728,18 +1802,22 @@ export default function App() {
         {route === 'history' && <HistoryPage onChanged={refreshStats} />}
       </main>
 
-      {leaveConfirmRoute !== null && pendingResult && (
-        <div className="leave-confirm-backdrop">
-          <div
-            className="leave-confirm-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="leave-confirm-title"
-          >
+      <dialog
+        ref={leaveDialogRef}
+        className="leave-confirm-card"
+        aria-labelledby="leave-confirm-title"
+        onKeyDown={handleLeaveDialogKeyDown}
+        onCancel={(event) => {
+          event.preventDefault()
+          handleLeaveStay()
+        }}
+      >
+        {pendingResult && (
+          <>
             <h2 id="leave-confirm-title">Rời trang khi còn lượt chưa lưu?</h2>
             <p>
               Lượt <strong>{formatTimeMs(pendingResult.timeMs)}</strong> chưa được lưu vào lịch
-              sử. Bé chọn cách xử lý trước khi rời trang Bấm giờ.
+              sử. Bạn chọn cách xử lý trước khi rời trang Bấm giờ.
             </p>
             {pendingWarning && (
               <p className="result-warning" role="status">
@@ -1785,9 +1863,9 @@ export default function App() {
                 Ở lại
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </dialog>
     </div>
   )
 }

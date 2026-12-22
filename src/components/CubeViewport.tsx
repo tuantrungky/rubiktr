@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import {
   createCubeSceneController,
   type CubeSceneController,
@@ -51,7 +51,9 @@ export default function CubeViewport({
       controllerRef.current = controller
     } catch (cause) {
       console.error('Không khởi tạo được WebGL cho khối Rubik:', cause)
-      setError('Trình duyệt chưa hỗ trợ WebGL nên không thể vẽ khối 3D.')
+      setError(
+        'Thiết bị hoặc trình duyệt của bạn chưa vẽ được khối 3D. Bạn hãy thử chuyển sang Tô màu 2D, hoặc bật tăng tốc phần cứng trong cài đặt trình duyệt rồi tải lại trang.',
+      )
       controllerRef.current = null
     }
 
@@ -154,16 +156,88 @@ export default function CubeViewport({
     controllerRef.current?.setRotateLocked(rotateLocked)
   }, [controllerRef, rotateLocked])
 
+  // Phím mũi tên xoay góc nhìn quanh khối; Shift+mũi tên lên/xuống và +/- phóng to/thu nhỏ.
+  const handleViewportKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return
+    const controller = controllerRef.current
+    if (!controller || rotateLockedRef.current) return
+
+    if (event.key === '+' || event.key === '=') {
+      event.preventDefault()
+      controller.zoomIn()
+      return
+    }
+    if (event.key === '-' || event.key === '_') {
+      event.preventDefault()
+      controller.zoomOut()
+      return
+    }
+    if (!event.key.startsWith('Arrow')) return
+
+    if (event.shiftKey) {
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        controller.zoomIn()
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        controller.zoomOut()
+      }
+      return
+    }
+
+    event.preventDefault()
+    const target = controller.controls.target
+    const offset = controller.camera.position.clone().sub(target)
+    const radius = offset.length()
+    if (radius < 1e-6) return
+    let theta = Math.atan2(offset.x, offset.z)
+    let phi = Math.acos(Math.min(1, Math.max(-1, offset.y / radius)))
+    const step = 0.15
+    switch (event.key) {
+      case 'ArrowLeft':
+        theta += step
+        break
+      case 'ArrowRight':
+        theta -= step
+        break
+      case 'ArrowUp':
+        phi -= step
+        break
+      case 'ArrowDown':
+        phi += step
+        break
+      default:
+        return
+    }
+    phi = Math.min(Math.PI - 0.15, Math.max(0.15, phi))
+    controller.camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta),
+    )
+    controller.controls.update()
+  }
+
   return (
     <div className="cube-viewport-wrap">
       <div
         ref={containerRef}
         className="cube-viewport"
         role="img"
-        aria-label={label}
+        tabIndex={0}
+        aria-label={
+          rotateLocked
+            ? `${label} (đang khóa góc nhìn)`
+            : `${label}. Dùng phím mũi tên để xoay góc nhìn, phím + hoặc - để phóng to, thu nhỏ.`
+        }
         data-cube-state={stateString}
+        onKeyDown={handleViewportKeyDown}
       />
-      {error && <p className="cube-viewport-error">{error}</p>}
+      {error && (
+        <p className="cube-viewport-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
