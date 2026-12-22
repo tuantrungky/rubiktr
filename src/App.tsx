@@ -1596,6 +1596,7 @@ export default function App() {
                 onSpeedChange={handleSpeedChange}
                 onScramble={handleRandom}
                 onReset={handleReset}
+                resetLabel={route === 'timer' ? 'Đặt lại' : 'Về Solved'}
                 disabled={
                   busy ||
                   (route === 'timer' &&

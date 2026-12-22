@@ -261,7 +261,7 @@ describe('FacePad click', () => {
 });
 
 describe('ControlBar label', () => {
-  it('nút tráo khối đã đổi nhãn thành 🎲 Ngẫu nhiên, giữ nguyên Đặt lại + tốc độ', () => {
+  it('nút tráo khối đã đổi nhãn thành 🎲 Ngẫu nhiên, giữ nguyên Về Solved + tốc độ', () => {
     const onScramble = vi.fn();
     const onReset = vi.fn();
     const onSpeedChange = vi.fn();
@@ -270,14 +270,14 @@ describe('ControlBar label', () => {
     const labels = buttons.map((button) => textOf(button.props.children).trim());
     expect(labels).toContain('🎲 Ngẫu nhiên');
     expect(labels).not.toContain('Tráo khối');
-    expect(labels).toContain('Đặt lại');
+    expect(labels).toContain('Về Solved');
     expect(labels).toEqual(expect.arrayContaining(['0,5×', '1×', '1,5×', '2×']));
 
     const scrambleButton = buttons.find(
       (button) => textOf(button.props.children).trim() === '🎲 Ngẫu nhiên',
     );
     const resetButton = buttons.find(
-      (button) => textOf(button.props.children).trim() === 'Đặt lại',
+      (button) => textOf(button.props.children).trim() === 'Về Solved',
     );
     expect(scrambleButton).toBeDefined();
     expect(resetButton).toBeDefined();

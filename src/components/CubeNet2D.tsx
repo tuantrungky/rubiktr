@@ -51,7 +51,7 @@ export interface CubeNet2DProps {
 /**
  * Lưới 2D trải chuẩn 4×3 (U trên; L F R B giữa; D dưới), mỗi mặt 3×3 ô bấm được.
  * - mode="rotate": 1 chạm = xoay thuận (R), 2 chạm nhanh = 180° (R2), giữ = xoay ngược (R').
- * - mode="paint": bảng chọn 6 màu + tẩy + hoàn tác; viên tâm luôn cố định,
+ * - mode="paint": bảng chọn 6 màu + tẩy + hoàn tác; viên tâm tô được (mỗi tâm một màu khác nhau).
  */
 export default function CubeNet2D({
   stateString,
@@ -112,7 +112,7 @@ export default function CubeNet2D({
       counts,
       index,
       tool: selectedTool,
-      lockCenters: true,
+      lockCenters: false,
     })
     setPaintMessage(result.error)
     if (result.changed) {
@@ -330,7 +330,7 @@ export default function CubeNet2D({
                   onChangeState(EMPTY.repeat(54))
                   setSelectedTool('U')
                   setPaintMessage(
-                    'Bảng đã trắng. Viên tâm đang trống — bấm Tô sẵn solved hoặc ↶ Hoàn tác để có viên tâm.',
+                    'Bảng đã trắng. Viên tâm đang trống — bạn có thể tự tô (mỗi tâm một màu khác nhau), bấm Tô sẵn solved hoặc ↶ Hoàn tác.',
                   )
                 }}
               >
@@ -493,7 +493,7 @@ export default function CubeNet2D({
 
       <p className="muted cube-net-hint">
         {mode === 'paint'
-          ? 'Chọn màu ở trên rồi bấm vào từng ô để tô đúng khối Rubik thật. Viên tâm giữa mỗi mặt xác định màu mặt.'
+          ? 'Chọn màu ở trên rồi bấm vào từng ô để tô đúng khối Rubik thật. Sáu viên tâm phải có 6 màu khác nhau.'
           : 'Chạm vào một mặt để xoay thuận · chạm 2 lần nhanh = 180° · nhấn giữ = xoay ngược.'}
       </p>
     </div>
