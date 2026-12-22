@@ -1,5 +1,31 @@
 # Quyết định triển khai (Tuan + agy)
 
+## 2026-12-22: Viên tâm tô được + sơ đồ màu tùy chỉnh (feat/paint-centers-2026-12-22)
+
+1. **Viên tâm tô được, mỗi màu chỉ một tâm** (thay thế quyết định #4 “Khóa tâm
+   (bất biến)” ngày 2026-12-21): `CubeNet2D` truyền `lockCenters: false`;
+   `applyPaintAction` từ chối tô tâm bằng màu mà một tâm khác đang dùng
+   (`findOtherCenterWithColor` → `getDuplicateCenterMessage`: “Màu X đã dùng ở
+   viên tâm khác — chọn màu khác”); tẩy một tâm giải phóng màu đó. Sơ đồ vẫn bị
+   ràng buộc bởi `validateCenters` (6 tâm đủ màu, 6 màu khác nhau, mặt đối diện
+   khác màu) và solver vẫn qua `validateAndCanonicalize`.
+2. **`Xoá trắng` vẫn xóa 54 ô** (kể cả tâm → `'.'.repeat(54)`, Hoàn tác khôi phục);
+   thông báo giờ mời tự tô tâm: “Bảng đã trắng. Viên tâm đang trống — bạn có thể
+   tự tô (mỗi tâm một màu khác nhau), bấm Tô sẵn solved hoặc ↶ Hoàn tác.”
+3. **`isSolvedState` chấp nhận sơ đồ tùy chỉnh hợp lệ** (`faceletModel.ts`): đủ
+   54 ô + `validateCenters` + 9 ô mỗi mặt cùng màu tâm. `FreeSolvePage` dùng nó
+   thay cho `stateString === SOLVED_STATE_STRING` — bấm “Áp dụng & Giải” trên bảng
+   sơ đồ tùy chỉnh hiện thông báo “Khối đã giải xong…” thay vì lỗi “chưa hợp lệ”.
+   Banner 🎉 vẫn cần `showSolutions` (gating cũ, không đổi).
+4. **Đặt tên nút reset**: nút ở trang Tự do (`ControlBar`; `App.tsx` truyền
+   `resetLabel` theo route) và nút `FaceletEditor` là **“Về Solved”**; timer giữ
+   **“Đặt lại”** (`route === 'timer' ? 'Đặt lại' : 'Về Solved'`; mặc định
+   `ControlBar` là “Về Solved”).
+5. **Nút camera outlined primary** (`.free-solve-camera-btn`): `2px solid
+   var(--primary-color)`, `:focus-visible` `outline: 3px solid var(--focus-ring)`,
+   `min-height: 44px` → `48px` ở ≤640px; đã xác minh đủ 3 theme light/dark/neon
+   (border-color = `--primary-color`, không tràn ngang ở 360/390/1280, axe sạch).
+
 ## 2026-12-21: P1–P5 UX camera — quyết định hiện hành
 
 1. **Khóa góc & zoom là session-only, không persist.** `rotateLocked` là state

@@ -20,7 +20,7 @@ Webapp học giải Rubik 3×3 bằng tiếng Việt, cho trẻ dưới 15 tuổ
 - **Âm thanh & giao diện**: bật/tắt âm thanh (Web Audio, mặc định tắt), 3 giao diện (light / dark / neon), tùy biến phím điều khiển và các nút bấm giờ.
 - **Điều khiển nằm trong khối 3D**: toàn màn hình (CSS full-viewport, fallback native Fullscreen API), khóa góc nhìn xoay, zoom `+`/−, về góc nhìn ban đầu (nút ↺ hoặc bấm 2 lần nhanh vào khối), và nút `U` hiện/ẩn nhãn mặt. Mỗi nút ≥44×44px, dùng được bằng ngón tay.
 - **Nhãn mặt U/D/L/R/F/B**: chữ trên 6 viên tâm của khối 3D ở mọi màn (Trang chủ, Học, Bấm giờ, Tự do) và nhãn chữ nhỏ ở viên tâm của lưới 2D/editor. Mặc định bật ở bài `basic-1-notation`, tắt ở các bài khác; bấm `U` để đổi và lựa chọn được lưu.
-- **Tô màu tự do (mở rộng)**: Hoàn tác/Làm lại 30 bước (kể cả `Xoá trắng` — xóa ngay nhưng thông báo “Đã xoá trắng — bấm Hoàn tác để khôi phục”), viên tâm khóa bất biến (không nút mở khóa; tô tâm bằng đúng màu tâm cũng bị từ chối), giữ nguyên bản tô dở khi chuyển sang Xoay mặt/Ngẫu nhiên rồi quay lại, chẩn đoán trực tiếp “Còn X ô · Mặt tiếp: F 7/9”, mobile tab hiển thị `F · 7/9 ✓`.
+- **Tô màu tự do (mở rộng)**: Hoàn tác/Làm lại 30 bước (kể cả `Xoá trắng` — xóa ngay 54 ô kể cả 6 viên tâm, khôi phục bằng Hoàn tác, kèm lời nhắn mời tự tô tâm), 6 viên tâm **tô được nhưng mỗi màu chỉ dành cho một tâm** (tô màu đã dùng ở tâm khác bị từ chối — “Màu X đã dùng ở viên tâm khác — chọn màu khác”; tẩy một tâm giải phóng màu đó), bảng tô ở trạng thái solved khi vào chế độ tô (6 tâm điền sẵn sơ đồ chuẩn), sơ đồ màu tùy chỉnh hợp lệ cũng được công nhận là đã giải, giữ nguyên bản tô dở khi chuyển sang Xoay mặt/Ngẫu nhiên rồi quay lại, chẩn đoán trực tiếp “Còn X ô · Mặt tiếp: F 7/9”, mobile tab hiển thị `F · 7/9 ✓`; nút đặt lại ở trang Tự do và editor 2D là **Về Solved** (timer giữ **Đặt lại**).
 - **Quét khối bằng camera**: 6 mặt theo thứ tự F → R → B → L → U → D, hiệu chuẩn màu bằng 6 viên tâm (CIE Lab), ô không chắc hiện `?`, chụp lại từng mặt, tải ảnh từng mặt làm fallback, chuyển sang Tô màu 2D. Không thêm dependency, không lưu ảnh/frame.
 - **PWA iPhone**: gợi ý nhẹ “Chia sẻ ⎙ → Thêm vào MH chính”, tắt được bằng “Đã hiểu”.
 - **PWA**: manifest + service worker có sẵn, cài được lên màn hình chính (iOS: gợi ý Chia sẻ → Thêm vào MH chính); deploy GitHub Pages base `/rubiktr/`.
@@ -92,7 +92,7 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 │   │                        # CameraScannerModal (quét 6 mặt bằng camera)
 │   ├── camera/              # colorClassifier (CIE Lab), orientationGuide (thứ tự F→R→B→L→U→D)
 │   ├── hooks/               # useCubeFullscreen, usePaintHistory (undo/redo 30 bước)
-│   ├── utils/               # faceletModel — parse/encode tô màu, chẩn đoán, khóa tâm
+│   ├── utils/               # faceletModel — parse/encode tô màu, chẩn đoán, độc nhất tâm, solved tùy chỉnh
 │   ├── cube3d/              # scene Three.js (CubeSceneController: zoom, rotate-lock, reset)
 │   ├── solver/              # multiplan (4 phương án) + kociemba + Web Worker
 │   ├── sound.ts             # Web Audio (mặc định tắt)
