@@ -8,7 +8,7 @@ import FaceletEditor, {
 import { SOLVED_STATE_STRING } from '../../shared/cubeEngine'
 
 describe('FaceletEditor render', () => {
-  it('render 6 mặt × 9 ô = 54 sticker, đủ palette, nút Giải và Đặt lại', () => {
+  it('render 6 mặt × 9 ô = 54 sticker, đủ palette, nút Giải và Về Solved', () => {
     expect(NamedFaceletEditor).toBe(FaceletEditor)
     const html = renderToStaticMarkup(
       createElement(FaceletEditor, { onChange: vi.fn(), onSolve: vi.fn() }),
@@ -22,7 +22,7 @@ describe('FaceletEditor render', () => {
     }
     expect(html).toContain('>9/9</span>')
     expect(html).toContain('>Giải</button>')
-    expect(html).toContain('>Đặt lại</button>')
+    expect(html).toContain('>Về Solved</button>')
   })
 
   it('disabled khóa toàn bộ nút tô màu và nút hành động', () => {

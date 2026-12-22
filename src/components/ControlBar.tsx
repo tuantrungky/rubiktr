@@ -16,7 +16,7 @@ export default function ControlBar({
   onScramble,
   onReset,
   disabled = false,
-  resetLabel = 'Đặt lại',
+  resetLabel = 'Về Solved',
 }: ControlBarProps) {
   return (
     <div className="control-bar">

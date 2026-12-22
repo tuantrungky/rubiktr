@@ -320,7 +320,7 @@ test('Freeplay mobile 360x800 & 375x812: ControlBar visible >=44px and solved cu
 
     const controlBar = page.locator('.free-solve-stage .control-bar')
     await expect(controlBar.getByRole('button', { name: /Ngẫu nhiên/ })).toBeVisible()
-    await expect(controlBar.getByRole('button', { name: 'Đặt lại', exact: true })).toBeVisible()
+    await expect(controlBar.getByRole('button', { name: 'Về Solved', exact: true })).toBeVisible()
     await expect(controlBar.getByRole('button', { name: '1×', exact: true })).toBeVisible()
 
     await controlBar.getByRole('button', { name: /Ngẫu nhiên/ }).click()

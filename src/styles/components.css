@@ -3708,8 +3708,33 @@
 
 .free-solve-camera-btn {
   min-height: 44px;
+  padding: 0 0.9rem;
+  border: 2px solid var(--primary-color);
+  background: var(--surface-color);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary-color) 18%, transparent);
+  transition:
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
   white-space: nowrap;
   touch-action: manipulation;
+}
+
+.free-solve-camera-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--surface-color));
+  filter: none;
+}
+
+.free-solve-camera-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .free-solve-camera-btn {
+    min-height: 48px;
+  }
 }
 
 .camera-scanner-backdrop {

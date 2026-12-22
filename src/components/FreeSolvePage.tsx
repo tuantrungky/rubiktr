@@ -7,6 +7,7 @@ import type { CubeSceneController } from '../cube3d/CubeSceneController'
 import { createMultiPlanClient, type MultiPlanClient } from '../solver/planClient'
 import type { PlanKind, SolvePlan } from '../solver/multiplan'
 import { deriveScheme, SolveError, validateAndCanonicalize } from '../solver/solve'
+import { isSolvedState } from '../utils/faceletModel'
 import ControlBar from './ControlBar'
 import CubeNet2D from './CubeNet2D'
 import CubeStage from './CubeStage'
@@ -91,7 +92,7 @@ export default function FreeSolvePage({
   const hasUnsavedPaintDraftRef = useRef(false)
 
   const activePlanObj = plans[activePlan] ?? null
-  const isSolved = stateString === SOLVED_STATE_STRING
+  const isSolved = isSolvedState(stateString)
 
   // Khởi tạo Worker lazily khi vào tab Tự do và warm-up bảng pruning.
   useEffect(() => {
@@ -699,7 +700,7 @@ export default function FreeSolvePage({
           onScramble={handleRandom}
           onReset={handleReset}
           disabled={busy}
-          resetLabel={inputMode === 'paint' ? 'Về solved' : 'Đặt lại'}
+          resetLabel="Về Solved"
         />
 
         {isSolved && showSolutions && (

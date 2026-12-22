@@ -27,6 +27,12 @@ export const CENTER_INDEX: Record<FaceLetter, number> = {
   B: 49,
 }
 
+export const OPPOSITE_FACE_PAIRS: readonly (readonly [FaceLetter, FaceLetter])[] = [
+  ['U', 'D'],
+  ['F', 'B'],
+  ['L', 'R'],
+]
+
 export const CENTER_INDICES: ReadonlySet<number> = new Set<number>(Object.values(CENTER_INDEX))
 
 export const FACE_GRID_PLACEMENT: readonly { face: FaceLetter; row: number; col: number }[] = [
@@ -117,12 +123,7 @@ export function validateCenters(stickers: readonly (PaletteColor | null)[]): str
   if (FACE_ORDER.some((face) => centers[face] === null)) {
     return 'Sáu viên tâm phải được tô màu để xác định sơ đồ màu.'
   }
-  const oppositePairs: [FaceLetter, FaceLetter][] = [
-    ['U', 'D'],
-    ['F', 'B'],
-    ['L', 'R'],
-  ]
-  for (const [a, b] of oppositePairs) {
+  for (const [a, b] of OPPOSITE_FACE_PAIRS) {
     if (centers[a] === centers[b]) {
       return 'Màu tâm hai mặt đối diện không được trùng nhau (U/D, F/B, L/R). Bé hãy kiểm tra lại nhé.'
     }
@@ -137,6 +138,45 @@ export function validateCenters(stickers: readonly (PaletteColor | null)[]): str
 /** Kiểm tra 54 ô màu có 6 viên tâm hợp lệ cho sơ đồ màu hay không. */
 export function validateCenterScheme(state: string): string | null {
   return validateCenters(parseStickers(state))
+}
+
+/**
+ * Kiểm tra trạng thái đã giải hợp lệ cho cả sơ đồ màu tùy chỉnh:
+ * đủ 54 ô, 6 viên tâm khác màu nhau, các cặp mặt đối diện khác màu,
+ * và toàn bộ 9 ô của mỗi mặt cùng màu với viên tâm mặt đó.
+ */
+export function isSolvedState(state: string): boolean {
+  if ([...state].length !== 54) return false
+  const stickers = parseStickers(state)
+  if (stickers.some((sticker) => sticker === null)) return false
+  if (validateCenters(stickers) !== null) return false
+  for (const face of FACE_ORDER) {
+    const centerColor = stickers[CENTER_INDEX[face]]
+    const base = FACE_BASE_INDEX[face]
+    for (let cell = 0; cell < 9; cell += 1) {
+      if (stickers[base + cell] !== centerColor) return false
+    }
+  }
+  return true
+}
+
+/** Tìm viên tâm khác đang dùng màu `color` (trừ vị trí `index`). */
+export function findOtherCenterWithColor(
+  stickers: readonly (PaletteColor | null)[],
+  index: number,
+  color: PaletteColor,
+): number | null {
+  for (const face of FACE_ORDER) {
+    const centerIdx = CENTER_INDEX[face]
+    if (centerIdx !== index && stickers[centerIdx] === color) {
+      return centerIdx
+    }
+  }
+  return null
+}
+
+export function getDuplicateCenterMessage(color: PaletteColor): string {
+  return `Màu ${COLOR_NAMES[color]} đã dùng ở viên tâm khác — chọn màu khác.`
 }
 
 export interface PaintDiagnostics {
@@ -212,6 +252,13 @@ export function applyPaintAction({
   }
   if (current === tool) {
     return { nextState: currentState, changed: false, error: null }
+  }
+  if (isCenterIndex(index) && findOtherCenterWithColor(stickers, index, tool) !== null) {
+    return {
+      nextState: currentState,
+      changed: false,
+      error: getDuplicateCenterMessage(tool),
+    }
   }
   if (counts[tool] >= 9) {
     return { nextState: currentState, changed: false, error: limitMessage }

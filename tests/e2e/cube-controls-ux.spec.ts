@@ -198,63 +198,154 @@ test('Rotate-lock, zoom buttons, and universal face labels persist and sync', as
   await expect(page.getByRole('checkbox', { name: 'Hiện nhãn mặt U D L R F B' })).toBeChecked()
 })
 
-test('Free-color UX: center lock default, Xoá trắng + Hoàn tác/Làm lại, draft preservation', async ({
+test('Free-color UX: paintable unique centers, Xoá trắng + Hoàn tác/Làm lại, draft preservation, Về Solved', async ({
   page,
 }) => {
   await seedGuideDismissed(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/')
   await page.locator('.app-nav').getByRole('button', { name: 'Tự do', exact: true }).click()
+
+  // Reset control is "Về Solved" in rotate mode as well
+  await expect(page.locator('.control-bar').getByRole('button', { name: 'Về Solved', exact: true })).toBeVisible()
+
   await page.getByRole('tab', { name: 'Tô màu 2D' }).click()
+  await expect(page.locator('.control-bar').getByRole('button', { name: 'Về Solved', exact: true })).toBeVisible()
 
   const grid = page.locator('.cube-net-2d-grid')
   const initialState = await grid.getAttribute('data-cube-state')
   expect(initialState).toBeTruthy()
 
-  // Centers are permanently locked: erasing/changing a center never changes state,
-  // even when the chosen color equals the center's current color.
+  // Erasing a center is allowed and frees its color
   await page.getByRole('button', { name: 'Tẩy bỏ màu' }).click()
   await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
-  await expect(grid).toHaveAttribute('data-cube-state', initialState!)
-  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm cố định')
+  const afterEraseU = await grid.getAttribute('data-cube-state')
+  expect(afterEraseU).not.toBe(initialState)
+  expect(afterEraseU![4]).toBe('.')
 
-  // There is no unlock control anymore
+  // There is no lock/unlock control anymore
   await expect(page.getByRole('button', { name: 'Mở khóa tâm' })).toHaveCount(0)
 
-  // Painting the center with its own color is still rejected (same-color no-op is not accepted)
-  await page.getByRole('button', { name: /^Chọn màu Vàng/ }).click()
+  // Painting U center with a color already used by another center (Xanh lá = F) must be rejected
+  await page.getByRole('button', { name: /^Chọn màu Xanh lá/ }).click()
   await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
-  await expect(grid).toHaveAttribute('data-cube-state', initialState!)
-  await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm cố định')
+  await expect(grid).toHaveAttribute('data-cube-state', afterEraseU!)
+  await expect(page.locator('.facelet-message[role="alert"]')).toContainText(
+    'Màu Xanh lá đã dùng ở viên tâm khác — chọn màu khác.',
+  )
 
-  // Undo still works for a real paint (erase corner, index 0)
+  // Erasing F center frees Xanh lá, so painting U center with Xanh lá now succeeds
   await page.getByRole('button', { name: 'Tẩy bỏ màu' }).click()
-  await page.locator('.cube-net-face-u .cube-net-sticker').first().click()
-  const beforeClear = await grid.getAttribute('data-cube-state')
-  expect(beforeClear).not.toBe(initialState)
-  expect(beforeClear).not.toBe('.'.repeat(54))
+  await page.locator('.cube-net-face-f .cube-net-sticker.center').click()
+  await page.getByRole('button', { name: /^Chọn màu Xanh lá/ }).click()
+  await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
+  const afterMoveGreenCenter = await grid.getAttribute('data-cube-state')
+  expect(afterMoveGreenCenter![4]).toBe('F')
+  expect(afterMoveGreenCenter![22]).toBe('.')
+
+  // Undo & redo for center edits
+  await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
+  const afterUndoCenter = await grid.getAttribute('data-cube-state')
+  expect(afterUndoCenter![4]).toBe('.')
+  await page.getByRole('button', { name: '↷ Làm lại' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', afterMoveGreenCenter!)
+
+  const beforeClear = afterMoveGreenCenter!
 
   await page.getByRole('button', { name: 'Xoá trắng' }).click()
   await expect(grid).toHaveAttribute('data-cube-state', '.'.repeat(54))
   await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Bảng đã trắng')
   await expect(page.locator('.facelet-message[role="alert"]')).toContainText('Viên tâm đang trống')
 
+  // Painting a center on a cleared 54-dot board succeeds
+  await page.getByRole('button', { name: /^Chọn màu Vàng/ }).click()
+  await page.locator('.cube-net-face-u .cube-net-sticker.center').click()
+  const afterPaintEmptyCenter = await grid.getAttribute('data-cube-state')
+  expect(afterPaintEmptyCenter![4]).toBe('U')
+  expect(afterPaintEmptyCenter!.slice(0, 4)).toBe('....')
+
+  // Duplicate center on a cleared board is also rejected
+  await page.locator('.cube-net-face-d .cube-net-sticker.center').click()
+  await expect(grid).toHaveAttribute('data-cube-state', afterPaintEmptyCenter!)
+  await expect(page.locator('.facelet-message[role="alert"]')).toContainText(
+    'Màu Vàng đã dùng ở viên tâm khác — chọn màu khác.',
+  )
+
+  // Undo back to cleared, then back to beforeClear
   await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
-  await expect(grid).toHaveAttribute('data-cube-state', beforeClear!)
+  await expect(grid).toHaveAttribute('data-cube-state', '.'.repeat(54))
+  await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
+  await expect(grid).toHaveAttribute('data-cube-state', beforeClear)
 
   await page.getByRole('button', { name: '↷ Làm lại' }).click()
   await expect(grid).toHaveAttribute('data-cube-state', '.'.repeat(54))
 
   // Restore partial draft across mode switch Tô màu 2D -> Xoay mặt -> Tô màu 2D
   await page.getByRole('button', { name: '↶ Hoàn tác' }).click()
-  await expect(grid).toHaveAttribute('data-cube-state', beforeClear!)
+  await expect(grid).toHaveAttribute('data-cube-state', beforeClear)
   await page.getByRole('tab', { name: 'Xoay mặt' }).click()
   await page.getByRole('tab', { name: 'Tô màu 2D' }).click()
-  await expect(grid).toHaveAttribute('data-cube-state', beforeClear!)
+  await expect(grid).toHaveAttribute('data-cube-state', beforeClear)
   await expect(page.locator('.facelet-status')).toContainText('Đang giữ bản tô màu dở dang')
 
   const axe = await new AxeBuilder({ page }).analyze()
   expect(axe.violations).toEqual([])
+})
+
+test('Camera button styling: outlined primary, height, no overflow, axe across light/dark/neon', async ({
+  page,
+}) => {
+  await seedGuideDismissed(page)
+
+  // Desktop 1280x900
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  await page.locator('.app-nav').getByRole('button', { name: 'Tự do', exact: true }).click()
+
+  const camBtn = page.locator('.free-solve-camera-btn')
+  await expect(camBtn).toBeVisible()
+  const desktopStyle = await camBtn.evaluate((el) => {
+    const cs = getComputedStyle(el)
+    const rect = el.getBoundingClientRect()
+    return {
+      borderTopWidth: cs.borderTopWidth,
+      borderTopStyle: cs.borderTopStyle,
+      height: rect.height,
+    }
+  })
+  expect(desktopStyle.borderTopWidth).toBe('2px')
+  expect(desktopStyle.borderTopStyle).toBe('solid')
+  expect(desktopStyle.height).toBeGreaterThanOrEqual(44)
+
+  // Mobile 360x800 and 390x844 across light/dark/neon
+  for (const theme of ['light', 'dark', 'neon'] as const) {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const radioName = theme === 'light' ? 'Sáng' : theme === 'dark' ? 'Tối' : 'Neon'
+    await page.getByRole('radio', { name: radioName }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await page.waitForTimeout(250)
+
+    for (const [w, h] of [
+      [360, 800],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: h })
+      const metrics = await camBtn.evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        return {
+          height: rect.height,
+          right: rect.right,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }
+      })
+      expect(metrics.height, `${theme} ${w}x${h} cam height`).toBeGreaterThanOrEqual(48)
+      expect(metrics.right, `${theme} ${w}x${h} cam right`).toBeLessThanOrEqual(w)
+      expect(metrics.overflow, `${theme} ${w}x${h} overflow`).toBeLessThanOrEqual(0)
+    }
+
+    const axe = await new AxeBuilder({ page }).analyze()
+    expect(axe.violations, `axe ${theme} free-solve camera btn`).toEqual([])
+  }
 })
 
 test('Free-color 2D layout: palette beside grid on desktop, compact on mobile', async ({

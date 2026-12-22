@@ -28,9 +28,11 @@ for (const [w, h] of [
     const state = page.locator('[data-cube-state]').first()
     await expect(state).toHaveAttribute('data-cube-state', '.'.repeat(54))
 
-    // Tô lại một ô sau khi xoá vẫn hoạt động.
-    await page.locator('.cube-net-sticker').first().click()
-    await expect(state).not.toHaveAttribute('data-cube-state', '.'.repeat(54))
+    // Tô lại một viên tâm sau khi xoá vẫn hoạt động.
+    await page.locator('.cube-net-sticker.center').first().click()
+    const afterCenterPaint = await state.getAttribute('data-cube-state')
+    expect(afterCenterPaint).not.toBe('.'.repeat(54))
+    expect(afterCenterPaint![4]).toBe('U')
     await clear.click()
     await expect(state).toHaveAttribute('data-cube-state', '.'.repeat(54))
 

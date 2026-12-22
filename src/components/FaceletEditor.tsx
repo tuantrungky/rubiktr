@@ -202,7 +202,7 @@ export function FaceletEditor({
           Giải
         </button>
         <button type="button" className="button" disabled={disabled} onClick={resetSolved}>
-          Đặt lại
+          Về Solved
         </button>
       </div>
     </div>
