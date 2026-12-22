@@ -17,6 +17,10 @@ export interface CubeStageProps {
   showFaceLabels?: boolean
   onToggleFaceLabels?: () => void
   colorBlindMode?: boolean
+  xrayEnabled?: boolean
+  onToggleXray?: () => void
+  hintLevel?: 0 | 1 | 2 | 3
+  onCycleHint?: () => void
   header?: ReactNode
   footer?: ReactNode
   sticky?: boolean
@@ -44,6 +48,10 @@ export default function CubeStage({
   showFaceLabels = false,
   onToggleFaceLabels,
   colorBlindMode = false,
+  xrayEnabled = false,
+  onToggleXray,
+  hintLevel = 0,
+  onCycleHint,
   header,
   footer,
   sticky = false,
@@ -131,6 +139,39 @@ export default function CubeStage({
               </button>
             ) : null}
           </div>
+
+          {onToggleXray || onCycleHint ? (
+            <div className="cube-stage-hud cube-stage-hud-bl">
+              {onToggleXray ? (
+                <button
+                  type="button"
+                  className={`cube-stage-hud-pill${xrayEnabled ? ' is-active' : ''}`}
+                  aria-pressed={xrayEnabled}
+                  aria-label="X-ray — làm mờ viên không liên quan"
+                  title={xrayEnabled ? 'Tắt chế độ X-ray' : 'Bật X-ray làm mờ viên không liên quan'}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={onToggleXray}
+                >
+                  <span aria-hidden="true">👁</span>
+                  <span>X-ray</span>
+                </button>
+              ) : null}
+              {onCycleHint ? (
+                <button
+                  type="button"
+                  className={`cube-stage-hud-pill${hintLevel > 0 ? ' is-active' : ''}`}
+                  aria-expanded={hintLevel > 0}
+                  aria-label={hintLevel > 0 ? `Gợi ý (bậc ${hintLevel}/3)` : 'Gợi ý'}
+                  title="Xem gợi ý 3 bậc"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={onCycleHint}
+                >
+                  <span aria-hidden="true">💡</span>
+                  <span>Gợi ý</span>
+                </button>
+              ) : null}
+            </div>
+          ) : null}
 
           {onZoomOut || onZoomIn ? (
             <div className="cube-stage-hud cube-stage-hud-br">

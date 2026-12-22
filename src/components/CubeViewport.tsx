@@ -14,6 +14,8 @@ export interface CubeViewportProps {
   showFaceLabels?: boolean
   /** Bật ký hiệu phân biệt màu U D F B R L trên cả 54 sticker. */
   colorBlindMode?: boolean
+  /** Tập vị trí cubie `"x,y,z"` giữ sáng trong chế độ X-ray; `null` để tắt. */
+  xrayTargets?: ReadonlySet<string> | null
   /** Khóa xoay/zoom bằng cử chỉ tay (không ảnh hưởng double-tap khi đang mở khóa). */
   rotateLocked?: boolean
   controllerRef: { current: CubeSceneController | null }
@@ -27,6 +29,7 @@ export default function CubeViewport({
   reducedMotion,
   showFaceLabels = false,
   colorBlindMode = false,
+  xrayTargets = null,
   rotateLocked = false,
   controllerRef,
   label = 'Khối Rubik 3D',
@@ -50,6 +53,7 @@ export default function CubeViewport({
         reducedMotion,
         showFaceLabels,
         colorBlindMode,
+        xrayTargets,
         rotateLocked,
       })
       controllerRef.current = controller
@@ -159,6 +163,10 @@ export default function CubeViewport({
   useEffect(() => {
     controllerRef.current?.setColorBlindMode(colorBlindMode)
   }, [controllerRef, colorBlindMode])
+
+  useEffect(() => {
+    controllerRef.current?.setXrayTargets(xrayTargets ?? null)
+  }, [controllerRef, xrayTargets])
 
   useEffect(() => {
     controllerRef.current?.setRotateLocked(rotateLocked)

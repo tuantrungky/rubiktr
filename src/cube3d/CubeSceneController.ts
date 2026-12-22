@@ -50,6 +50,8 @@ export interface CubeSceneControllerOptions {
   colorBlindMode?: boolean
   /** Khóa xoay/zoom camera bằng tay */
   rotateLocked?: boolean
+  /** Tập vị trí cubie `"x,y,z"` giữ sáng khi bật chế độ X-ray (null = tắt X-ray) */
+  xrayTargets?: ReadonlySet<string> | null
 }
 
 export interface CubeSceneController {
@@ -67,6 +69,8 @@ export interface CubeSceneController {
   setFaceLabels: (value: boolean) => void
   /** Bật/tắt ký hiệu phân biệt màu U D F B R L trên cả 54 sticker. */
   setColorBlindMode: (enabled: boolean) => void
+  /** Bật/tắt chế độ X-ray: làm mờ cubie ngoài `positions`, giữ sáng viên đích; `null` để tắt và dispose material. */
+  setXrayTargets: (positions: ReadonlySet<string> | null) => void
   /** Khóa/mở khóa xoay & zoom camera bằng cử chỉ tay. */
   setRotateLocked: (locked: boolean) => void
   isRotateLocked: () => boolean
@@ -184,6 +188,7 @@ export function createCubeSceneController(
     showFaceLabels: initialShowFaceLabels = false,
     colorBlindMode: initialColorBlindMode = false,
     rotateLocked: initialRotateLocked = false,
+    xrayTargets: initialXrayTargets = null,
   } = options
 
   let speed: Speed = initialSpeed
@@ -448,6 +453,87 @@ export function createCubeSceneController(
   let tweenResolve: (() => void) | null = null
   let highlightTimer = 0
   let highlightedMaterials: THREE.MeshStandardMaterial[] = []
+  let activeXrayTargets: ReadonlySet<string> | null = initialXrayTargets
+  let xrayPlasticMaterial: THREE.MeshStandardMaterial | null = null
+  const xrayPosTmp = new THREE.Vector3()
+
+  const disposeXrayPlasticMaterial = (): void => {
+    if (!xrayPlasticMaterial) return
+    xrayPlasticMaterial.dispose()
+    xrayPlasticMaterial = null
+  }
+
+  const getOrCreateXrayPlasticMaterial = (): THREE.MeshStandardMaterial => {
+    if (!xrayPlasticMaterial) {
+      xrayPlasticMaterial = new THREE.MeshStandardMaterial({
+        color: PLASTIC_COLOR,
+        roughness: 0.72,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+      })
+    }
+    return xrayPlasticMaterial
+  }
+
+  const applyXrayState = (): void => {
+    if (activeXrayTargets === null) {
+      core.visible = true
+      for (const cubie of cubies) {
+        if (cubie.material !== plasticMaterial) cubie.material = plasticMaterial
+        cubie.renderOrder = 0
+        for (const child of cubie.children) {
+          if (child.userData.isSticker) {
+            const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial
+            if (mat.transparent || mat.opacity !== 1 || !mat.depthWrite) {
+              mat.transparent = false
+              mat.opacity = 1
+              mat.depthWrite = true
+              mat.needsUpdate = true
+            }
+            child.renderOrder = 0
+          }
+        }
+      }
+      disposeXrayPlasticMaterial()
+      return
+    }
+
+    core.visible = false
+    const dimmedPlastic = getOrCreateXrayPlasticMaterial()
+    cubeRoot.updateMatrixWorld(true)
+
+    for (const cubie of cubies) {
+      cubie.getWorldPosition(xrayPosTmp)
+      const key = `${Math.round(xrayPosTmp.x)},${Math.round(xrayPosTmp.y)},${Math.round(xrayPosTmp.z)}`
+      const focused = activeXrayTargets.has(key)
+
+      const nextPlastic = focused ? plasticMaterial : dimmedPlastic
+      if (cubie.material !== nextPlastic) cubie.material = nextPlastic
+      cubie.renderOrder = focused ? 1 : 0
+
+      for (const child of cubie.children) {
+        if (child.userData.isSticker) {
+          const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial
+          const targetTransparent = !focused
+          const targetOpacity = focused ? 1 : 0.2
+          const targetDepthWrite = focused
+          if (
+            mat.transparent !== targetTransparent ||
+            mat.opacity !== targetOpacity ||
+            mat.depthWrite !== targetDepthWrite
+          ) {
+            mat.transparent = targetTransparent
+            mat.opacity = targetOpacity
+            mat.depthWrite = targetDepthWrite
+            mat.needsUpdate = true
+          }
+          child.renderOrder = focused ? 1 : 0
+        }
+      }
+    }
+  }
 
   const applyStickerVisual = (sticker: THREE.Mesh, color: StickerColor): void => {
     const material = sticker.material as THREE.MeshStandardMaterial
@@ -676,6 +762,7 @@ export function createCubeSceneController(
     busy = false
     resetTransforms()
     applyStateString(stickers)
+    if (activeXrayTargets !== null) applyXrayState()
   }
 
   const reset = (): void => {
@@ -729,6 +816,12 @@ export function createCubeSceneController(
     }
   }
 
+  const setXrayTargets = (positions: ReadonlySet<string> | null): void => {
+    if (positions === null && activeXrayTargets === null) return
+    activeXrayTargets = positions
+    applyXrayState()
+  }
+
   const setRotateLocked = (locked: boolean): void => {
     rotateLocked = locked
     controls.enableRotate = !locked
@@ -765,6 +858,7 @@ export function createCubeSceneController(
   }
 
   applyStateString(initialState)
+  if (activeXrayTargets !== null) applyXrayState()
 
   /* ------------------------------------------------------------------------ */
   /* Render loop / resize / dispose                                            */
@@ -803,6 +897,7 @@ export function createCubeSceneController(
     renderer.dispose()
     for (const geometry of ownedGeometries) geometry.dispose()
     for (const material of ownedMaterials) material.dispose()
+    disposeXrayPlasticMaterial()
     for (const texture of ownedTextures) texture.dispose()
     colorBlindTextures.clear()
     scene.clear()
@@ -818,6 +913,7 @@ export function createCubeSceneController(
     setReducedMotion,
     setFaceLabels,
     setColorBlindMode,
+    setXrayTargets,
     setRotateLocked,
     isRotateLocked,
     zoomIn,

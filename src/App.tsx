@@ -41,6 +41,7 @@ import {
 } from './api'
 import { SPEEDS, type Speed } from './cube3d/constants'
 import type { CubeSceneController } from './cube3d/CubeSceneController'
+import { getLessonFocusPositions } from './cube3d/lessonFocus'
 import AlgorithmDemoMedia from './components/AlgorithmDemoMedia'
 import AlgorithmScrambleBar from './components/AlgorithmScrambleBar'
 import ButtonCustomizationModal from './components/ButtonCustomizationModal'
@@ -68,6 +69,56 @@ import { playChime, playPbFanfare } from './sound'
 import { detectNewPb, effectiveSolveMs, type PbCelebrationState } from './utils/pb'
 
 type Route = 'home' | 'learn' | 'timer' | 'history' | 'freeplay'
+type HintLevel = 0 | 1 | 2 | 3
+
+const FACE_VIETNAMESE_META: Readonly<Record<string, { label: string; viewFrom: string }>> = {
+  U: { label: 'Mặt Trên', viewFrom: 'khi nhìn từ trên xuống' },
+  D: { label: 'Mặt Dưới', viewFrom: 'khi nhìn từ dưới lên' },
+  R: { label: 'Mặt Phải', viewFrom: 'khi nhìn từ bên phải' },
+  L: { label: 'Mặt Trái', viewFrom: 'khi nhìn từ bên trái' },
+  F: { label: 'Mặt Trước', viewFrom: 'khi nhìn từ phía trước' },
+  B: { label: 'Mặt Sau', viewFrom: 'khi nhìn từ phía sau' },
+  u: { label: 'Hai lớp Trên', viewFrom: 'khi nhìn từ trên xuống' },
+  d: { label: 'Hai lớp Dưới', viewFrom: 'khi nhìn từ dưới lên' },
+  r: { label: 'Hai lớp Phải', viewFrom: 'khi nhìn từ bên phải' },
+  l: { label: 'Hai lớp Trái', viewFrom: 'khi nhìn từ bên trái' },
+  f: { label: 'Hai lớp Trước', viewFrom: 'khi nhìn từ phía trước' },
+  b: { label: 'Hai lớp Sau', viewFrom: 'khi nhìn từ phía sau' },
+  M: { label: 'Lát giữa M', viewFrom: 'theo hướng mặt Trái (L)' },
+  E: { label: 'Lát giữa E', viewFrom: 'theo hướng mặt Dưới (D)' },
+  S: { label: 'Lát giữa S', viewFrom: 'theo hướng mặt Trước (F)' },
+  x: { label: 'Cả khối (trục X)', viewFrom: 'theo hướng mặt Phải (R)' },
+  y: { label: 'Cả khối (trục Y)', viewFrom: 'theo hướng mặt Trên (U)' },
+  z: { label: 'Cả khối (trục Z)', viewFrom: 'theo hướng mặt Trước (F)' },
+}
+
+function isSingleMoveToken(token: string | null | undefined): token is string {
+  if (!token || /\s/.test(token)) return false
+  try {
+    return parseMoves(token).length === 1
+  } catch {
+    return false
+  }
+}
+
+function describeMoveVietnamese(token: string): string {
+  try {
+    const parsed = parseMoves(token)
+    if (parsed.length !== 1) return token
+    const move = parsed[0]
+    const meta = FACE_VIETNAMESE_META[move.base]
+    const dir =
+      move.amount === 2
+        ? 'xoay nửa vòng (180°)'
+        : move.amount === -1
+          ? 'xoay ngược chiều kim đồng hồ'
+          : 'xoay theo chiều kim đồng hồ'
+    if (!meta) return `${token}: ${dir}`
+    return `${meta.label} (${move.token}): ${dir} ${meta.viewFrom}`
+  } catch {
+    return token
+  }
+}
 
 interface PendingResult {
   /** Idempotency key sinh một lần cho mỗi lượt, giữ nguyên khi retry/double-click. */
@@ -152,6 +203,14 @@ export default function App() {
   const [timerScramble, setTimerScramble] = useState('')
   /** Khối đã lệch khỏi demo bài học (xoay tự do/ngẫu nhiên ở màn Học). */
   const [freeCube, setFreeCube] = useState(false)
+  /** Nước sai gần nhất ở màn Học (chỉ giữ 1 nước để cho phép quay lại hoặc làm giúp). */
+  const [wrongMoveToken, setWrongMoveToken] = useState<string | null>(null)
+  /** Mức gợi ý 3 bậc trên màn Học (0 = ẩn, 1 = mục tiêu, 2 = mặt/chiều + X-ray, 3 = nút làm giúp). */
+  const [hintLevel, setHintLevel] = useState<HintLevel>(0)
+  /** Chế độ X-ray thủ công trên màn Học (mặc định TẮT). */
+  const [xrayEnabled, setXrayEnabled] = useState(false)
+  /** Hiện banner khen khi vừa hoàn thành công thức trên màn Học. */
+  const [learnCompleted, setLearnCompleted] = useState(false)
   /** Đồng hồ đang chạy một lượt giải thật ở màn Bấm giờ. */
   const [timerRunning, setTimerRunning] = useState(false)
   /** Khối đã bị xáo trộn ở lượt này — để hiện băng "Đã giải xong!" khi bé giải lại được. */
@@ -321,6 +380,9 @@ export default function App() {
     setHalfTurnPending(null)
     setSelectedAlgorithmId(null)
     setFreeCube(false)
+    setWrongMoveToken(null)
+    setHintLevel(0)
+    setLearnCompleted(false)
     setWasScrambled(false)
   }, [])
 
@@ -510,6 +572,9 @@ export default function App() {
     if (route === 'timer' && timerRunning) return
     applyRandomScramble()
     setHalfTurnPending(null)
+    setWrongMoveToken(null)
+    setHintLevel(0)
+    setLearnCompleted(false)
     setFreeCube(route === 'learn')
     if (route === 'learn') setMoveIndex(0)
   }, [applyRandomScramble, pendingResult, route, timerRunning])
@@ -544,6 +609,9 @@ export default function App() {
     setTimerScramble('')
     setMoveIndex(0)
     setHalfTurnPending(null)
+    setWrongMoveToken(null)
+    setHintLevel(0)
+    setLearnCompleted(false)
     setFreeCube(false)
     setWasScrambled(false)
   }, [pendingResult, prepareTimerScramble, route, timerRunning])
@@ -555,6 +623,7 @@ export default function App() {
         Boolean(options?.immediate) ||
         busyRef.current ||
         freeCube ||
+        wrongMoveToken !== null ||
         halfTurnPending !== null ||
         clamped === moveIndex
 
@@ -575,6 +644,9 @@ export default function App() {
         setStateString(nextState)
         setMoveIndex(clamped)
         setHalfTurnPending(null)
+        setWrongMoveToken(null)
+        setHintLevel(0)
+        setLearnCompleted(false)
         setFreeCube(false)
         // Tua công thức không dùng scramble của màn Bấm giờ.
         setTimerScramble('')
@@ -583,6 +655,9 @@ export default function App() {
 
       setIsPlaying(false)
       setHalfTurnPending(null)
+      setWrongMoveToken(null)
+      setHintLevel(0)
+      if (clamped < learnMoves.length) setLearnCompleted(false)
       setFreeCube(false)
       setTimerScramble('')
 
@@ -602,31 +677,155 @@ export default function App() {
         })
       }
     },
-    [activeAlgorithm?.setupMoves, currentDemo.setupMoves, freeCube, halfTurnPending, learnMoves, moveIndex, runMoves],
+    [activeAlgorithm?.setupMoves, currentDemo.setupMoves, freeCube, halfTurnPending, learnMoves, moveIndex, runMoves, wrongMoveToken],
   )
+
+  const notifyLearnCompleted = useCallback(
+    (nextIndex: number) => {
+      if (learnMoves.length > 0 && nextIndex >= learnMoves.length) {
+        setLearnCompleted(true)
+        if (soundEnabled) playChime()
+      }
+    },
+    [learnMoves.length, soundEnabled],
+  )
+
+  const handleUndoWrongMove = useCallback(() => {
+    if (busyRef.current || !wrongMoveToken) return
+    const parsed = parseMoves(wrongMoveToken)
+    if (parsed.length !== 1) return
+    const undoToken = invertMove(parsed[0]).token
+    setWrongMoveToken(null)
+    void runMoves([undoToken])
+  }, [runMoves, wrongMoveToken])
+
+  const handleFixCurrentStep = useCallback(() => {
+    if (busyRef.current || freeCube || moveIndex >= learnMoves.length) return
+    const expected = learnMoves[moveIndex]?.token
+    if (!expected) return
+
+    const tokens: string[] = []
+    if (wrongMoveToken) {
+      const parsedWrong = parseMoves(wrongMoveToken)
+      if (parsedWrong.length === 1) {
+        tokens.push(invertMove(parsedWrong[0]).token)
+      }
+      setWrongMoveToken(null)
+    }
+
+    if (expected.endsWith('2') && halfTurnPending !== null) {
+      tokens.push(halfTurnPending)
+    } else {
+      tokens.push(expected)
+    }
+    setHalfTurnPending(null)
+    setHintLevel(0)
+
+    const targetIndex = Math.min(learnMoves.length, moveIndex + 1)
+    void runMoves(tokens).then((ok) => {
+      if (!ok) return
+      setMoveIndex(targetIndex)
+      notifyLearnCompleted(targetIndex)
+    })
+  }, [
+    freeCube,
+    halfTurnPending,
+    learnMoves,
+    moveIndex,
+    notifyLearnCompleted,
+    runMoves,
+    wrongMoveToken,
+  ])
+
+  const handleFinishRemainingMoves = useCallback(() => {
+    if (busyRef.current || freeCube || moveIndex >= learnMoves.length) return
+    const tokens: string[] = []
+    let hasUndoPrefix = false
+    if (wrongMoveToken) {
+      const parsedWrong = parseMoves(wrongMoveToken)
+      if (parsedWrong.length === 1) {
+        tokens.push(invertMove(parsedWrong[0]).token)
+        hasUndoPrefix = true
+      }
+      setWrongMoveToken(null)
+    }
+
+    const firstExpected = learnMoves[moveIndex]?.token
+    if (firstExpected?.endsWith('2') && halfTurnPending !== null) {
+      tokens.push(halfTurnPending)
+      for (let i = moveIndex + 1; i < learnMoves.length; i += 1) {
+        tokens.push(learnMoves[i].token)
+      }
+    } else {
+      for (let i = moveIndex; i < learnMoves.length; i += 1) {
+        tokens.push(learnMoves[i].token)
+      }
+    }
+
+    setHalfTurnPending(null)
+    setHintLevel(0)
+    setIsPlaying(false)
+
+    const startIndex = moveIndex
+    void runMoves(tokens, (completed) => {
+      const lessonStepsDone = hasUndoPrefix ? Math.max(0, completed - 1) : completed
+      if (lessonStepsDone > 0) {
+        setMoveIndex(Math.min(learnMoves.length, startIndex + lessonStepsDone))
+      }
+    }).then((ok) => {
+      if (!ok) return
+      setMoveIndex(learnMoves.length)
+      notifyLearnCompleted(learnMoves.length)
+    })
+  }, [
+    freeCube,
+    halfTurnPending,
+    learnMoves,
+    moveIndex,
+    notifyLearnCompleted,
+    runMoves,
+    wrongMoveToken,
+  ])
 
   const advanceMove = useCallback(() => {
     if (moveIndex >= learnMoves.length) {
       setIsPlaying(false)
       return
     }
+    if (wrongMoveToken !== null) {
+      handleFixCurrentStep()
+      return
+    }
+    setHintLevel(0)
     const token = learnMoves[moveIndex].token
     // Bé đã xoay nửa vòng đầu (vd R) rồi mới bấm Tiến/Phát/chip R2:
     // chỉ chạy nốt nửa còn lại, không chạy lại cả R2 thành 270°.
     if (token.endsWith('2') && halfTurnPending !== null) {
       const pendingToken = halfTurnPending
       setHalfTurnPending(null)
+      const targetIndex = Math.min(learnMoves.length, moveIndex + 1)
       void runMoves([pendingToken]).then((ok) => {
         if (!ok) return
-        setMoveIndex((current) => Math.min(learnMoves.length, current + 1))
+        setMoveIndex(targetIndex)
+        notifyLearnCompleted(targetIndex)
       })
       return
     }
+    const targetIndex = Math.min(learnMoves.length, moveIndex + 1)
     void runMoves([token]).then((ok) => {
       if (!ok) return
-      setMoveIndex((current) => Math.min(learnMoves.length, current + 1))
+      setMoveIndex(targetIndex)
+      notifyLearnCompleted(targetIndex)
     })
-  }, [halfTurnPending, learnMoves, moveIndex, runMoves])
+  }, [
+    halfTurnPending,
+    handleFixCurrentStep,
+    learnMoves,
+    moveIndex,
+    notifyLearnCompleted,
+    runMoves,
+    wrongMoveToken,
+  ])
 
   // Play/Pause: tự tiến từng bước cho tới hết công thức.
   useEffect(() => {
@@ -641,8 +840,8 @@ export default function App() {
 
   /**
    * Xoay một mặt từ FacePad/bàn phím. Ở màn Học đang theo bài: đúng bước tiếp
-   * theo thì tiến bước, khác bước thì chuyển khối tự do; màn Bấm giờ chỉ khóa
-   * khi còn lượt chưa lưu, nhưng cho phép xoay mặt khi đang chạy.
+   * theo thì tiến bước; lệch 1 nước (với bước đơn) thì giữ nước sai và cho phép
+   * quay lại hoặc làm giúp; bấm lệch tiếp nữa thì chuyển khối tự do.
    */
   const handleFaceMove = useCallback(
     (token: string) => {
@@ -650,10 +849,20 @@ export default function App() {
       if (route === 'timer' && pendingResult) return
       if (route === 'learn' && !freeCube) {
         setIsPlaying(false)
+        if (wrongMoveToken !== null) {
+          setWrongMoveToken(null)
+          setHalfTurnPending(null)
+          setHintLevel(0)
+          setLearnCompleted(false)
+          setFreeCube(true)
+          void runMoves([token])
+          return
+        }
         const expected = learnMoves[moveIndex]?.token
         if (expected && expected.endsWith('2')) {
           const base = expected.slice(0, -1)
           if (token === base || token === `${base}'`) {
+            setHintLevel(0)
             if (halfTurnPending === null) {
               setHalfTurnPending(token)
               void runMoves([token])
@@ -661,8 +870,11 @@ export default function App() {
             }
             if (halfTurnPending === token) {
               setHalfTurnPending(null)
+              const targetIndex = Math.min(learnMoves.length, moveIndex + 1)
               void runMoves([token]).then((ok) => {
-                if (ok) setMoveIndex((current) => Math.min(learnMoves.length, current + 1))
+                if (!ok) return
+                setMoveIndex(targetIndex)
+                notifyLearnCompleted(targetIndex)
               })
               return
             }
@@ -674,17 +886,38 @@ export default function App() {
         }
         if (token === expected) {
           setHalfTurnPending(null)
+          setHintLevel(0)
           advanceMove()
           return
         }
+        if (isSingleMoveToken(expected)) {
+          setWrongMoveToken(token)
+          setHintLevel(0)
+          setLearnCompleted(false)
+          void runMoves([token])
+          return
+        }
         setHalfTurnPending(null)
+        setHintLevel(0)
+        setLearnCompleted(false)
         setFreeCube(true)
         void runMoves([token])
         return
       }
       void runMoves([token])
     },
-    [advanceMove, freeCube, halfTurnPending, learnMoves, moveIndex, pendingResult, route, runMoves],
+    [
+      advanceMove,
+      freeCube,
+      halfTurnPending,
+      learnMoves,
+      moveIndex,
+      notifyLearnCompleted,
+      pendingResult,
+      route,
+      runMoves,
+      wrongMoveToken,
+    ],
   )
 
   const queueEnabled =
@@ -852,6 +1085,9 @@ export default function App() {
       setTimerRunning(false)
       setPbCelebration(null)
       setLeaveConfirmRoute(null)
+      setWrongMoveToken(null)
+      setHintLevel(0)
+      setLearnCompleted(false)
       if (next === 'home') {
         jobRef.current += 1
         busyRef.current = false
@@ -1056,9 +1292,9 @@ export default function App() {
       setIsPlaying(true)
       return
     }
-    if (busyRef.current) seekLearnMove(moveIndex, { immediate: true })
+    if (busyRef.current || wrongMoveToken !== null) seekLearnMove(moveIndex, { immediate: true })
     setIsPlaying(true)
-  }, [isPlaying, learnMoves.length, moveIndex, seekLearnMove])
+  }, [isPlaying, learnMoves.length, moveIndex, seekLearnMove, wrongMoveToken])
 
   const selectLesson = useCallback(
     (lessonId: string) => {
@@ -1118,11 +1354,34 @@ export default function App() {
       setSelectedAlgorithmId(algorithmId)
       setMoveIndex(0)
       setHalfTurnPending(null)
+      setWrongMoveToken(null)
+      setHintLevel(0)
+      setLearnCompleted(false)
       setFreeCube(false)
       setWasScrambled(false)
     },
     [currentLesson.algorithmIds],
   )
+
+  const effectiveXrayEnabled =
+    route === 'learn' && (xrayEnabled || (!freeCube && hintLevel >= 2))
+
+  const xrayTargets = useMemo(() => {
+    if (!effectiveXrayEnabled) return null
+    return getLessonFocusPositions(
+      stateString,
+      activeAlgorithm?.category ?? null,
+      currentLesson.id,
+    )
+  }, [activeAlgorithm?.category, currentLesson.id, effectiveXrayEnabled, stateString])
+
+  const handleToggleXray = useCallback(() => {
+    setXrayEnabled((prev) => !prev)
+  }, [])
+
+  const handleCycleHint = useCallback(() => {
+    setHintLevel((prev) => (prev >= 3 ? 0 : ((prev + 1) as HintLevel)))
+  }, [])
 
   const viewport = (
     <CubeViewport
@@ -1131,6 +1390,7 @@ export default function App() {
       reducedMotion={reducedMotion}
       showFaceLabels={effectiveFaceLabels}
       colorBlindMode={colorBlindMode}
+      xrayTargets={xrayTargets}
       rotateLocked={rotateLocked}
       controllerRef={controllerRef}
       label={
@@ -1154,6 +1414,20 @@ export default function App() {
     }
     return token
   }, [freeCube, halfTurnPending, learnMoves, moveIndex])
+
+  const hintMoveInstruction = useMemo(() => {
+    if (learnMoves.length === 0) {
+      return 'Bước này là phần quan sát lý thuyết — bạn có thể thử xoay tự do hoặc chuyển sang phần có công thức.'
+    }
+    if (freeCube) {
+      return 'Khối đã khác bài học — bấm Làm lại từ đầu để quay lại đúng công thức.'
+    }
+    if (moveIndex >= learnMoves.length) {
+      return 'Bạn đã hoàn thành hết các nước của bước này!'
+    }
+    const token = activeLearnExpectedToken ?? learnMoves[moveIndex]?.token
+    return token ? describeMoveVietnamese(token) : ''
+  }, [activeLearnExpectedToken, freeCube, learnMoves, moveIndex])
 
   const themePicker = (
     <div
@@ -1473,6 +1747,10 @@ export default function App() {
                       showFaceLabels={effectiveFaceLabels}
                       onToggleFaceLabels={handleFaceLabelsToggle}
                       colorBlindMode={colorBlindMode}
+                      xrayEnabled={route === 'learn' && xrayEnabled}
+                      onToggleXray={route === 'learn' ? handleToggleXray : undefined}
+                      hintLevel={hintLevel}
+                      onCycleHint={route === 'learn' ? handleCycleHint : undefined}
                       header={
                         learnUiPrefs.notationPlacement === 'inside' ? (
                           <StepNotationBar
@@ -1491,6 +1769,97 @@ export default function App() {
                   </div>
                 }
               >
+                {!freeCube && wrongMoveToken && activeLearnExpectedToken && (
+                  <div className="learn-wrong-move-banner sync-badge warn" role="status">
+                    <p className="learn-wrong-move-text">
+                      Bạn vừa xoay <strong>{wrongMoveToken}</strong>, bước này cần{' '}
+                      <strong>{activeLearnExpectedToken}</strong> (Khối đã khác bài học)
+                    </p>
+                    <div className="learn-wrong-move-actions">
+                      <button
+                        type="button"
+                        className="button learn-wrong-move-btn"
+                        disabled={busy}
+                        onClick={handleUndoWrongMove}
+                      >
+                        ↶ Quay lại 1 nước
+                      </button>
+                      <button
+                        type="button"
+                        className="button primary learn-wrong-move-btn"
+                        disabled={busy}
+                        onClick={handleFixCurrentStep}
+                      >
+                        ✨ Làm giúp bước này
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {learnCompleted && !freeCube && !wrongMoveToken && (
+                  <p className="learn-complete-banner sync-badge ok" role="status">
+                    🌟 Giỏi lắm! Bạn đã xoay đúng công thức!
+                  </p>
+                )}
+
+                {hintLevel > 0 && (
+                  <section className="learn-hint-card" aria-label={`Gợi ý bậc ${hintLevel} trên 3`}>
+                    <div className="learn-hint-header">
+                      <strong>💡 Gợi ý (Bậc {hintLevel}/3)</strong>
+                      <button
+                        type="button"
+                        className="button learn-hint-close"
+                        onClick={() => setHintLevel(0)}
+                        aria-label="Đóng gợi ý"
+                      >
+                        Đóng
+                      </button>
+                    </div>
+                    <ol className="learn-hint-levels">
+                      <li>
+                        <span className="learn-hint-tag">Bậc 1:</span>{' '}
+                        {currentStepHint ??
+                          currentStep.tip ??
+                          'Quan sát các viên mục tiêu đang sáng trên khối Rubik.'}
+                      </li>
+                      {hintLevel >= 2 && (
+                        <li>
+                          <span className="learn-hint-tag">Bậc 2:</span> {hintMoveInstruction}
+                          {!freeCube && (
+                            <span className="muted learn-hint-xray-note">
+                              {' '}
+                              (Đã tạm bật X-ray làm nổi bật nhóm viên đích)
+                            </span>
+                          )}
+                        </li>
+                      )}
+                      {hintLevel >= 3 && (
+                        <li className="learn-hint-actions-item">
+                          <span className="learn-hint-tag">Bậc 3:</span>
+                          <div className="learn-hint-actions">
+                            <button
+                              type="button"
+                              className="button learn-hint-action-btn"
+                              disabled={busy || freeCube || moveIndex >= learnMoves.length}
+                              onClick={handleFixCurrentStep}
+                            >
+                              ✨ Làm giúp bước này
+                            </button>
+                            <button
+                              type="button"
+                              className="button primary learn-hint-action-btn"
+                              disabled={busy || freeCube || moveIndex >= learnMoves.length}
+                              onClick={handleFinishRemainingMoves}
+                            >
+                              ⏩ Làm nốt
+                            </button>
+                          </div>
+                        </li>
+                      )}
+                    </ol>
+                  </section>
+                )}
+
                 {learnUiPrefs.visibleButtons.glossary && (
                   <div className="learn-utility-row">
                     <GlossaryPopover />
