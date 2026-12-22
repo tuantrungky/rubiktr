@@ -1,6 +1,6 @@
 # Viên tâm tô được + sơ đồ màu tùy chỉnh (2026-12-22)
 
-Phạm vi: `feat/paint-centers-2026-12-22` (3 commit: `654d96d`, `500eb71`, `7adc806`).
+Phạm vi: `feat/paint-centers-2026-12-22` (code `654d96d`, `500eb71`, `7adc806`; docs `7adc806` + follow-ups).
 Quyết định chi tiết: DECISIONS.md mục 2026-12-22. Tài liệu này là ma trận hành
 vi + bản đồ test + QA thủ công đã chạy ngày 2026-12-22.
 
