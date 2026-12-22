@@ -60,10 +60,12 @@ import GlossaryPopover from './components/GlossaryPopover'
 import { LearnSidePanels } from './components/LearnSidePanels'
 import LessonQuiz from './components/LessonQuiz'
 import { StepNotationBar } from './components/StepNotationBar'
+import PbCelebration from './components/PbCelebration'
 import TimerDisplay from './components/TimerDisplay'
 import FreeSolvePage, { type FreeSolveView } from './pages/FreeSolvePage'
 import HistoryPage from './pages/HistoryPage'
-import { playChime } from './sound'
+import { playChime, playPbFanfare } from './sound'
+import { detectNewPb, effectiveSolveMs, type PbCelebrationState } from './utils/pb'
 
 type Route = 'home' | 'learn' | 'timer' | 'history' | 'freeplay'
 
@@ -176,6 +178,7 @@ export default function App() {
 
   const [stats, setStats] = useState<Stats | null>(null)
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null)
+  const [pbCelebration, setPbCelebration] = useState<PbCelebrationState | null>(null)
   const [savingSolve, setSavingSolve] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
@@ -721,6 +724,7 @@ export default function App() {
       if (!current) return false
       if (savingIdRef.current !== null) return false
 
+      const prevBestMs = stats?.bestMs ?? null
       savingIdRef.current = current.clientId
       setSavingSolve(true)
       setSaveMessage(null)
@@ -733,6 +737,17 @@ export default function App() {
           clientId: current.clientId,
         })
         if (!result.ok) throw new Error('Không lưu được lượt giải.')
+        if (detectNewPb(prevBestMs, current.timeMs, status) && prevBestMs !== null) {
+          const effectiveMs = effectiveSolveMs(current.timeMs, status)
+          if (effectiveMs !== null) {
+            setPbCelebration({
+              id: current.clientId,
+              ms: effectiveMs,
+              deltaMs: prevBestMs - effectiveMs,
+            })
+            if (soundEnabled) playPbFanfare()
+          }
+        }
         // Chỉ xóa đúng lượt vừa lưu; nếu bé đã kịp tạo lượt mới thì giữ nguyên.
         setPendingResult((prev) => (prev?.clientId === current.clientId ? null : prev))
         setSaveMessage(
@@ -753,7 +768,7 @@ export default function App() {
         setSavingSolve(false)
       }
     },
-    [pendingResult, prepareTimerScramble, refreshStats, route],
+    [pendingResult, prepareTimerScramble, refreshStats, route, soundEnabled, stats?.bestMs],
   )
 
   const discardPendingResult = useCallback(() => {
@@ -830,6 +845,7 @@ export default function App() {
     (next: Route) => {
       setIsPlaying(false)
       setTimerRunning(false)
+      setPbCelebration(null)
       setLeaveConfirmRoute(null)
       if (next === 'home') {
         jobRef.current += 1
@@ -924,6 +940,7 @@ export default function App() {
   /** Chặn lượt mới khi lượt trước chưa lưu; giữ nguyên scramble bé đang nhìn. */
   const handleTimerStart = useCallback(() => {
     if (pendingResult) return
+    setPbCelebration(null)
     if (timerScramble.trim().split(/\s+/).filter(Boolean).length !== 20) {
       prepareTimerScramble()
     }
@@ -1705,6 +1722,16 @@ export default function App() {
                   onStop={handleTimerStop}
                   disabled={busy || pendingResult !== null}
                 />
+
+                {pbCelebration && (
+                  <PbCelebration
+                    key={pbCelebration.id}
+                    ms={pbCelebration.ms}
+                    deltaMs={pbCelebration.deltaMs}
+                    reducedMotion={reducedMotion}
+                    onDismiss={() => setPbCelebration(null)}
+                  />
+                )}
 
                 {pendingResult && (
                   <div className="result-card" role="status">
