@@ -1,6 +1,6 @@
 # Viên tâm tô được + sơ đồ màu tùy chỉnh (2026-12-22)
 
-Phạm vi: `feat/paint-centers-2026-12-22` (2 commit: `654d96d`, `500eb71`).
+Phạm vi: `feat/paint-centers-2026-12-22` (3 commit: `654d96d`, `500eb71`, `7adc806`).
 Quyết định chi tiết: DECISIONS.md mục 2026-12-22. Tài liệu này là ma trận hành
 vi + bản đồ test + QA thủ công đã chạy ngày 2026-12-22.
 
@@ -60,7 +60,7 @@ E2E (`tests/e2e/`):
 
 ## QA thủ công (đã chạy 2026-12-22 — saq)
 
-Script Playwright độc lập 35 check trên dev server (`:5173`, chromium headless):
+Script Playwright độc lập 53 check trên preview build (`:4173`, chromium headless):
 
 1. Nhãn reset: “Về Solved” đúng ở chế độ xoay + tô; không còn “Về solved”/“Đặt lại” cho action này; timer giữ “Đặt lại”; trang chủ hiện “Về Solved”.
 2. Tẩy tâm U được (ô `[4]` trống); tô U tâm xanh lá khi tâm F xanh lá → bị từ chối với message tiếng Việt; tẩy F tâm rồi tô lại U xanh lá → thành công; undo/redo khớp.
