@@ -88,7 +88,7 @@ const THEME_OPTIONS = [
 const THEME_META_COLORS: Record<Theme, string> = {
   light: '#ffffff',
   dark: '#111827',
-  neon: '#070A16',
+  neon: '#0B1226',
 }
 
 /** Gắn data-theme trên <html> và cập nhật meta theme-color. */
