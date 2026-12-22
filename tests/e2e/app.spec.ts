@@ -449,7 +449,7 @@ test('timer running: face pad F turns cube while Ngẫu nhiên and Đặt lại 
 
   await expect(timer).toHaveClass(/timer-running/)
   await expect(page.getByRole('button', { name: /Ngẫu nhiên/ })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Về Solved', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Đặt lại', exact: true })).toBeDisabled()
 
   await timer.focus()
   await page.keyboard.down('Space')
