@@ -1,6 +1,6 @@
 # STATUS — rubik-trainer
 
-_2026-12-22. Branch: `main`, HEAD `ba264b0` + P0 (commit docs/P0 ngay sau), remote `git@github.com:tuantrungky/rubiktr.git`. Site live: https://tuantrungky.github.io/rubiktr/ (`gh-pages` `8c7cfb9`)._
+_2026-12-22. Branch: `main`, HEAD `c036a56` (P0), remote `git@github.com:tuantrungky/rubiktr.git`. Site live: https://tuantrungky.github.io/rubiktr/ (`gh-pages` `8c7cfb9`)._
 
 ## P0 hoàn thành (2026-12-22) — nền tảng & hạ tầng
 
