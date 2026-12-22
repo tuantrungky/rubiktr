@@ -42,19 +42,49 @@ async function mustBox(locator: Locator): Promise<Box> {
   return box!
 }
 
-test.beforeEach(async ({ request }) => {
-  await request.put('/api/state', {
-    data: { key: 'learn_ui_prefs', value: DEFAULT_LEARN_UI_PREFS },
-  })
-  await request.put('/api/state', {
-    data: { key: 'last_lesson_id', value: 'basic-1-notation' },
-  })
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(
+    ({ key, prefs, lessonId }) => {
+      if (window.name === '__rubik_learn_seeded__') return
+      window.name = '__rubik_learn_seeded__'
+      const current = JSON.parse(window.localStorage.getItem(key) || '{}') as Record<string, unknown>
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          ...current,
+          learn_ui_prefs: prefs,
+          last_lesson_id: lessonId,
+        }),
+      )
+    },
+    {
+      key: 'rubik-trainer-state',
+      prefs: DEFAULT_LEARN_UI_PREFS,
+      lessonId: 'basic-1-notation',
+    },
+  )
 })
 
-test.afterEach(async ({ request }) => {
-  await request.put('/api/state', {
-    data: { key: 'learn_ui_prefs', value: DEFAULT_LEARN_UI_PREFS },
-  })
+test.afterEach(async ({ page }) => {
+  if (!page.url().startsWith('http')) return
+  await page.evaluate(
+    ({ key, prefs, lessonId }) => {
+      const current = JSON.parse(window.localStorage.getItem(key) || '{}') as Record<string, unknown>
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          ...current,
+          learn_ui_prefs: prefs,
+          last_lesson_id: lessonId,
+        }),
+      )
+    },
+    {
+      key: 'rubik-trainer-state',
+      prefs: DEFAULT_LEARN_UI_PREFS,
+      lessonId: 'basic-1-notation',
+    },
+  )
 })
 
 test('Learn desktop 1280x900: side rails, inside notation bar, 0px canvas overlap, collapse persists, Axe 0 violations', async ({
@@ -131,7 +161,7 @@ test('Learn customization modal: inside/outside placement, anti-lockout, persist
   await expect(page.locator('.learn-rail-left .button-prev')).toHaveCount(0)
   await expect(page.locator('.learn-rail-right .button-next')).toBeVisible()
 
-  // Reload preserves prefs from SQLite /api/state
+  // Reload preserves prefs from localStorage
   await page.reload()
   await page.getByRole('button', { name: 'Học', exact: true }).click()
   await expect(page.locator('.learn-panels-row')).toHaveClass(/placement-outside/)
@@ -306,9 +336,12 @@ test('Learn mobile 375x812: collapsible panel, collapsible AlgoDemoMedia, visibl
 
 test('Freeplay mobile 360x800 & 375x812: ControlBar visible >=44px and solved cube does not overflow or expand', async ({
   page,
-  request,
 }) => {
-  await request.put('/api/state', { data: { key: 'free_solve_view', value: '3d' } })
+  await page.addInitScript(() => {
+    const key = 'rubik-trainer-state'
+    const current = JSON.parse(window.localStorage.getItem(key) || '{}') as Record<string, unknown>
+    window.localStorage.setItem(key, JSON.stringify({ ...current, free_solve_view: '3d' }))
+  })
   for (const [width, height] of [
     [360, 800],
     [375, 812],

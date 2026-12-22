@@ -36,13 +36,49 @@ function faceTile(page: Page, token: string) {
   return page.getByRole('button', { name: `Xoay mặt ${token} ${names[face]} ${dir}` })
 }
 
-test.beforeEach(async ({ request }) => {
-  await request.put('/api/state', {
-    data: { key: 'learn_ui_prefs', value: DEFAULT_LEARN_UI_PREFS },
-  })
-  await request.put('/api/state', {
-    data: { key: 'last_lesson_id', value: 'basic-1-notation' },
-  })
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(
+    ({ key, prefs, lessonId }) => {
+      if (window.name === '__rubik_learn_seeded__') return
+      window.name = '__rubik_learn_seeded__'
+      const current = JSON.parse(window.localStorage.getItem(key) || '{}') as Record<string, unknown>
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          ...current,
+          learn_ui_prefs: prefs,
+          last_lesson_id: lessonId,
+        }),
+      )
+    },
+    {
+      key: 'rubik-trainer-state',
+      prefs: DEFAULT_LEARN_UI_PREFS,
+      lessonId: 'basic-1-notation',
+    },
+  )
+})
+
+test.afterEach(async ({ page }) => {
+  if (!page.url().startsWith('http')) return
+  await page.evaluate(
+    ({ key, prefs, lessonId }) => {
+      const current = JSON.parse(window.localStorage.getItem(key) || '{}') as Record<string, unknown>
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          ...current,
+          learn_ui_prefs: prefs,
+          last_lesson_id: lessonId,
+        }),
+      )
+    },
+    {
+      key: 'rubik-trainer-state',
+      prefs: DEFAULT_LEARN_UI_PREFS,
+      lessonId: 'basic-1-notation',
+    },
+  )
 })
 
 test('Learn 1-tap wrong move recovery: undo restores state & moveIndex, fix advances, 2nd wrong move falls back to freeCube', async ({

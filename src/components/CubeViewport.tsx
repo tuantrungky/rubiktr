@@ -1,8 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import {
-  createCubeSceneController,
-  type CubeSceneController,
-} from '../cube3d/CubeSceneController'
+import type { CubeSceneController } from '../cube3d/CubeSceneController'
 import type { Speed } from '../cube3d/constants'
 import type { FaceMoveToken } from '../cube3d/dragTurn'
 
@@ -42,39 +39,71 @@ export default function CubeViewport({
   label = 'Khối Rubik 3D',
 }: CubeViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const initialState = useRef(stateString)
   const rotateLockedRef = useRef(rotateLocked)
   rotateLockedRef.current = rotateLocked
+  const latestPropsRef = useRef({
+    stateString,
+    speed,
+    reducedMotion,
+    showFaceLabels,
+    colorBlindMode,
+    xrayTargets,
+    rotateLocked,
+    dragTurnEnabled,
+    onDragMove,
+  })
+  latestPropsRef.current = {
+    stateString,
+    speed,
+    reducedMotion,
+    showFaceLabels,
+    colorBlindMode,
+    xrayTargets,
+    rotateLocked,
+    dragTurnEnabled,
+    onDragMove,
+  }
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
 
+    let cancelled = false
     let controller: CubeSceneController | null = null
-    try {
-      controller = createCubeSceneController({
-        container,
-        initialState: initialState.current,
-        speed,
-        reducedMotion,
-        showFaceLabels,
-        colorBlindMode,
-        xrayTargets,
-        rotateLocked,
-        dragTurnEnabled,
-        onDragMove,
+
+    void import('../cube3d/CubeSceneController')
+      .then(({ createCubeSceneController }) => {
+        if (cancelled) return
+        const props = latestPropsRef.current
+        controller = createCubeSceneController({
+          container,
+          initialState: props.stateString,
+          speed: props.speed,
+          reducedMotion: props.reducedMotion,
+          showFaceLabels: props.showFaceLabels,
+          colorBlindMode: props.colorBlindMode,
+          xrayTargets: props.xrayTargets,
+          rotateLocked: props.rotateLocked,
+          dragTurnEnabled: props.dragTurnEnabled,
+          onDragMove: props.onDragMove,
+        })
+        controllerRef.current = controller
+        if (controller.getStickerColors() !== latestPropsRef.current.stateString) {
+          controller.setCubeState(latestPropsRef.current.stateString)
+        }
       })
-      controllerRef.current = controller
-    } catch (cause) {
-      console.error('Không khởi tạo được WebGL cho khối Rubik:', cause)
-      setError(
-        'Thiết bị hoặc trình duyệt của bạn chưa vẽ được khối 3D. Bạn hãy thử chuyển sang Tô màu 2D, hoặc bật tăng tốc phần cứng trong cài đặt trình duyệt rồi tải lại trang.',
-      )
-      controllerRef.current = null
-    }
+      .catch((cause) => {
+        if (cancelled) return
+        console.error('Không khởi tạo được WebGL cho khối Rubik:', cause)
+        setError(
+          'Thiết bị hoặc trình duyệt của bạn chưa vẽ được khối 3D. Bạn hãy thử chuyển sang Tô màu 2D, hoặc bật tăng tốc phần cứng trong cài đặt trình duyệt rồi tải lại trang.',
+        )
+        controllerRef.current = null
+      })
 
     return () => {
+      cancelled = true
       controller?.dispose()
       if (controllerRef.current === controller) controllerRef.current = null
     }

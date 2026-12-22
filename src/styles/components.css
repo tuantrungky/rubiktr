@@ -4356,3 +4356,54 @@
   min-height: 44px;
   touch-action: manipulation;
 }
+
+/* Print stylesheet: ẩn thanh điều hướng, HUD 3D, bảng bút/tô màu và nút điều khiển; giữ lưới net 2D rõ nét. */
+@media print {
+  .app-nav,
+  .header-actions,
+  .header-settings-mobile-bar,
+  .header-settings-group,
+  .cube-stage-hud,
+  .face-pad,
+  .face-pad-strip,
+  .control-bar,
+  .free-solve-toolbar,
+  .free-solve-cta-row,
+  .free-solve-intro-panel,
+  .cube-net-palette,
+  .cube-net-hint,
+  .ios-pwa-hint {
+    display: none !important;
+  }
+
+  .app-page {
+    max-width: none;
+    padding: 0.5rem;
+  }
+
+  .free-solve-workspace {
+    display: block;
+  }
+
+  .viewport-card,
+  .cube-net-2d-wrap,
+  .cube-net-2d-grid,
+  .cube-net-mobile {
+    border-color: #d1d5db;
+    box-shadow: none;
+  }
+
+  .cube-net-2d-wrap {
+    display: block !important;
+  }
+
+  .cube-net-2d-grid {
+    display: grid !important;
+  }
+
+  .cube-net-sticker,
+  .cube-net-preview-cell {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

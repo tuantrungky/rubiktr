@@ -1,8 +1,6 @@
 import { defineConfig } from '@playwright/test'
 
 const PORT = Number(process.env.E2E_PORT ?? 8543)
-const E2E_DIR = process.env.E2E_DIR ?? '/tmp/rubik-trainer-e2e'
-const DB_PATH = `${E2E_DIR}/app.db`
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -12,10 +10,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [['list']],
-  globalTeardown: './tests/e2e/global-teardown.ts',
   use: {
-    baseURL: `https://127.0.0.1:${PORT}`,
-    ignoreHTTPSErrors: true,
+    baseURL: `http://127.0.0.1:${PORT}/`,
     trace: 'on-first-retry',
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
@@ -28,10 +24,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    // DB riêng trong /tmp: không làm bẩn server/data/app.db của app thật.
-    command: `rm -rf ${E2E_DIR} && PORT=${PORT} DB_PATH=${DB_PATH} npm start`,
-    url: `https://127.0.0.1:${PORT}/api/health`,
-    ignoreHTTPSErrors: true,
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort --host 127.0.0.1 --bypass-lock`,
+    url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: false,
     timeout: 60_000,
   },

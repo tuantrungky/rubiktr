@@ -186,7 +186,7 @@ export function computeStats(solves: readonly SolveRecord[]): StatsSummary {
   };
 }
 
-/** Đổi penalty của một lượt (dùng cho PATCH /api/attempts/:id). */
+/** Đổi penalty của một lượt khi lưu lịch sử. */
 export function withPenalty(solve: SolveRecord, penalty: Penalty): NormalizedSolve {
   return normalizeSolve({ ...solve, penalty });
 }

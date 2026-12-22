@@ -31,7 +31,7 @@ _2026-12-22. Branch: `main`, HEAD `c036a56` (P0), remote `git@github.com:tuantru
 ## Trạng thái hiện tại (2026-12-22)
 
 - **Kiến trúc: client-side thuần.** UI React 19 + Three.js; dữ liệu người dùng lưu trong `localStorage` qua `src/api.ts` (prefix `rubik-trainer-`). Không server runtime, không API, không Firebase/Vercel.
-- **Mốc chuyển đổi:** 2026-12-18 (`0f0953e` "client-side: replace server API with localStorage") + 2026-12-21 (`7893b9a` "green verify gate on localStorage branch"). `server/` chỉ còn là di sản cho test integration + static server E2E — UI không gọi gì trong đó.
+- **Mốc chuyển đổi:** 2026-12-18 (`0f0953e` "client-side: replace server API with localStorage") + 2026-12-21 (`7893b9a` "green verify gate on localStorage branch") + 2026-12-22 (P2a: đã xoá hoàn toàn `server/` và toàn bộ residue server). Runtime là static HTTPS deploy (GitHub Pages `/rubiktr/`).
 - **Tính năng đang có:** 16 bài học (7/5/4) với video thuật toán + quiz + glossary; timer WCA +2/DNF + Best/Ao5/Ao12/Mean; lịch sử sửa/xóa; Free Solve 3D/2D + paint mode + solver đa phương án 4 plans (lesson/easy/fast/Kociemba ≤21) trong Web Worker; 3 theme; keymap editor; PWA + deploy GitHub Pages base `/rubiktr/`.
 - **P1–P5 UX camera (2026-12-21, 5 commit 2573da0..0df712a):** HUD trong khối 3D (toàn màn hình CSS + fallback native, khóa góc, zoom, ↺ reset, `U` nhãn mặt) + double-tap reset; nhãn U/D/L/R/F/B ở mọi màn 3D; tô màu tự do với undo/redo 30 bước, khóa tâm mặc định, giữ bản tô dở, chẩn đoán trực tiếp, mobile tab `x/9`; scanner camera 6 mặt F→R→B→L→U→D (CIE Lab, ô `?`, retake, fallback tải ảnh, handoff Tô màu 2D, không lưu frame); gợi ý cài PWA trên iPhone. Chi tiết: [docs/PLAN-2026-12-21-ux-camera.md](docs/PLAN-2026-12-21-ux-camera.md).
 - **Repo:** đã là git repo (có remote GitHub). Các ghi chú cũ "project không phải git repo" trong lịch sử bên dưới không còn đúng.
@@ -64,17 +64,15 @@ Ghi chú: số test đã tăng so với các báo cáo cũ (70 unit / 12 E2E / 7
 
 Không thêm dependency, không đổi server, không sửa test; commit docs-only (kèm file plan).
 
-## Residue đã biết (chưa dọn — cần quyết định của Tuan)
+## Dọn residue server (P2a — 2026-12-22)
 
-Các mảnh của thời kỳ server vẫn còn trong repo, **không ảnh hưởng runtime app** (UI không gọi `/api/*`, không `fetch(` trong `src/`):
+Đã xoá hoàn toàn di sản server cũ; app chạy thuần client-side và deploy static HTTPS:
 
-- `server/db.ts`, `server/index.ts`, `server/routes.ts`, `server/static.ts` — server HTTPS 8443 + SQLite (test integration vẫn import; `playwright.config.ts` webServer dùng `npm start` làm static server + `/api/health`).
-- `tests/integration/api.test.ts`, `migration.test.ts` — test cho server cũ.
-- `vite.config.ts` còn proxy `/api → https://127.0.0.1:8443` (vô hại vì không code nào gọi `/api`).
-- `package.json` còn scripts `start`, `cert`, `typecheck:server`.
-- `tests/e2e/learn-redesign.spec.ts` còn vài lời gọi thẳng `request.put('/api/state')` (đi qua webServer cũ, test vẫn xanh).
-
-Đây là code/config nên KHÔNG đụng trong đợt sync docs này; chỉ ghi nhận để quyết định dọn dẹp sau.
+- Đã xoá `server/` (`index.ts`, `routes.ts`, `db.ts`, `static.ts`, `certs/`), `tsconfig.server.json`, `scripts/gen-cert.sh`.
+- Đã bỏ proxy `/api` trong `vite.config.ts` và các scripts `start`, `cert`, `typecheck:server` trong `package.json`.
+- `playwright.config.ts` chuyển sang `npm run build && npm run preview` HTTP (không HTTPS tự ký, không `/api/health`).
+- `tests/integration/api.test.ts` và `tests/integration/migration.test.ts` đã chuyển sang kiểm tra `localStorage`/legacy client-side (giữ nguyên 13 case).
+- `tests/e2e/learn-redesign.spec.ts` và `tests/e2e/learn-interactive.spec.ts` chuyển seed state sang `page.addInitScript` (`localStorage['rubik-trainer-state']`).
 
 ---
 

@@ -29,9 +29,9 @@ async function networkFirstNavigation(request) {
     return response
   } catch {
     const cache = await caches.open(CACHE_NAME)
-    const cachedIndex = await cache.match(indexUrl)
+    const cachedIndex = await cache.match(indexUrl, { ignoreVary: true })
     if (cachedIndex) return cachedIndex
-    const cachedRoot = await cache.match(scopeRootUrl)
+    const cachedRoot = await cache.match(scopeRootUrl, { ignoreVary: true })
     if (cachedRoot) return cachedRoot
     return new Response('Bạn đang ngoại tuyến và trang chưa được lưu sẵn.', {
       status: 503,
@@ -42,7 +42,7 @@ async function networkFirstNavigation(request) {
 
 async function cacheFirstPrecached(request) {
   const cache = await caches.open(CACHE_NAME)
-  const cached = await cache.match(request)
+  const cached = await cache.match(request, { ignoreVary: true })
   if (cached) return cached
 
   const response = await fetch(request)

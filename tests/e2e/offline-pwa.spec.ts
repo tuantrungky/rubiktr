@@ -1,29 +1,4 @@
-import { X509Certificate, createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
-
-function getDevCertSpkiFlag(): string[] {
-  const certPath = resolve(process.cwd(), 'server/certs/dev.crt')
-  if (!existsSync(certPath)) return []
-  const cert = new X509Certificate(readFileSync(certPath))
-  const spki = cert.publicKey.export({ type: 'spki', format: 'der' })
-  const hash = createHash('sha256').update(spki).digest('base64')
-  return [`--ignore-certificate-errors-spki-list=${hash}`]
-}
-
-test.use({
-  launchOptions: {
-    executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
-    args: [
-      '--no-sandbox',
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
-      ...getDevCertSpkiFlag(),
-    ],
-  },
-})
 
 test('PWA offline: precaches app shell + solver worker without mp4 and works offline across all 5 tabs', async ({
   context,

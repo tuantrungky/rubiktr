@@ -21,7 +21,7 @@ _Cập nhật: 2026-12-21 (thời kỳ client-side). Ảnh hưởng: toàn bộ 
 ```
 
 - Không có tầng mạng: app không gọi `fetch(`/`/api/*` ở bất kỳ đâu trong `src/`. Dữ liệu chỉ đọc/ghi qua `src/api.ts` → `localStorage`.
-- `server/` (Node.js + SQLite, HTTPS 8443) là **di sản Phase 3**: UI không dùng; vẫn còn cho `tests/integration/*` và làm static server cho Playwright (`playwright.config.ts` webServer = `npm start`, `/api/health`).
+- Đã xoá `server/` (P2a): không còn server runtime; E2E chạy qua `npm run preview` HTTP và production deploy dạng static HTTPS trên GitHub Pages (`/rubiktr/`).
 
 ## Luồng dữ liệu
 
@@ -38,8 +38,8 @@ _Cập nhật: 2026-12-21 (thời kỳ client-side). Ảnh hưởng: toàn bộ 
 | Animation mặt | ~380ms (1x), tốc độ 0.5/1/1.5/2x; `prefers-reduced-motion` → highlight 250ms | SPEC §8 |
 | Lưu trữ | **localStorage qua `src/api.ts`** (prefix `rubik-trainer-`, cap 2000 solves) — thay cho "SQLite server, KHÔNG localStorage" thời kỳ đầu | DECISIONS.md (2026-12-18) |
 | Ràng buộc storage | Gate `check:storage`: localStorage chỉ trong `src/api.ts`; sessionStorage/IndexedDB/cookie cấm toàn repo | scripts/check-no-browser-storage.mjs |
-| HTTPS/server nội bộ | Không còn với runtime app; chỉ là di sản dev (`server/`, cert tự ký LAN-only) | DECISIONS.md |
-| Deploy | GitHub Pages static, base `/rubiktr/` (`build:pages` + `gh-pages`); PWA manifest + sw tối giản (không cache offline) | package.json, public/sw.js |
+| HTTPS/server nội bộ | Đã xoá `server/` (P2a); runtime deploy là static HTTPS trên GitHub Pages (`/rubiktr/`) | DECISIONS.md |
+| Deploy | GitHub Pages static, base `/rubiktr/` (`build:pages` + `gh-pages`); PWA manifest + SW precache app shell/3D/solver, không cache `.mp4` | package.json, public/sw.js |
 | Âm thanh | Web Audio, mặc định TẮT, lưu trong `rubik-trainer-state` | DECISIONS.md |
 | Nhãn mặt (U/D/L/R/F/B) | BẬT mặc định ở bài notation cơ bản | DECISIONS.md |
 | Solver | Đa phương án trong Web Worker: lesson/easy/fast/Kociemba ≤21 nước; không dependency ngoài | src/solver/multiplan.ts |

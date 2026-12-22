@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -63,8 +65,10 @@ import LessonQuiz from './components/LessonQuiz'
 import { StepNotationBar } from './components/StepNotationBar'
 import PbCelebration from './components/PbCelebration'
 import TimerDisplay from './components/TimerDisplay'
-import FreeSolvePage, { type FreeSolveView } from './pages/FreeSolvePage'
+import type { FreeSolveView } from './pages/FreeSolvePage'
 import HistoryPage from './pages/HistoryPage'
+
+const FreeSolvePage = lazy(() => import('./pages/FreeSolvePage'))
 import { playChime, playPbFanfare } from './sound'
 import { detectNewPb, effectiveSolveMs, type PbCelebrationState } from './utils/pb'
 
@@ -418,7 +422,7 @@ export default function App() {
     if (savedSpeed !== null) setSpeed(savedSpeed)
     if (typeof values.show_face_labels === 'boolean') {
       // Chỉ boolean mới là lựa chọn thủ công của bé (khớp seed null trong
-      // server/db.ts); nhờ vậy reload không bật lại nhãn bé đã tắt.
+      // localStorage); nhờ vậy reload không bật lại nhãn bé đã tắt.
       setShowFaceLabels(values.show_face_labels)
       setFaceLabelsTouched(true)
     }
@@ -1333,7 +1337,7 @@ export default function App() {
         [lesson.id]: {
           profileId: prev[lesson.id]?.profileId ?? 1,
           lessonId: lesson.id,
-          // Server upsert luôn giữ MAX (upsertProgress trong server/db.ts):
+          // Progress upsert luôn giữ MAX (putProgress trong localStorage):
           // local cũng không được tụt, nếu không card bài học sẽ quay về
           // "Bước 1" sau khi bấm Bước trước hoặc reload.
           stepIndex: Math.max(clamped, prev[lesson.id]?.stepIndex ?? 0),
@@ -2232,29 +2236,37 @@ export default function App() {
         )}
 
         {route === 'freeplay' && (
-          <FreeSolvePage
-            view={freeSolveView}
-            onViewChange={handleFreeSolveViewChange}
-            speed={speed}
-            onSpeedChange={handleSpeedChange}
-            reducedMotion={reducedMotion}
-            keymap={keymap}
-            rotateLocked={rotateLocked}
-            onToggleRotateLocked={handleToggleRotateLocked}
-            showFaceLabels={effectiveFaceLabels}
-            onToggleFaceLabels={handleFaceLabelsToggle}
-            colorBlindMode={colorBlindMode}
-            dragTurnEnabled={dragTurnEnabled}
-            onToggleDragTurn={handleDragTurnToggle}
-            soundEnabled={soundEnabled}
-            onOpenLesson={(lessonId) => {
-              const target = LESSONS_BY_ID.get(lessonId)
-              if (target) {
-                setRoute('learn')
-                loadLesson(target, 0)
-              }
-            }}
-          />
+          <Suspense
+            fallback={
+              <section className="panel" aria-busy="true">
+                Đang tải chế độ Tự do…
+              </section>
+            }
+          >
+            <FreeSolvePage
+              view={freeSolveView}
+              onViewChange={handleFreeSolveViewChange}
+              speed={speed}
+              onSpeedChange={handleSpeedChange}
+              reducedMotion={reducedMotion}
+              keymap={keymap}
+              rotateLocked={rotateLocked}
+              onToggleRotateLocked={handleToggleRotateLocked}
+              showFaceLabels={effectiveFaceLabels}
+              onToggleFaceLabels={handleFaceLabelsToggle}
+              colorBlindMode={colorBlindMode}
+              dragTurnEnabled={dragTurnEnabled}
+              onToggleDragTurn={handleDragTurnToggle}
+              soundEnabled={soundEnabled}
+              onOpenLesson={(lessonId) => {
+                const target = LESSONS_BY_ID.get(lessonId)
+                if (target) {
+                  setRoute('learn')
+                  loadLesson(target, 0)
+                }
+              }}
+            />
+          </Suspense>
         )}
 
         {route === 'history' && <HistoryPage onChanged={refreshStats} />}

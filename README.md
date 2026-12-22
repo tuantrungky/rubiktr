@@ -59,9 +59,7 @@ npm run build:pages   # VITE_BASE=/rubiktr/ + typecheck + vite build → dist/
 npm run deploy        # gh-pages -d dist → đẩy dist/ lên nhánh gh-pages
 ```
 
-`npm run deploy` đẩy `dist/` lên nhánh `gh-pages`; GitHub Pages phục vụ app ở `/rubiktr/`. Không cần server, không cần build lại trên server.
-
-> **Lưu ý**: thư mục `server/` cùng các script `npm start` / `npm run cert` là **di sản** từ thời kỳ Phase 3 (server HTTPS nội bộ + SQLite). UI hiện tại không dùng chúng; chúng chỉ còn được giữ cho test integration và làm static server cho Playwright E2E. Xem [DECISIONS.md](DECISIONS.md).
+`npm run deploy` đẩy `dist/` lên nhánh `gh-pages`; GitHub Pages phục vụ app static qua HTTPS ở `/rubiktr/`. Không có server runtime (thư mục `server/` cũ đã được xoá hoàn toàn), không cần build lại trên server. Xem [DECISIONS.md](DECISIONS.md).
 
 ## Dữ liệu (localStorage)
 
@@ -99,8 +97,7 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 │   └── assets/videos/       # 28 video thuật toán + sexy-move
 ├── shared/                  # engine thuần TS: cubeEngine, curriculum (16 bài), notation,
 │                            # scramble, stats, glossary, types
-├── server/                  # di sản Phase 3 — UI không dùng (xem DECISIONS.md)
-├── scripts/                 # check-no-browser-storage, verify-p1p2, gen-icons, gen-cert (di sản)
+├── scripts/                 # check-no-browser-storage, verify-p1p2, generate-sw, gen-icons
 ├── tests/                   # unit / integration / e2e
 ├── videos-src/              # nguồn HyperFrames để render video thuật toán
 └── public/                  # manifest.webmanifest, sw.js, icons
@@ -111,7 +108,6 @@ Quy tắc cứng (do gate `npm run check:storage` kiểm tra):
 - Không backend, không API, không env vars, không secrets trong repo.
 - Dữ liệu chỉ sống trong `localStorage` của chính trình duyệt người dùng; không gửi đi đâu cả.
 - `localStorage` bị khóa trong `src/api.ts` bằng gate `check:storage` (chạy trong `npm run verify` và GitHub Actions CI — `.github/workflows/ci.yml`).
-- Cert tự ký trong `server/certs/` (nếu có) là di sản LAN-only, không liên quan runtime app.
 
 ## Đã cập nhật 2026-12-22 (UX/UI + theme Neon + P0)
 
