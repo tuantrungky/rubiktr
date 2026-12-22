@@ -6,7 +6,7 @@
   "description": "Rubik Trainer - webapp học giải Rubik 3x3 cho trẻ dưới 15 tuổi (tiếng Việt)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build": "tsc -p tsconfig.json --noEmit && vite build && node scripts/generate-sw.mjs",
     "preview": "vite preview",
     "start": "node --experimental-strip-types server/index.ts",
     "cert": "bash scripts/gen-cert.sh",

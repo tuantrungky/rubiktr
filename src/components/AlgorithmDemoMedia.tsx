@@ -38,11 +38,30 @@ export default function AlgorithmDemoMedia({
   const [slow, setSlow] = useState(false)
   const [armed, setArmed] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const [videoError, setVideoError] = useState(false)
+  const [videoLoaded, setVideoLoaded] = useState(false)
+  const [isOffline, setIsOffline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine === false : false,
+  )
   const isMobile = useMediaQuery('(max-width: 768px)')
 
   useEffect(() => {
     setSelectedId(algorithmId)
   }, [algorithmId])
+
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOffline(false)
+      setVideoError(false)
+    }
+    const onOffline = () => setIsOffline(true)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [])
 
   const activeAlgo = useMemo(() => {
     const match = lessonAlgorithms?.find((item) => item.id === selectedId)
@@ -60,6 +79,8 @@ export default function AlgorithmDemoMedia({
   useEffect(() => {
     setSlow(false)
     setArmed(false)
+    setVideoError(false)
+    setVideoLoaded(false)
     if (isMobile && !detailsOpen) return
     const el = frameRef.current
     if (!el || !('IntersectionObserver' in window)) {
@@ -113,21 +134,42 @@ export default function AlgorithmDemoMedia({
     </div>
   )
 
+  const showOfflineFallback = videoError || (isOffline && !videoLoaded)
+
   const mediaFrame = (
     <div className="algo-media-frame" ref={frameRef}>
-      <video
-        key={activeAlgo.id}
-        ref={videoRef}
-        src={armed ? src : undefined}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        controls
-        preload="none"
-        autoPlay={!reducedMotion}
-        aria-label={`Video minh hoạ thuật toán ${activeAlgo.name}: ${activeAlgo.notation}`}
-      />
+      {showOfflineFallback ? (
+        <div className="algo-media-fallback">
+          {poster && (
+            <img
+              className="algo-media-fallback-poster"
+              src={poster}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <p className="algo-media-offline-note" role="status">
+            Cần mạng để xem video minh hoạ — bạn vẫn có thể xem khối 3D từng bước!
+          </p>
+        </div>
+      ) : (
+        <video
+          key={activeAlgo.id}
+          ref={videoRef}
+          src={armed ? src : undefined}
+          poster={poster}
+          muted
+          loop
+          playsInline
+          controls
+          preload="none"
+          autoPlay={!reducedMotion}
+          onLoadedData={() => setVideoLoaded(true)}
+          onError={() => setVideoError(true)}
+          aria-label={`Video minh hoạ thuật toán ${activeAlgo.name}: ${activeAlgo.notation}`}
+        />
+      )}
     </div>
   )
 
@@ -137,7 +179,7 @@ export default function AlgorithmDemoMedia({
     </figcaption>
   )
 
-  const slowButton = (
+  const slowButton = !showOfflineFallback && (
     <button
       type="button"
       className="button algo-media-slow"
