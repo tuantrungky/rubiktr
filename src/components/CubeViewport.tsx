@@ -12,6 +12,8 @@ export interface CubeViewportProps {
   reducedMotion: boolean
   /** Hiện chữ U/D/L/R/F/B trên 6 viên tâm. */
   showFaceLabels?: boolean
+  /** Bật ký hiệu phân biệt màu U D F B R L trên cả 54 sticker. */
+  colorBlindMode?: boolean
   /** Khóa xoay/zoom bằng cử chỉ tay (không ảnh hưởng double-tap khi đang mở khóa). */
   rotateLocked?: boolean
   controllerRef: { current: CubeSceneController | null }
@@ -24,6 +26,7 @@ export default function CubeViewport({
   speed,
   reducedMotion,
   showFaceLabels = false,
+  colorBlindMode = false,
   rotateLocked = false,
   controllerRef,
   label = 'Khối Rubik 3D',
@@ -46,6 +49,7 @@ export default function CubeViewport({
         speed,
         reducedMotion,
         showFaceLabels,
+        colorBlindMode,
         rotateLocked,
       })
       controllerRef.current = controller
@@ -151,6 +155,10 @@ export default function CubeViewport({
   useEffect(() => {
     controllerRef.current?.setFaceLabels(showFaceLabels)
   }, [controllerRef, showFaceLabels])
+
+  useEffect(() => {
+    controllerRef.current?.setColorBlindMode(colorBlindMode)
+  }, [controllerRef, colorBlindMode])
 
   useEffect(() => {
     controllerRef.current?.setRotateLocked(rotateLocked)

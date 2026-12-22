@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { WCA_COLORS } from '../cube3d/constants'
+import { COLORBLIND_SYMBOLS, WCA_COLORS } from '../cube3d/constants'
 
 export const FACE_MOVE_TOKENS = [
   'U',
@@ -141,6 +141,8 @@ export interface FacePadProps {
   expectedToken?: string | null
   showKeyboardHints?: boolean
   keymap?: KeyMap
+  /** Hiện ký hiệu U D F B R L trên chấm màu để hỗ trợ phân biệt màu. */
+  colorBlindMode?: boolean
   /** 'full': 12 nút U..B' (3×4); 'strip': dải 2×6 mobile / 1×12 ≥641px. */
   mode?: 'full' | 'strip'
 }
@@ -207,6 +209,7 @@ function StripFacePad({
   expectedToken = null,
   showKeyboardHints = true,
   keymap = DEFAULT_KEYMAP,
+  colorBlindMode = false,
 }: Omit<FacePadProps, 'mode'>) {
   const tapGuardRef = useRef<StripTapGuard | null>(null)
   if (!tapGuardRef.current) {
@@ -260,7 +263,11 @@ function StripFacePad({
                 onPointerCancel={handlePointerCancel}
                 onClick={(event) => handleClick(token, event)}
               >
-                <span className="face-pad-dot" aria-hidden="true" />
+                <span
+                  className={`face-pad-dot${colorBlindMode ? ' is-colorblind' : ''}`}
+                  data-symbol={colorBlindMode ? COLORBLIND_SYMBOLS[face] : undefined}
+                  aria-hidden="true"
+                />
                 <span className="face-strip-label">
                   <span className="face-pad-token">{token}</span>
                   <span className="face-pad-dir" aria-hidden="true">
@@ -291,6 +298,7 @@ export default function FacePad({
   expectedToken = null,
   showKeyboardHints = true,
   keymap = DEFAULT_KEYMAP,
+  colorBlindMode = false,
   mode = 'full',
 }: FacePadProps) {
   if (mode === 'strip') {
@@ -301,6 +309,7 @@ export default function FacePad({
         expectedToken={expectedToken}
         showKeyboardHints={showKeyboardHints}
         keymap={keymap}
+        colorBlindMode={colorBlindMode}
       />
     )
   }
@@ -332,7 +341,11 @@ export default function FacePad({
                   onFaceMove(token)
                 }}
               >
-                <span className="face-pad-dot" aria-hidden="true" />
+                <span
+                  className={`face-pad-dot${colorBlindMode ? ' is-colorblind' : ''}`}
+                  data-symbol={colorBlindMode ? COLORBLIND_SYMBOLS[face] : undefined}
+                  aria-hidden="true"
+                />
                 <span className="face-pad-token">{token}</span>{' '}
                 <span className="face-pad-dir" aria-hidden="true">
                   {isPrime ? '↺' : '↻'}

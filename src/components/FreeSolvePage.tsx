@@ -32,6 +32,7 @@ export interface FreeSolvePageProps {
   onToggleRotateLocked?: () => void
   showFaceLabels?: boolean
   onToggleFaceLabels?: () => void
+  colorBlindMode?: boolean
   soundEnabled?: boolean
   onOpenLesson?: (lessonId: string) => void
 }
@@ -49,6 +50,7 @@ export default function FreeSolvePage({
   onToggleRotateLocked,
   showFaceLabels: showFaceLabelsProp,
   onToggleFaceLabels,
+  colorBlindMode = false,
   soundEnabled = false,
   onOpenLesson,
 }: FreeSolvePageProps) {
@@ -656,6 +658,7 @@ export default function FreeSolvePage({
                 speed={speed}
                 reducedMotion={reducedMotion}
                 showFaceLabels={showFaceLabels}
+                colorBlindMode={colorBlindMode}
                 rotateLocked={rotateLocked}
                 controllerRef={controllerRef}
                 label="Khối Rubik 3D tự do"
@@ -673,6 +676,7 @@ export default function FreeSolvePage({
             onToggleRotateLocked={handleToggleRotateLocked}
             showFaceLabels={showFaceLabels}
             onToggleFaceLabels={handleToggleFaceLabels}
+            colorBlindMode={colorBlindMode}
           />
         ) : (
           <CubeNet2D
@@ -680,6 +684,7 @@ export default function FreeSolvePage({
             mode={inputMode}
             activeMove={activeMove}
             disabled={busy}
+            colorBlindMode={colorBlindMode}
             uncertainIndices={uncertainIndices}
             canUndo={paintHistory.canUndo}
             canRedo={paintHistory.canRedo}
@@ -746,6 +751,7 @@ export default function FreeSolvePage({
       <CameraScannerModal
         open={cameraOpen}
         soundEnabled={soundEnabled}
+        colorBlindMode={colorBlindMode}
         onClose={() => setCameraOpen(false)}
         onApplyAndSolve={handleCameraApplyAndSolve}
         onEditManual={handleCameraEditManual}

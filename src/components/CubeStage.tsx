@@ -16,6 +16,7 @@ export interface CubeStageProps {
   onToggleRotateLocked?: () => void
   showFaceLabels?: boolean
   onToggleFaceLabels?: () => void
+  colorBlindMode?: boolean
   header?: ReactNode
   footer?: ReactNode
   sticky?: boolean
@@ -42,6 +43,7 @@ export default function CubeStage({
   onToggleRotateLocked,
   showFaceLabels = false,
   onToggleFaceLabels,
+  colorBlindMode = false,
   header,
   footer,
   sticky = false,
@@ -167,6 +169,7 @@ export default function CubeStage({
             expectedToken={expectedToken}
             showKeyboardHints={showKeyboardHints}
             keymap={keymap}
+            colorBlindMode={colorBlindMode}
           />
         ) : null}
       </div>

@@ -200,7 +200,7 @@
 
 @media (min-width: 768px) and (max-width: 1099px) {
   .app header {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.6rem 1rem;
   }
@@ -210,7 +210,8 @@
   }
 
   .header-actions {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.4rem;
   }
 

@@ -27,6 +27,7 @@ const SAMPLE_INTERVAL_MS = 166
 export interface CameraScannerModalProps {
   open: boolean
   soundEnabled?: boolean
+  colorBlindMode?: boolean
   onClose: () => void
   onApplyAndSolve: (stateString: string) => void
   onEditManual: (stateString: string | null, uncertainIndices: ReadonlySet<number>) => void
@@ -164,6 +165,7 @@ async function drawFileToSquareCanvas(
 export default function CameraScannerModal({
   open,
   soundEnabled = false,
+  colorBlindMode = false,
   onClose,
   onApplyAndSolve,
   onEditManual,
@@ -694,6 +696,7 @@ export default function CameraScannerModal({
             <CubeNet2D
               stateString={confirmState}
               mode="paint"
+              colorBlindMode={colorBlindMode}
               uncertainIndices={uncertainIndices}
               canUndo={confirmHistory.canUndo}
               canRedo={confirmHistory.canRedo}

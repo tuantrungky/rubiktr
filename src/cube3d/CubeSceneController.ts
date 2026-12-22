@@ -20,6 +20,7 @@ import {
 import { parseMoves } from '../../shared/notation'
 import type { Face, Move, StickerColor } from '../../shared/types'
 import {
+  COLORBLIND_SYMBOLS,
   CORE_RADIUS,
   CUBIE_SIZE,
   DEFAULT_CAMERA_POS,
@@ -45,6 +46,8 @@ export interface CubeSceneControllerOptions {
   reducedMotion?: boolean
   /** Hiện chữ U/D/L/R/F/B trên 6 viên tâm */
   showFaceLabels?: boolean
+  /** Bật ký hiệu U D F B R L trên cả 54 sticker để hỗ trợ phân biệt màu */
+  colorBlindMode?: boolean
   /** Khóa xoay/zoom camera bằng tay */
   rotateLocked?: boolean
 }
@@ -62,6 +65,8 @@ export interface CubeSceneController {
   setReducedMotion: (value: boolean) => void
   /** Bật/tắt nhãn chữ trên 6 viên tâm. */
   setFaceLabels: (value: boolean) => void
+  /** Bật/tắt ký hiệu phân biệt màu U D F B R L trên cả 54 sticker. */
+  setColorBlindMode: (enabled: boolean) => void
   /** Khóa/mở khóa xoay & zoom camera bằng cử chỉ tay. */
   setRotateLocked: (locked: boolean) => void
   isRotateLocked: () => boolean
@@ -177,12 +182,14 @@ export function createCubeSceneController(
     speed: initialSpeed = 1,
     reducedMotion: initialReducedMotion = false,
     showFaceLabels: initialShowFaceLabels = false,
+    colorBlindMode: initialColorBlindMode = false,
     rotateLocked: initialRotateLocked = false,
   } = options
 
   let speed: Speed = initialSpeed
   let reducedMotion = initialReducedMotion
   let showFaceLabels = initialShowFaceLabels
+  let colorBlindMode = initialColorBlindMode
   let rotateLocked = initialRotateLocked
   let disposed = false
 
@@ -252,6 +259,7 @@ export function createCubeSceneController(
   const stickerMeshes: THREE.Mesh[] = []
   const faceLabelMeshes: THREE.Mesh[] = []
   const faceLabelMaterials = new Map<Face, THREE.MeshBasicMaterial>()
+  const colorBlindTextures = new Map<StickerColor, THREE.CanvasTexture>()
 
   const boxGeometry = new THREE.BoxGeometry(CUBIE_SIZE, CUBIE_SIZE, CUBIE_SIZE)
   const stickerGeometry = new THREE.PlaneGeometry(STICKER_SIZE, STICKER_SIZE)
@@ -315,6 +323,47 @@ export function createCubeSceneController(
     })
     ownedMaterials.push(material)
     return material
+  }
+
+  /**
+   * Tạo và cache tối đa 6 CanvasTexture (1/màu): nền khớp màu WCA của sticker,
+   * pill tròn tối ở giữa có viền sáng + chữ trắng U/D/F/B/R/L tương phản cao.
+   */
+  const getColorBlindTexture = (color: StickerColor): THREE.CanvasTexture => {
+    const existing = colorBlindTextures.get(color)
+    if (existing) return existing
+
+    const size = 128
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const context = canvas.getContext('2d')
+    if (context) {
+      context.fillStyle = WCA_COLORS[color]
+      context.fillRect(0, 0, size, size)
+
+      const radius = size * 0.25
+      context.fillStyle = 'rgba(17, 24, 39, 0.88)'
+      context.beginPath()
+      context.arc(size / 2, size / 2, radius, 0, Math.PI * 2)
+      context.fill()
+      context.strokeStyle = 'rgba(255, 255, 255, 0.85)'
+      context.lineWidth = 3
+      context.stroke()
+
+      context.fillStyle = '#ffffff'
+      context.font = `bold ${Math.round(size * 0.34)}px system-ui, -apple-system, sans-serif`
+      context.textAlign = 'center'
+      context.textBaseline = 'middle'
+      context.fillText(COLORBLIND_SYMBOLS[color], size / 2, size / 2 + 1)
+    }
+
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = 4
+    ownedTextures.push(texture)
+    colorBlindTextures.set(color, texture)
+    return texture
   }
 
   const makeSticker = (cubie: THREE.Mesh, slot: number, face: Face): void => {
@@ -400,10 +449,25 @@ export function createCubeSceneController(
   let highlightTimer = 0
   let highlightedMaterials: THREE.MeshStandardMaterial[] = []
 
-  const setStickerColor = (sticker: THREE.Mesh, color: StickerColor): void => {
+  const applyStickerVisual = (sticker: THREE.Mesh, color: StickerColor): void => {
     const material = sticker.material as THREE.MeshStandardMaterial
-    material.color.set(WCA_COLORS[color])
+    if (colorBlindMode) {
+      const texture = getColorBlindTexture(color)
+      const mapChanged = material.map !== texture
+      material.map = texture
+      material.color.setHex(0xffffff)
+      if (mapChanged) material.needsUpdate = true
+    } else {
+      const mapChanged = material.map !== null
+      material.map = null
+      material.color.set(WCA_COLORS[color])
+      if (mapChanged) material.needsUpdate = true
+    }
+  }
+
+  const setStickerColor = (sticker: THREE.Mesh, color: StickerColor): void => {
     sticker.userData.color = color
+    applyStickerVisual(sticker, color)
   }
 
   const applyStateString = (state: string): void => {
@@ -657,6 +721,14 @@ export function createCubeSceneController(
     for (const label of faceLabelMeshes) label.visible = value
   }
 
+  const setColorBlindMode = (enabled: boolean): void => {
+    if (enabled === colorBlindMode) return
+    colorBlindMode = enabled
+    for (const sticker of stickerMeshes) {
+      applyStickerVisual(sticker, sticker.userData.color as StickerColor)
+    }
+  }
+
   const setRotateLocked = (locked: boolean): void => {
     rotateLocked = locked
     controls.enableRotate = !locked
@@ -732,6 +804,7 @@ export function createCubeSceneController(
     for (const geometry of ownedGeometries) geometry.dispose()
     for (const material of ownedMaterials) material.dispose()
     for (const texture of ownedTextures) texture.dispose()
+    colorBlindTextures.clear()
     scene.clear()
     renderer.domElement.remove()
   }
@@ -744,6 +817,7 @@ export function createCubeSceneController(
     setSpeed,
     setReducedMotion,
     setFaceLabels,
+    setColorBlindMode,
     setRotateLocked,
     isRotateLocked,
     zoomIn,

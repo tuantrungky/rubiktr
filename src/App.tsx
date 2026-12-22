@@ -160,6 +160,7 @@ export default function App() {
   /** Đã đọc xong cài đặt lần đầu chưa — tránh nháy thẻ hướng dẫn đã ẩn. */
   const [stateLoaded, setStateLoaded] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(false)
+  const [colorBlindMode, setColorBlindMode] = useState(false)
   const [showFaceLabels, setShowFaceLabels] = useState(false)
   const [faceLabelsTouched, setFaceLabelsTouched] = useState(false)
   const [rotateLocked, setRotateLocked] = useState(false)
@@ -247,6 +248,9 @@ export default function App() {
     switch (key) {
       case 'sound_enabled':
         if (typeof value === 'boolean') setSoundEnabled(value)
+        break
+      case 'colorblind_mode':
+        if (typeof value === 'boolean') setColorBlindMode(value)
         break
       case 'animation_speed': {
         const nextSpeed = parseSpeed(value)
@@ -340,6 +344,7 @@ export default function App() {
     setStateLoaded(true)
 
     if (typeof values.sound_enabled === 'boolean') setSoundEnabled(values.sound_enabled)
+    if (typeof values.colorblind_mode === 'boolean') setColorBlindMode(values.colorblind_mode)
     const savedSpeed = parseSpeed(values.animation_speed)
     if (savedSpeed !== null) setSpeed(savedSpeed)
     if (typeof values.show_face_labels === 'boolean') {
@@ -979,6 +984,12 @@ export default function App() {
     updateAppState('sound_enabled', next)
   }, [soundEnabled, updateAppState])
 
+  const handleColorBlindToggle = useCallback(() => {
+    const next = !colorBlindMode
+    setColorBlindMode(next)
+    updateAppState('colorblind_mode', next)
+  }, [colorBlindMode, updateAppState])
+
   const handleSpeedChange = useCallback(
     (next: Speed) => {
       setSpeed(next)
@@ -1119,6 +1130,7 @@ export default function App() {
       speed={speed}
       reducedMotion={reducedMotion}
       showFaceLabels={effectiveFaceLabels}
+      colorBlindMode={colorBlindMode}
       rotateLocked={rotateLocked}
       controllerRef={controllerRef}
       label={
@@ -1222,8 +1234,8 @@ export default function App() {
               type="button"
               className="button header-settings-trigger"
               aria-expanded={mobileHeaderSettingsOpen}
-              aria-label="Âm thanh và giao diện"
-              title="Âm thanh và giao diện"
+              aria-label="Âm thanh, ký hiệu màu và giao diện"
+              title="Âm thanh, ký hiệu màu và giao diện"
               onClick={() => setMobileHeaderSettingsOpen((prev) => !prev)}
             >
               ⚙
@@ -1238,6 +1250,15 @@ export default function App() {
               onClick={handleSoundToggle}
             >
               {soundEnabled ? '🔊 Âm thanh' : '🔇 Âm thanh'}
+            </button>
+            <button
+              type="button"
+              className={`sound-toggle colorblind-toggle${colorBlindMode ? ' active' : ''}`}
+              aria-pressed={colorBlindMode}
+              title="Hiện ký hiệu U D F B R L trên từng ô màu"
+              onClick={handleColorBlindToggle}
+            >
+              🔤 Ký hiệu màu
             </button>
             {themePicker}
           </div>
@@ -1292,6 +1313,7 @@ export default function App() {
                   onToggleRotateLocked={handleToggleRotateLocked}
                   showFaceLabels={effectiveFaceLabels}
                   onToggleFaceLabels={handleFaceLabelsToggle}
+                  colorBlindMode={colorBlindMode}
                 />
                 {isSolvedCube && wasScrambled && (
                   <p className="solved-banner" role="status">
@@ -1450,6 +1472,7 @@ export default function App() {
                       onToggleRotateLocked={handleToggleRotateLocked}
                       showFaceLabels={effectiveFaceLabels}
                       onToggleFaceLabels={handleFaceLabelsToggle}
+                      colorBlindMode={colorBlindMode}
                       header={
                         learnUiPrefs.notationPlacement === 'inside' ? (
                           <StepNotationBar
@@ -1676,6 +1699,7 @@ export default function App() {
                 onToggleRotateLocked={handleToggleRotateLocked}
                 showFaceLabels={effectiveFaceLabels}
                 onToggleFaceLabels={handleFaceLabelsToggle}
+                colorBlindMode={colorBlindMode}
               />
               {isSolvedCube && wasScrambled && (
                 <p className="solved-banner" role="status">
@@ -1815,6 +1839,7 @@ export default function App() {
             onToggleRotateLocked={handleToggleRotateLocked}
             showFaceLabels={effectiveFaceLabels}
             onToggleFaceLabels={handleFaceLabelsToggle}
+            colorBlindMode={colorBlindMode}
             soundEnabled={soundEnabled}
             onOpenLesson={(lessonId) => {
               const target = LESSONS_BY_ID.get(lessonId)

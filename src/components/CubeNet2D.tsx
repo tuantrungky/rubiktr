@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { SOLVED_STATE_STRING } from '../../shared/cubeEngine'
-import { WCA_COLORS } from '../cube3d/constants'
+import { COLORBLIND_SYMBOLS, WCA_COLORS } from '../cube3d/constants'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import {
   COLOR_NAMES,
@@ -37,6 +37,8 @@ export interface CubeNet2DProps {
   activeMove?: string | null
   disabled?: boolean
   showFaceLabels?: boolean
+  /** Hiện ký hiệu U D F B R L trên cả 54 ô và bảng chọn màu. */
+  colorBlindMode?: boolean
   /** Chỉ số sticker (0..53) có độ tin cậy thấp từ camera scan (hiện dấu ?). */
   uncertainIndices?: ReadonlySet<number>
   canUndo?: boolean
@@ -59,6 +61,7 @@ export default function CubeNet2D({
   activeMove = null,
   disabled = false,
   showFaceLabels = true,
+  colorBlindMode = false,
   uncertainIndices,
   canUndo = false,
   canRedo = false,
@@ -192,6 +195,9 @@ export default function CubeNet2D({
       const c = (cell % 3) + 1
       const isCenter = cell === 4
       const isUncertain = Boolean(uncertainIndices?.has(index))
+      const symbol = color ? COLORBLIND_SYMBOLS[color] : null
+      const showCenterLabel = isCenter && showFaceLabels && !(colorBlindMode && symbol === face)
+      const showColorBlindBadge = Boolean(colorBlindMode && symbol)
       const colorLabel = color ? COLOR_NAMES[color] : 'chưa tô'
       const ariaLabel =
         mode === 'paint'
@@ -201,7 +207,7 @@ export default function CubeNet2D({
         <button
           key={index}
           type="button"
-          className={`cube-net-sticker${isCenter ? ' center' : ''}${color ? '' : ' empty'}${isUncertain ? ' uncertain' : ''}`}
+          className={`cube-net-sticker${isCenter ? ' center' : ''}${color ? '' : ' empty'}${isUncertain ? ' uncertain' : ''}${showCenterLabel && showColorBlindBadge ? ' has-center-label' : ''}`}
           data-sticker-index={index}
           data-color={color ?? EMPTY}
           style={
@@ -223,9 +229,14 @@ export default function CubeNet2D({
             }
           }}
         >
-          {isCenter && showFaceLabels && (
+          {showCenterLabel && (
             <span className="cube-net-center-label" aria-hidden="true">
               {face}
+            </span>
+          )}
+          {showColorBlindBadge && (
+            <span className="cube-net-colorblind-badge" aria-hidden="true">
+              {symbol}
             </span>
           )}
           {isUncertain && (
@@ -269,19 +280,23 @@ export default function CubeNet2D({
   const showHistoryButtons = Boolean(onUndo || onRedo)
 
   return (
-    <div className={`cube-net-2d-wrap${mode === 'paint' ? ' is-paint' : ''}`}>
+    <div
+      className={`cube-net-2d-wrap${mode === 'paint' ? ' is-paint' : ''}${colorBlindMode ? ' is-colorblind' : ''}`}
+      data-colorblind={colorBlindMode ? 'true' : 'false'}
+    >
       {mode === 'paint' && (
         <div className="cube-net-palette">
           <div className="facelet-palette" role="group" aria-label="Bảng chọn màu 2D">
             {PALETTE_ORDER.map((color) => {
               const active = selectedTool === color
               const isFull = counts[color] >= 9
+              const symbol = COLORBLIND_SYMBOLS[color]
               return (
                 <button
                   key={color}
                   type="button"
                   className={`palette-swatch${active ? ' active' : ''}${isFull ? ' is-full' : ''}`}
-                  aria-label={`Chọn màu ${COLOR_NAMES[color]} ${counts[color]}/9`}
+                  aria-label={`Chọn màu ${colorBlindMode ? `${symbol} ` : ''}${COLOR_NAMES[color]} ${counts[color]}/9`}
                   aria-pressed={active}
                   disabled={disabled}
                   onClick={() => {
@@ -290,10 +305,12 @@ export default function CubeNet2D({
                   }}
                 >
                   <span
-                    className="palette-color"
+                    className={`palette-color${colorBlindMode ? ' is-colorblind' : ''}`}
                     aria-hidden="true"
                     style={{ '--swatch': WCA_COLORS[color] } as CSSProperties}
-                  />
+                  >
+                    {colorBlindMode ? symbol : null}
+                  </span>{' '}
                   <span className="palette-name">{COLOR_NAMES[color]}</span>{' '}
                   <span className="palette-count">
                     {counts[color]}/9{isFull ? ' ✓' : ''}

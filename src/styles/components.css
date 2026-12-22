@@ -2059,6 +2059,26 @@
   background: var(--face-color, transparent);
 }
 
+.face-pad-dot.is-colorblind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2.5px solid var(--face-color, transparent);
+  background: #111827;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px var(--border-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.face-pad-dot.is-colorblind::before {
+  content: attr(data-symbol);
+}
+
 .face-pad-token {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 1.25rem;
@@ -2218,6 +2238,13 @@
 .face-strip-tile .face-pad-dot {
   width: 8px;
   height: 8px;
+}
+
+.face-strip-tile .face-pad-dot.is-colorblind {
+  width: 1rem;
+  height: 1rem;
+  border-width: 2px;
+  font-size: 0.6rem;
 }
 
 .face-strip-label {
@@ -2493,6 +2520,23 @@
   border: 1px solid var(--border-color);
   border-radius: 50%;
   background: var(--swatch, transparent);
+}
+
+.palette-color.is-colorblind {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 3px solid var(--swatch, transparent);
+  background: #111827;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px var(--border-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .palette-color-empty {
@@ -3078,6 +3122,42 @@
   font-weight: 800;
   line-height: 1;
   pointer-events: none;
+}
+
+.cube-net-colorblind-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.92);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cube-net-sticker.uncertain .cube-net-colorblind-badge,
+.cube-net-sticker.has-center-label .cube-net-colorblind-badge {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 0.95rem;
+  height: 0.95rem;
+  font-size: 0.6rem;
+}
+
+.cube-net-sticker.has-center-label .cube-net-center-label {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.95rem;
+  height: 0.95rem;
+  font-size: 0.6rem;
 }
 
 .cube-net-paint-tools {
@@ -3763,6 +3843,19 @@
   min-width: 44px;
   min-height: 44px;
   border-radius: 8px;
+}
+
+.cube-net-mobile-face .cube-net-colorblind-badge {
+  width: 1.45rem;
+  height: 1.45rem;
+  font-size: 0.85rem;
+}
+
+.cube-net-mobile-face .cube-net-sticker.uncertain .cube-net-colorblind-badge,
+.cube-net-mobile-face .cube-net-sticker.has-center-label .cube-net-colorblind-badge {
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 0.72rem;
 }
 
 /* Hộp thoại xác nhận rời Bấm giờ khi còn kết quả chưa lưu. */

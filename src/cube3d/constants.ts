@@ -8,6 +8,16 @@ export const WCA_COLORS = {
   L: '#F97316', // Orange
 } as const
 
+/** Ký hiệu phân biệt màu (Color-blind mode) chuẩn cubing U D F B R L cho 6 màu WCA. */
+export const COLORBLIND_SYMBOLS = {
+  U: 'U',
+  D: 'D',
+  F: 'F',
+  B: 'B',
+  R: 'R',
+  L: 'L',
+} as const satisfies Record<keyof typeof WCA_COLORS, string>
+
 export const AXIS_COLORS = {
   X: '#DC2626', // Red axis
   Y: '#10B981', // Green axis
